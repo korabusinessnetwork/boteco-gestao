@@ -1,15 +1,54 @@
-import { expect, test } from 'vitest';
-import { faltaDaCasa, faltaTotal, horas, lerNumero, resumoContas } from './calculos';
-import { CONTAS, ESCALAS, HOJE } from './dados';
+import { describe, expect, test } from 'vitest';
+import {
+  consumoTeorico, contadosIniciais, deveriaTer, faltaDaCasa, faltaQtd, faltaTotal, faltaValor,
+  horas, lerNumero, resumoContas, vendasDaCasa,
+} from './calculos';
+import { CONTAS, ESCALAS, HOJE, insumo as achar, type CasaId } from './dados';
 
-test('falta por casa e total fecham', () => {
-  expect([faltaDaCasa('centro'), faltaDaCasa('beira'), faltaDaCasa('estacao'), faltaTotal()]).toEqual([330, 850, 190, 1370]);
+const c = contadosIniciais();
+const insumo = (casa: CasaId, id: string) => achar(casa, id)!;
+
+describe('conta da falta', () => {
+  test('vendido pela ficha soma os produtos da casa', () => {
+    expect(consumoTeorico(insumo('pizzaria', 'mussarela'))).toBe(95.6);
+    expect(consumoTeorico(insumo('boteco', 'chope'))).toBe(390);
+    expect(consumoTeorico(insumo('cafe', 'cafe'))).toBe(10.8);
+  });
+  test('deveria ter = inicial + compras - vendido - perdas', () => {
+    expect(deveriaTer(insumo('boteco', 'picanha'))).toBe(13.2);
+    expect(deveriaTer(insumo('pizzaria', 'refri'))).toBe(68);
+  });
+  test('casos da demo', () => {
+    expect(faltaQtd(insumo('pizzaria', 'mussarela'), c)).toBe(6);
+    expect(faltaValor(insumo('pizzaria', 'mussarela'), c)).toBe(22800);
+    expect(faltaQtd(insumo('boteco', 'picanha'), c)).toBe(5);
+    expect(faltaValor(insumo('boteco', 'picanha'), c)).toBe(37500);
+    expect(faltaQtd(insumo('boteco', 'chope'), c)).toBe(18);
+    expect(faltaValor(insumo('boteco', 'chope'), c)).toBe(25200);
+    expect(faltaQtd(insumo('cafe', 'cafe'), c)).toBe(1.2);
+    expect(faltaValor(insumo('cafe', 'cafe'), c)).toBe(14400);
+  });
+  test('falta por casa e total, em centavos', () => {
+    expect([faltaDaCasa('pizzaria', c), faltaDaCasa('boteco', c), faltaDaCasa('cafe', c), faltaTotal(c)])
+      .toEqual([41870, 86000, 21100, 148970]);
+  });
+  test('sobra não vira lucro nem desconta a falta', () => {
+    const sobra = { ...c, boteco: { ...c.boteco, picanha: 20 } };
+    expect(faltaValor(insumo('boteco', 'picanha'), sobra)).toBe(0);
+    expect(faltaDaCasa('boteco', sobra)).toBe(86000 - 37500);
+  });
+  test('venda da semana sai dos produtos', () => {
+    expect([vendasDaCasa('pizzaria'), vendasDaCasa('boteco'), vendasDaCasa('cafe')]).toEqual([31874, 45528, 17870]);
+  });
 });
+
 test('lê número brasileiro e recusa texto', () => {
   expect(['1,5', '1.234,50', '0', '2.5', '1.500'].map(lerNumero)).toEqual([1.5, 1234.5, 0, 2.5, 1500]);
   expect(['', 'abc', '-1', '1,2,3'].map(lerNumero)).toEqual([null, null, null, null]);
 });
 test('contas abertas e atrasadas', () => {
-  expect(resumoContas(CONTAS, HOJE)).toEqual({ total: 14740, atrasadas: 1, quantas: 6 });
+  expect(resumoContas(CONTAS, HOJE)).toEqual({ total: 23972, atrasadas: 2, quantas: 11 });
 });
-test('horas da semana', () => expect(ESCALAS.beira.map(horas)).toEqual([40, 40, 40, 40, 40, 32]));
+test('horas da semana', () => {
+  expect(ESCALAS.boteco.map(horas)).toEqual([40, 40, 40, 40, 40, 40, 32]);
+});

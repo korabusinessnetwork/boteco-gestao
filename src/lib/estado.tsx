@@ -1,8 +1,11 @@
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { contadosIniciais } from './calculos';
 import { CONTAS, ESCALAS, type CasaId, type Conta } from './dados';
 
 type Quantidades = Record<string, string>;
 const inicio = () => ({
+  casa: 'boteco' as CasaId,
+  contados: contadosIniciais(),
   contas: CONTAS as Conta[],
   escalas: ESCALAS,
   recontagens: [] as { casa: CasaId; insumo: string }[],
@@ -17,3 +20,8 @@ export function ProvedorEstado({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={useState(inicio)}>{children}</Ctx.Provider>;
 }
 export const useEstado = () => useContext(Ctx)!;
+/** Casa escolhida, a mesma em todas as telas. */
+export function useCasa(): [CasaId, (c: CasaId) => void] {
+  const [estado, setEstado] = useEstado();
+  return [estado.casa, (c) => setEstado((s) => ({ ...s, casa: c }))];
+}

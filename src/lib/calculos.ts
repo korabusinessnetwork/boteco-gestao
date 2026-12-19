@@ -1,12 +1,43 @@
-import { CASAS, INSUMOS, OUTROS, type CasaId, type Conta, type Insumo, type Pessoa } from './dados';
+import { CASAS, INSUMOS, PRODUTOS, insumosDa, type CasaId, type Conta, type Insumo, type Pessoa } from './dados';
 
-export const faltaQtd = (i: Insumo, c: CasaId) => Math.round((i.porCasa[c].deveria - i.porCasa[c].contado) * 1000) / 1000;
-export const faltaValor = (i: Insumo, c: CasaId) => Math.round(faltaQtd(i, c) * i.custo * 100) / 100;
-export const faltaDaCasa = (c: CasaId) => INSUMOS.reduce((s, i) => s + faltaValor(i, c), OUTROS[c]);
-export const faltaTotal = () => CASAS.reduce((s, c) => s + faltaDaCasa(c.id), 0);
+/** Quanto foi contado de cada insumo, por casa, na unidade base. Começa com a contagem de 19/12. */
+export type Contados = Record<CasaId, Record<string, number>>;
+export const contadosIniciais = (): Contados => {
+  const c = { pizzaria: {}, boteco: {}, cafe: {} } as Contados;
+  for (const i of INSUMOS) c[i.casa][i.id] = i.contado;
+  return c;
+};
 
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Vendido pela ficha: soma de (quantidade vendida x ficha técnica). */
+export const consumoTeorico = (i: Insumo) =>
+  r3(PRODUTOS.filter((p) => p.casa === i.casa).reduce((s, p) => s + p.vendidos * (p.ficha[i.id] ?? 0), 0));
+
+/** Deveria ter = contagem inicial + compras - vendido pela ficha - perdas registradas. */
+export const deveriaTer = (i: Insumo) => r3(i.inicial + i.comprado - consumoTeorico(i) - i.perdas);
+
+/** Custo de uma unidade base, pelo preço das compras do período. */
+export const custoBase = (i: Insumo) => i.compra.preco / i.compra.fator;
+
+export const contadoDe = (i: Insumo, c: Contados) => c[i.casa][i.id] ?? i.contado;
+
+/** Quanto está faltando. Sobra não vira número negativo: indica ficha ou compra errada, não lucro. */
+export const faltaQtd = (i: Insumo, c: Contados) => Math.max(0, r3(deveriaTer(i) - contadoDe(i, c)));
+/** Valor da falta em centavos. */
+export const faltaValor = (i: Insumo, c: Contados) => Math.round(faltaQtd(i, c) * custoBase(i) * 100);
+export const faltaDaCasa = (casaId: CasaId, c: Contados) => insumosDa(casaId).reduce((s, i) => s + faltaValor(i, c), 0);
+export const faltaTotal = (c: Contados) => CASAS.reduce((s, k) => s + faltaDaCasa(k.id, c), 0);
+
+/** Venda da semana em reais, pelos produtos vendidos. */
+export const vendasDaCasa = (casaId: CasaId) =>
+  PRODUTOS.filter((p) => p.casa === casaId).reduce((s, p) => s + p.vendidos * p.preco, 0);
+
+/** Valor em reais, com centavos só quando houver. */
 export const reais = (v: number) =>
   'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+/** Centavos para reais inteiros, para totais de bater o olho. */
+export const reaisRedondos = (centavos: number) => reais(Math.round(centavos / 100));
 export const numero = (v: number, casas = 2) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas });
 export const diaMes = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
 

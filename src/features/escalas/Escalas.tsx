@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { horas } from '../../lib/calculos';
-import { DIAS, nomeCasa, type CasaId, type Turno } from '../../lib/dados';
-import { useEstado } from '../../lib/estado';
+import { DIAS, casa as dadosCasa, daCasa, type Turno } from '../../lib/dados';
+import { useCasa, useEstado } from '../../lib/estado';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 
-const ROTULO: Record<Turno, string> = { dia: '10h às 18h', noite: '17h à 1h', folga: 'Folga', fechado: 'Fechado', definir: 'Definir' };
 const PROXIMO: Record<Turno, Turno> = { dia: 'noite', noite: 'folga', folga: 'dia', definir: 'dia', fechado: 'fechado' };
 
 export function Escalas() {
-  const [casa, setCasa] = useState<CasaId>('beira');
+  const [casa] = useCasa();
+  const { horarios } = dadosCasa(casa);
+  const ROTULO: Record<Turno, string> = { ...horarios, folga: 'Folga', fechado: 'Fechado', definir: 'Definir' };
   const [estado, setEstado] = useEstado();
   const [aviso, setAviso] = useState('');
   const equipe = estado.escalas[casa];
@@ -18,7 +19,7 @@ export function Escalas() {
     ...s, escalas: { ...s.escalas, [casa]: s.escalas[casa].map((p, i) => (i === pi ? { ...p, turnos: p.turnos.map((t, d) => (d === di ? PROXIMO[t] : t)) } : p)) },
   }));
   async function compartilhar() {
-    const texto = `Escala ${nomeCasa(casa)}, 21 a 27 de dezembro\n\n` + equipe.map((p) => `${p.nome} (${p.funcao})\n` + p.turnos.map((t, i) => `${DIAS[i]}: ${ROTULO[t]}`).join('\n')).join('\n\n');
+    const texto = `Escala ${daCasa(casa)}, 21 a 27 de dezembro\n\n` + equipe.map((p) => `${p.nome} (${p.funcao})\n` + p.turnos.map((t, i) => `${DIAS[i]}: ${ROTULO[t]}`).join('\n')).join('\n\n');
     try {
       if (navigator.share) { await navigator.share({ text: texto }); setAviso(''); }
       else { await navigator.clipboard.writeText(texto); setAviso('Escala copiada. É só colar no WhatsApp.'); }
@@ -28,9 +29,9 @@ export function Escalas() {
   }
   return (
     <>
-      <SeletorCasa valor={casa} aoMudar={(c) => { setCasa(c); setAviso(''); }} />
+      <SeletorCasa aoMudar={() => setAviso('')} />
       <div className="cabeca">
-        <header className="titulo"><h1>Escala da {nomeCasa(casa)}</h1>
+        <header className="titulo"><h1>Escala {daCasa(casa)}</h1>
           <p>21 a 27 de dezembro. {pendentes ? `Falta definir ${pendentes} turno${pendentes > 1 ? 's' : ''}.` : 'Semana completa.'}</p></header>
         <button type="button" className="botao" onClick={compartilhar}>Compartilhar escala</button>
       </div>

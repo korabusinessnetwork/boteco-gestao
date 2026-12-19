@@ -27,7 +27,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<Painel />} />
-          <Route path="/insumo/:id" element={<DetalheInsumo />} />
+          <Route path="/insumo/:casa/:id" element={<DetalheInsumo />} />
           <Route path="/contar" element={<Contagem />} />
           <Route path="/contas" element={<Financeiro />} />
           <Route path="/escalas" element={<Escalas />} />

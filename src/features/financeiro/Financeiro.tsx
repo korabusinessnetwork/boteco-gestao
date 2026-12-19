@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { diaMes, lerNumero, reais, resumoContas } from '../../lib/calculos';
-import { CASAS, HOJE, nomeCasa, type CasaId } from '../../lib/dados';
+import { CASAS, HOJE, casa, type CasaId } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
 
 export function Financeiro() {
@@ -33,8 +33,8 @@ export function Financeiro() {
       </div>
       {aberto && (
         <form className="formulario" onSubmit={lancar} noValidate>
-          <label>Conta<input name="nome" autoFocus maxLength={60} placeholder="Ex.: Gelo" /></label>
-          <label>Casa<select name="casa">{CASAS.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
+          <label>Conta<input name="nome" autoFocus maxLength={60} placeholder="Ex.: Gelo Polar" /></label>
+          <label>Casa<select name="casa">{CASAS.map((c) => <option key={c.id} value={c.id}>{c.curto}</option>)}</select></label>
           <label>Vencimento<input name="vencimento" type="date" defaultValue={HOJE} required /></label>
           <label>Valor em reais<input name="valor" inputMode="decimal" placeholder="350,00" /></label>
           <button className="botao">Salvar conta</button>
@@ -46,7 +46,7 @@ export function Financeiro() {
           const quando = c.paga ? 'Paga' : c.vencimento < HOJE ? `${diaMes(c.vencimento)}, atrasada` : c.vencimento === HOJE ? 'Vence hoje' : `Vence ${diaMes(c.vencimento)}`;
           return (
             <li key={c.id} className={c.paga ? 'paga' : ''}>
-              <div><strong>{c.nome}</strong><span>{nomeCasa(c.casa)}</span></div>
+              <div><strong>{c.nome}</strong><span>{casa(c.casa).nome}</span></div>
               <span className={!c.paga && c.vencimento <= HOJE ? 'urgente' : ''}>{quando}</span>
               <b>{reais(c.valor)}</b>
               <button type="button" className="botao claro" aria-label={`${c.paga ? 'Desfazer pagamento' : 'Marcar paga'}: ${c.nome}`} onClick={() => alternar(c.id)}>{c.paga ? 'Desfazer' : 'Marcar paga'}</button>
