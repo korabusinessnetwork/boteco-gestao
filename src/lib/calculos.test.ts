@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   casaEmDestaque, consumoTeorico, contadosIniciais, faltaOuFaltam, faltasOrdenadas, percentualDaVenda, deveriaTer, faltaDaCasa, faltaQtd, faltaTotal, faltaValor,
-  horas, lerNumero, resumoContas, vendasDaCasa,
+  contasDa, horas, lerNumero, resumoContas, vendasDaCasa,
 } from './calculos';
 import { CONTAS, ESCALAS, HOJE, insumo as achar, type CasaId } from './dados';
 
@@ -67,4 +67,15 @@ describe('painel', () => {
   test('falta ou faltam', () => {
     expect([faltaOuFaltam(1.2), faltaOuFaltam(1), faltaOuFaltam(5), faltaOuFaltam(2)]).toEqual(['Falta', 'Falta', 'Faltam', 'Faltam']);
   });
+});
+
+test('contas filtradas por casa, abertas primeiro e por vencimento', () => {
+  expect(contasDa(CONTAS, 'cafe').map((x) => x.nome)).toEqual(['Laticínios Serrano', 'Torrefação Grão Fino', 'Padaria Fornalha']);
+  expect(contasDa(CONTAS, 'todas')).toHaveLength(11);
+  const paga = CONTAS.map((x) => (x.id === '9' ? { ...x, paga: true } : x));
+  expect(contasDa(paga, 'cafe').map((x) => x.nome)).toEqual(['Torrefação Grão Fino', 'Padaria Fornalha', 'Laticínios Serrano']);
+});
+test('cada casa tem a própria equipe', () => {
+  expect(ESCALAS.pizzaria.map((p) => p.funcao)).toContain('Pizzaiolo');
+  expect(ESCALAS.cafe.map((p) => p.funcao)).toContain('Barista');
 });

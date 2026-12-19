@@ -61,4 +61,8 @@ export const resumoContas = (contas: Conta[], hoje: string) => {
   const abertas = contas.filter((c) => !c.paga);
   return { total: abertas.reduce((s, c) => s + c.valor, 0), atrasadas: abertas.filter((c) => c.vencimento < hoje).length, quantas: abertas.length };
 };
+/** Contas de uma casa (ou de todas), abertas primeiro e por vencimento. */
+export const contasDa = (contas: Conta[], filtro: CasaId | 'todas') =>
+  contas.filter((c) => filtro === 'todas' || c.casa === filtro)
+    .sort((a, b) => Number(a.paga) - Number(b.paga) || a.vencimento.localeCompare(b.vencimento));
 export const horas = (p: Pessoa) => 8 * p.turnos.filter((t) => t === 'dia' || t === 'noite').length;
