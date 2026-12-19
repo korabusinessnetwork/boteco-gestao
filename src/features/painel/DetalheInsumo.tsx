@@ -3,7 +3,7 @@ import { consumoTeorico, contadoDe, deveriaTer, faltaOuFaltam, faltaQtd, faltaVa
 import { DATA_FINAL, DATA_INICIAL, daCasa, insumo as acharInsumo, naCasa, PERIODO, type CasaId } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
 
-export function DetalheInsumo() {
+export function DetalheInsumo({ podePedir = true }: { podePedir?: boolean }) {
   const { casa, id } = useParams();
   const [estado, setEstado] = useEstado();
   const insumo = acharInsumo(casa as CasaId, id ?? '');
@@ -33,7 +33,7 @@ export function DetalheInsumo() {
         <div className="destaque"><dt>Está faltando</dt><dd>{qtd(falta)}</dd></div>
       </dl>
       {falta > 0 && insumo.dica && <p className="aviso"><strong>Onde olhar primeiro.</strong> {insumo.dica}</p>}
-      {falta > 0 && (
+      {falta > 0 && podePedir && (
         <>
           <button type="button" className="botao" disabled={pedida} onClick={pedir}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
           {pedida && <p className="nota" role="status">O pedido aparece para o gerente {daCasa(insumo.casa)} na tela Contar.</p>}

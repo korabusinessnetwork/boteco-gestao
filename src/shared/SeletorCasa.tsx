@@ -1,8 +1,11 @@
 import { CASAS } from '../lib/dados';
-import { useCasa } from '../lib/estado';
+import { useCasa, useEstado } from '../lib/estado';
+import { casaFixa } from '../lib/permissoes';
 
 export function SeletorCasa({ aoMudar }: { aoMudar?: () => void }) {
   const [valor, setCasa] = useCasa();
+  const [{ perfil }] = useEstado();
+  if (casaFixa(perfil)) return null;
   return (
     <div className="seletor" role="group" aria-label="Casa">
       {CASAS.map((c) => (

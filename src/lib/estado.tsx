@@ -1,10 +1,13 @@
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { contadosIniciais } from './calculos';
 import type { Entrada } from './compras';
+import { casaFixa, PERFIS, type Perfil } from './permissoes';
 import { CONTAS, ESCALAS, type CasaId, type Conta } from './dados';
 
 type Quantidades = Record<string, string>;
 const inicio = () => ({
+  /** Quem está usando, só para a demo. */
+  perfil: PERFIS[0] as Perfil,
   casa: 'boteco' as CasaId,
   contados: contadosIniciais(),
   contas: CONTAS as Conta[],
@@ -29,5 +32,5 @@ export const useEstado = () => useContext(Ctx)!;
 /** Casa escolhida, a mesma em todas as telas. */
 export function useCasa(): [CasaId, (c: CasaId) => void] {
   const [estado, setEstado] = useEstado();
-  return [estado.casa, (c) => setEstado((s) => ({ ...s, casa: c }))];
+  return [casaFixa(estado.perfil) ?? estado.casa, (c) => setEstado((s) => ({ ...s, casa: c }))];
 }

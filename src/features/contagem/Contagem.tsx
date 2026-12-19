@@ -68,7 +68,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
           );
         })}
       </ul>
-      <div className="rodape">
+      <div className={itens.length > 4 ? "rodape fixo" : "rodape"}>
         <p role="status">{faltam ? `${faltam === 1 ? 'Falta 1 item' : `Faltam ${faltam} itens`}. Se acabou, digite 0.` : 'Tudo contado. Depois de fechar, não dá para mudar.'}</p>
         <button type="button" className="botao" disabled={faltam > 0} onClick={fechar}>Fechar contagem</button>
       </div>
