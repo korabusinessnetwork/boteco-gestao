@@ -6,6 +6,7 @@ import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow/latin-700.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './styles/app.css';
+import { Compras } from './features/compras/Compras';
 import { Contagem } from './features/contagem/Contagem';
 import { Escalas } from './features/escalas/Escalas';
 import { Financeiro } from './features/financeiro/Financeiro';
@@ -13,7 +14,7 @@ import { DetalheInsumo } from './features/painel/DetalheInsumo';
 import { Painel } from './features/painel/Painel';
 import { ProvedorEstado } from './lib/estado';
 
-const MENU = [['/', 'Painel'], ['/contar', 'Contar'], ['/contas', 'Contas'], ['/escalas', 'Escalas']];
+const MENU = [['/', 'Painel'], ['/contar', 'Contar'], ['/compras', 'Compras'], ['/contas', 'Contas'], ['/escalas', 'Escalas']];
 
 function App() {
   const { pathname } = useLocation();
@@ -29,6 +30,7 @@ function App() {
           <Route path="/" element={<Painel />} />
           <Route path="/insumo/:casa/:id" element={<DetalheInsumo />} />
           <Route path="/contar" element={<Contagem />} />
+          <Route path="/compras" element={<Compras />} />
           <Route path="/contas" element={<Financeiro />} />
           <Route path="/escalas" element={<Escalas />} />
           <Route path="*" element={<header className="titulo"><h1>Página não encontrada</h1><p><Link to="/">Voltar ao painel</Link></p></header>} />

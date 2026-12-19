@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { contadosIniciais } from './calculos';
+import type { Entrada } from './compras';
 import { CONTAS, ESCALAS, type CasaId, type Conta } from './dados';
 
 type Quantidades = Record<string, string>;
@@ -13,6 +14,9 @@ const inicio = () => ({
   fechadas: [] as CasaId[],
   /** Casas cuja contagem foi refeita hoje e mudou o painel. */
   atualizadas: [] as CasaId[],
+  /** Itens marcados como comprados, esperando chegar: "casa/insumo". */
+  comprados: [] as string[],
+  entradas: [] as Entrada[],
 });
 export type Estado = ReturnType<typeof inicio>;
 const Ctx = createContext<[Estado, Dispatch<SetStateAction<Estado>>] | null>(null);

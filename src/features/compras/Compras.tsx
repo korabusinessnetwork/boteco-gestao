@@ -1,0 +1,97 @@
+import { useState, type FormEvent } from 'react';
+import { diaMes, numero, reais } from '../../lib/calculos';
+import { abaixoDoMinimo, contaDaEntrada, lerEntrada, novaEntrada, somarDias, sugestao } from '../../lib/compras';
+import { casa as dadosCasa, HOJE, insumo as acharInsumo, naCasa, type Insumo } from '../../lib/dados';
+import { useCasa, useEstado } from '../../lib/estado';
+import { SeletorCasa } from '../../shared/SeletorCasa';
+
+const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
+export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
+  const [casa] = useCasa();
+  const [estado, setEstado] = useEstado();
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [erro, setErro] = useState('');
+  const lista = abaixoDoMinimo(casa, estado.contados, estado.entradas);
+  const entradasHoje = estado.entradas.filter((e) => e.casa === casa);
+  const chave = (i: Insumo) => `${i.casa}/${i.id}`;
+  /** "6 × barril de 30 L" ou, quando a embalagem é a própria unidade, "12 kg". */
+  const emEmbalagens = (i: Insumo, n: number) => (i.compra.fator === 1 ? `${numero(n)} ${i.unidade}` : `${numero(n)} × ${minuscula(i.compra.embalagem)}`);
+
+  const marcarComprado = (i: Insumo) => setEstado((s) => ({ ...s, comprados: [...s.comprados, chave(i)] }));
+  function lancar(e: FormEvent<HTMLFormElement>, i: Insumo) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const lido = lerEntrada(String(f.get('qtd')), String(f.get('valor')));
+    if (typeof lido === 'string') return setErro(lido);
+    const entrada = novaEntrada(i, lido.embalagens, lido.valor, f.get('conta') === 'on');
+    setEstado((s) => ({
+      ...s,
+      entradas: [...s.entradas, entrada],
+      comprados: s.comprados.filter((k) => k !== chave(i)),
+      contas: entrada.comConta ? [...s.contas, contaDaEntrada(entrada, HOJE, crypto.randomUUID())] : s.contas,
+    }));
+    setAberto(null); setErro('');
+  }
+
+  return (
+    <div className="estreito">
+      <SeletorCasa aoMudar={() => { setAberto(null); setErro(''); }} />
+      <header className="titulo">
+        <h1>{lista.length ? `${lista.length} ${lista.length === 1 ? 'item abaixo' : 'itens abaixo'} do mínimo` : 'Nada abaixo do mínimo'}</h1>
+        <p>{dadosCasa(casa).nome}. Saldo pela última contagem mais o que já chegou.</p>
+      </header>
+      {lista.length > 0 && (
+        <ul className="compras">
+          {lista.map(({ insumo: i, saldo }) => {
+            const s = sugestao(i, saldo);
+            const comprado = estado.comprados.includes(chave(i));
+            return (
+              <li key={i.id}>
+                <div className="compra-topo">
+                  <div><strong>{i.nome}</strong><span>Tem {numero(saldo)} {i.unidade}, mínimo {numero(i.minimo)} {i.unidade}</span></div>
+                  {comprado && <span className="selo">Comprado</span>}
+                </div>
+                <p>Comprar {emEmbalagens(i, s.embalagens)}, cerca de {reais(s.valor)}, de {i.fornecedor}.</p>
+                {podeEditar && aberto !== i.id && (comprado
+                  ? <button type="button" className="botao" onClick={() => { setAberto(i.id); setErro(''); }}>Lançar entrada</button>
+                  : <button type="button" className="botao claro" onClick={() => marcarComprado(i)}>Marcar comprado</button>)}
+                {podeEditar && aberto === i.id && (
+                  <form className="entrada" onSubmit={(e) => lancar(e, i)} noValidate>
+                    <label>Chegou ({i.compra.fator === 1 ? i.unidade : minuscula(i.compra.embalagem)})<input name="qtd" inputMode="decimal" defaultValue={s.embalagens} autoFocus /></label>
+                    <label>Valor da nota<input name="valor" inputMode="decimal" defaultValue={numero(s.valor)} /></label>
+                    <label className="marcar"><input type="checkbox" name="conta" defaultChecked />Criar conta a pagar para {i.fornecedor}, vencendo {diaMes(somarDias(HOJE, 7))}</label>
+                    {erro && <p className="erro" role="alert">{erro}</p>}
+                    <div className="acoes">
+                      <button type="button" className="botao claro" onClick={() => { setAberto(null); setErro(''); }}>Cancelar</button>
+                      <button className="botao">Lançar entrada</button>
+                    </div>
+                  </form>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {lista.length === 0 && <p className="aviso">Tudo {naCasa(casa)} está acima do mínimo. Nada para comprar agora.</p>}
+      {entradasHoje.length > 0 && (
+        <section>
+          <h2>Chegou hoje</h2>
+          <ul className="contas">
+            {entradasHoje.map((e, n) => {
+              const i = acharInsumo(e.casa, e.insumo)!;
+              return (
+                <li key={n} className="entrada-feita">
+                  <div><strong>{i.nome}</strong><span>{i.compra.fator === 1 ? emEmbalagens(i, e.qtd) : `${emEmbalagens(i, e.embalagens)}, ${numero(e.qtd)} ${i.unidade}`}</span></div>
+                  <span>{e.comConta ? 'Conta criada' : 'Sem conta'}</span>
+                  <b>{reais(e.valor)}</b>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {!podeEditar && <p className="nota">Você vê as compras, mas só o dono e o gerente lançam.</p>}
+    </div>
+  );
+}

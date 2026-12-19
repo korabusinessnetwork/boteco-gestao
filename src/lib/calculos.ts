@@ -45,7 +45,7 @@ export const faltaOuFaltam = (qtd: number) => (qtd < 2 ? 'Falta' : 'Faltam');
 
 /** Valor em reais, com centavos só quando houver. */
 export const reais = (v: number) =>
-  'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  'R$\u00a0' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 /** Centavos para reais inteiros, para totais de bater o olho. */
 export const reaisRedondos = (centavos: number) => reais(Math.round(centavos / 100));
 export const numero = (v: number, casas = 2) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas });
