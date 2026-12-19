@@ -1,0 +1,14 @@
+// Publicação no Cloudflare Workers, como app de página única (ver ADR-004).
+// O Workers Builds roda "npm run build" e depois "npx wrangler deploy" a cada push na main.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "boteco-gestao",
+  "compatibility_date": "2026-12-16",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

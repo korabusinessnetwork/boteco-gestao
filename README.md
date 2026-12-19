@@ -2,7 +2,7 @@
 
 Plataforma web para um dono administrar 3 restaurantes: estoque e compras, financeiro, painel consolidado e escalas.
 
-**Status:** demonstração no ar em https://boteco-gestao.pages.dev, com dados fictícios e sem banco. Próximo passo em `docs/09_BACKLOG/README.md`.
+**Status:** demonstração no ar em https://boteco-gestao.matheusbonato3561.workers.dev, com dados fictícios e sem banco. Próximo passo em `docs/09_BACKLOG/README.md`.
 
 ## Por onde começar
 
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Publicar: `npm run build` e depois `npx wrangler pages deploy dist --project-name=boteco-gestao`.
+Publicar: é automático. Cada push na `main` dispara o build no Cloudflare (Workers Builds), que roda `npm run build` e `npx wrangler deploy` com a configuração de `wrangler.jsonc`.
 
 ## Testar o banco (não precisa de Supabase)
 

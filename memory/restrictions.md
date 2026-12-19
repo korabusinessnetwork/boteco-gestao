@@ -39,5 +39,5 @@ Início de feature, revisão de código e entrada de pessoa nova no projeto.
 | Item | Custo | Alternativa gratuita | Recomendação |
 |---|---|---|---|
 | Supabase Pro | a partir de US$ 25/mês | Plano gratuito: pausa após 1 semana sem atividade e não tem backup | Contratar quando entrar dado real |
-| Vercel Pro | verificar no site | Cloudflare Pages (confirmar os termos) | Ver ADR-004 |
+| Vercel Pro | verificar no site | Cloudflare Workers, em uso na demo (confirmar os termos) | Ver ADR-004 |
 | API do PDV | depende do fornecedor | Importação de CSV | Depois |
