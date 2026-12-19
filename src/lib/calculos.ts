@@ -33,6 +33,16 @@ export const faltaTotal = (c: Contados) => CASAS.reduce((s, k) => s + faltaDaCas
 export const vendasDaCasa = (casaId: CasaId) =>
   PRODUTOS.filter((p) => p.casa === casaId).reduce((s, p) => s + p.vendidos * p.preco, 0);
 
+/** O que está faltando nas 3 casas, do maior valor para o menor. */
+export const faltasOrdenadas = (c: Contados) =>
+  INSUMOS.map((i) => ({ insumo: i, qtd: faltaQtd(i, c), valor: faltaValor(i, c) }))
+    .filter((l) => l.valor > 0).sort((a, b) => b.valor - a.valor);
+export const casaEmDestaque = (c: Contados): CasaId =>
+  CASAS.reduce((a, b) => (faltaDaCasa(b.id, c) > faltaDaCasa(a.id, c) ? b : a)).id;
+/** Falta da casa em % da venda da semana. */
+export const percentualDaVenda = (casaId: CasaId, c: Contados) => faltaDaCasa(casaId, c) / vendasDaCasa(casaId);
+export const faltaOuFaltam = (qtd: number) => (qtd < 2 ? 'Falta' : 'Faltam');
+
 /** Valor em reais, com centavos só quando houver. */
 export const reais = (v: number) =>
   'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });

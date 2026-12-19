@@ -11,6 +11,8 @@ const inicio = () => ({
   recontagens: [] as { casa: CasaId; insumo: string }[],
   contagem: {} as Partial<Record<CasaId, Quantidades>>,
   fechadas: [] as CasaId[],
+  /** Casas cuja contagem foi refeita hoje e mudou o painel. */
+  atualizadas: [] as CasaId[],
 });
 export type Estado = ReturnType<typeof inicio>;
 const Ctx = createContext<[Estado, Dispatch<SetStateAction<Estado>>] | null>(null);

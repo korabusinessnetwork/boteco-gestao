@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  consumoTeorico, contadosIniciais, deveriaTer, faltaDaCasa, faltaQtd, faltaTotal, faltaValor,
+  casaEmDestaque, consumoTeorico, contadosIniciais, faltaOuFaltam, faltasOrdenadas, percentualDaVenda, deveriaTer, faltaDaCasa, faltaQtd, faltaTotal, faltaValor,
   horas, lerNumero, resumoContas, vendasDaCasa,
 } from './calculos';
 import { CONTAS, ESCALAS, HOJE, insumo as achar, type CasaId } from './dados';
@@ -51,4 +51,20 @@ test('contas abertas e atrasadas', () => {
 });
 test('horas da semana', () => {
   expect(ESCALAS.boteco.map(horas)).toEqual([40, 40, 40, 40, 40, 40, 32]);
+});
+
+describe('painel', () => {
+  test('lista do que está faltando, do maior valor para o menor', () => {
+    const l = faltasOrdenadas(c);
+    expect(l.slice(0, 4).map((x) => `${x.insumo.casa}/${x.insumo.id}`)).toEqual(['boteco/picanha', 'boteco/chope', 'pizzaria/mussarela', 'cafe/cafe']);
+    expect(l.every((x) => x.valor > 0)).toBe(true);
+  });
+  test('casa em destaque é a de maior falta', () => expect(casaEmDestaque(c)).toBe('boteco'));
+  test('falta em % da venda', () => {
+    expect(percentualDaVenda('boteco', c)).toBeCloseTo(1.89, 2);
+    expect(percentualDaVenda('pizzaria', c)).toBeCloseTo(1.31, 2);
+  });
+  test('falta ou faltam', () => {
+    expect([faltaOuFaltam(1.2), faltaOuFaltam(1), faltaOuFaltam(5), faltaOuFaltam(2)]).toEqual(['Falta', 'Falta', 'Faltam', 'Faltam']);
+  });
 });
