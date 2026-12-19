@@ -35,6 +35,7 @@ footer { padding-block: 20px 32px; font-size: 14px; color: var(--cor-apoio); }
 .botao { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--cor-marca); border-radius: 6px; background: var(--cor-marca); color: var(--cor-sobre-marca); font-weight: 700; }
 .botao:hover:not(:disabled) { background: #333; } .botao.claro { background: var(--cor-fundo); color: var(--cor-marca); } .botao.claro:hover { background: var(--cor-superficie); }
 .botao:disabled { background: #e8e8e8; border-color: #e8e8e8; color: var(--cor-apoio); }
+.como-link { display: grid; place-items: center; text-decoration: none; }
 .estreito > .botao, .rodape .botao { width: 100%; min-height: 54px; font-size: 18px; }
 .seletor { display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: var(--cor-superficie); align-self: flex-start; }
 .seletor button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: none; font-weight: 600; white-space: nowrap; }

@@ -1,0 +1,28 @@
+import { expect, test } from 'vitest';
+import { contadosIniciais, faltaDaCasa, faltaTotal } from './calculos';
+import { fecharContagem, itensParaContar } from './contagem';
+
+const c = contadosIniciais();
+
+test('sem recontagem pedida, conta todos os insumos da casa', () => {
+  expect(itensParaContar('boteco', []).map((i) => i.id)).toEqual(['chope', 'cerveja', 'cachaca', 'picanha', 'batata', 'coalho', 'limao']);
+});
+test('com recontagem pedida, conta só o que o dono pediu', () => {
+  const r = [{ casa: 'boteco' as const, insumo: 'picanha' }, { casa: 'cafe' as const, insumo: 'cafe' }];
+  expect(itensParaContar('boteco', r).map((i) => i.id)).toEqual(['picanha']);
+});
+test('fechar a recontagem da picanha muda a falta da casa e do total', () => {
+  const novo = fecharContagem(c, 'boteco', { picanha: '13,2' });
+  expect(novo.boteco.picanha).toBe(13.2);
+  expect(faltaDaCasa('boteco', novo)).toBe(86000 - 37500);
+  expect(faltaTotal(novo)).toBe(148970 - 37500);
+  expect(c.boteco.picanha).toBe(8.2);
+});
+test('quantidade digitada na embalagem vira unidade base', () => {
+  const novo = fecharContagem(c, 'boteco', { chope: '1' });
+  expect(novo.boteco.chope).toBe(30);
+  expect(faltaDaCasa('boteco', novo)).toBe(86000 - 25200);
+});
+test('texto inválido não fecha nada', () => {
+  expect(() => fecharContagem(c, 'boteco', { picanha: 'abc' })).toThrow();
+});
