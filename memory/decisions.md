@@ -1,0 +1,45 @@
+# Decisões: Boteco Gestão
+
+## Objetivo
+Índice dos ADRs e das decisões leves de produto.
+## Contexto
+Consultar antes de decidir produto ou arquitetura. Evita rediscutir o que já foi resolvido.
+## Regras Gerais
+Decisão estrutural vira ADR. ADR aceito não é reescrito, é substituído por outro.
+## Validações
+Toda entrada tem origem real. Suposição é marcada como "assumido, revisar".
+## Permissões
+Matheus aprova.
+## Exceções
+Falha de segurança é registrada na hora e completada depois.
+## Auditoria
+Data e autor em cada entrada. Revisão ao fim de cada fase do backlog.
+## Eventos
+`decision.added`, `decision.superseded`
+## Configurações Futuras
+Nenhuma prevista.
+## Casos de Uso
+Início de feature, revisão de código e entrada de pessoa nova no projeto.
+## Critérios de Aceite
+- [ ] Entrada com data, contexto e ação clara
+
+---
+
+## ADRs
+| ID | Decisão | Status |
+|---|---|---|
+| 001 | React, Vite e Supabase direto, com camada de serviços | Aceito |
+| 002 | Grupo, casas e usuários, isolados por RLS | Aceito |
+| 003 | Contagem física é a verdade do estoque | Proposto |
+| 004 | Hospedagem para uso real | Proposto |
+| 005 | Vendas entram por CSV com itens | Proposto |
+
+## Decisões leves
+| Data | Decisão | Autor |
+|---|---|---|
+| 2026-12-19 | Estoque é o primeiro módulo, por ser a maior dor | Matheus |
+| 2026-12-19 | Sem CPF e salário na primeira versão | Matheus |
+| 2026-12-19 | Funcionário não tem login | Matheus |
+| 2026-12-19 | Telas dizem "está faltando", nunca "sumiu" | Matheus |
+| 2026-12-19 | Paleta branca, preta e cinza | Matheus |
+| 2026-12-19 | MVP mais enxuto: resultado por casa sai das primeiras telas (corte proposto, confirmar) | Matheus pediu enxugar |

@@ -1,0 +1,139 @@
+// Testes do banco em Postgres local (PGlite), sem precisar de projeto no Supabase.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { PGlite } from '@electric-sql/pglite';
+
+const db = new PGlite();
+const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const [T1, T2, A, B, C, X] = [1, 2, 11, 12, 13, 21].map(id);
+const U = { dono: id(101), gerA: id(102), gerB: id(103), fin: id(104), dono2: id(105), inativo: id(106) };
+const [CHOPP, CARNE, COPO] = [201, 202, 301].map(id);
+const [C0, C1, TR, CR] = [401, 402, 501, 601].map(id);
+
+async function como(user, fn) {
+  return db.transaction(async (tx) => {
+    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [user]);
+    await tx.exec('set local role authenticated');
+    return fn(tx);
+  });
+}
+const linhas = (user, sql, p) => como(user, async (tx) => (await tx.query(sql, p)).rows);
+const afeta = (user, sql, p) => como(user, async (tx) => (await tx.query(sql, p)).affectedRows);
+const bloqueia = (user, sql, re = /row-level security|permission denied|SEM_PERMISSAO/) =>
+  assert.rejects(() => linhas(user, sql), re);
+
+before(async () => {
+  await db.exec(`create role anon; create role authenticated; create schema auth;
+    create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as
+      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    grant usage on schema auth, public to authenticated, anon;`);
+  const dir = new URL('../migrations/', import.meta.url);
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort())
+    await db.exec(readFileSync(new URL(f, dir), 'utf8'));
+  await db.exec(`
+    insert into auth.users values ${Object.values(U).map((u) => `('${u}')`).join(',')};
+    insert into tenants (id,nome,slug) values ('${T1}','Grupo 1','g1'),('${T2}','Grupo 2','g2');
+    insert into casas (id,tenant_id,nome) values ('${A}','${T1}','A'),('${B}','${T1}','B'),('${C}','${T1}','C'),('${X}','${T2}','X');
+    insert into membros (id,tenant_id,user_id,nome,papel,ativo) values
+      ('${id(901)}','${T1}','${U.dono}','Dono','dono',true),('${id(902)}','${T1}','${U.gerA}','GA','gerente',true),
+      ('${id(903)}','${T1}','${U.gerB}','GB','gerente',true),('${id(904)}','${T1}','${U.fin}','Fin','financeiro',true),
+      ('${id(905)}','${T2}','${U.dono2}','Dono 2','dono',true),('${id(906)}','${T1}','${U.inativo}','Ex','dono',false);
+    insert into membro_casas values ('${T1}','${id(902)}','${A}'),('${T1}','${id(903)}','${B}');
+    insert into insumos (id,tenant_id,nome,categoria,unidade_base) values
+      ('${CHOPP}','${T1}','Chopp','bebidas','ml'),('${CARNE}','${T1}','Carne','carnes','g');
+    insert into produtos (id,tenant_id,nome) values ('${COPO}','${T1}','Chopp 300 ml');
+    insert into ficha_itens values ('${T1}','${COPO}','${CHOPP}',300);
+    insert into produto_pdv values ('${T1}','${A}','10','${COPO}');
+    insert into contas_pagar (tenant_id,casa_id,descricao,categoria,valor,competencia,vencimento)
+      select tenant_id,id,'Luz','energia_agua_gas',100,'2026-12-01','2026-12-10' from casas;
+    insert into funcionarios (tenant_id,casa_id,nome,funcao) select tenant_id,id,'F '||nome,'garcom' from casas;
+    insert into perdas (tenant_id,casa_id,insumo_id,data,quantidade,motivo) values ('${T1}','${A}','${CHOPP}','2026-12-03',1000,'quebra');
+    insert into contagens (id,tenant_id,casa_id,data,status) values
+      ('${C0}','${T1}','${A}','2026-12-01','fechada'),('${C1}','${T1}','${A}','2026-12-08','fechada');
+    insert into contagem_itens values ('${T1}','${A}','${C0}','${CHOPP}',20000),('${T1}','${A}','${C1}','${CHOPP}',15000);
+    insert into compras (id,tenant_id,casa_id,data_recebimento,status) values
+      ('${CR}','${T1}','${A}','2026-12-02','recebida'),
+      ('${id(602)}','${T1}','${A}','2026-12-01','recebida'),('${id(603)}','${T1}','${A}','2026-12-05','rascunho');
+    insert into compra_itens (tenant_id,casa_id,compra_id,insumo_id,quantidade,custo_total) values
+      ('${T1}','${A}','${CR}','${CHOPP}',50000,600),
+      ('${T1}','${A}','${id(602)}','${CHOPP}',9999,999),('${T1}','${A}','${id(603)}','${CHOPP}',9999,999);
+    insert into transferencias (id,tenant_id,casa_origem_id,casa_destino_id,data_envio) values ('${TR}','${T1}','${A}','${B}','2026-12-04');
+    insert into transferencia_itens values ('${T1}','${TR}','${CHOPP}',10000,null);
+    insert into importacoes (id,tenant_id,casa_id,arquivo_nome,arquivo_hash) values ('${id(701)}','${T1}','${A}','v.csv','h1');
+    insert into vendas_itens (tenant_id,casa_id,importacao_id,data,codigo_pdv,nome_pdv,quantidade,valor_total) values
+      ('${T1}','${A}','${id(701)}','2026-12-05','10','CHOPP 300',130,1300),
+      ('${T1}','${A}','${id(701)}','2026-12-05','99','PICANHA',5,400);`);
+});
+
+test('toda tabela tem RLS ativa, política e nada para anon', async () => {
+  const { rows } = await db.query(`select c.relname from pg_class c where relnamespace='public'::regnamespace and relkind='r'
+    and (not relrowsecurity or not exists (select 1 from pg_policy p where p.polrelid=c.oid) or has_table_privilege('anon',c.oid,'select'))`);
+  assert.deepEqual(rows, []);
+});
+test('dono de um grupo não vê nada do outro', async () => {
+  const { rows } = await db.query(`select table_name t from information_schema.columns where table_schema='public' and column_name='tenant_id'`);
+  for (const { t } of rows)
+    assert.equal((await linhas(U.dono2, `select 1 from ${t} where tenant_id='${T1}'`)).length, 0, t);
+});
+test('gerente só vê a própria casa; dono e financeiro veem as três', async () => {
+  const n = async (u, t) => (await linhas(u, `select 1 from ${t}`)).length;
+  assert.equal(await n(U.gerA, 'contas_pagar'), 1);
+  assert.equal(await n(U.gerA, 'funcionarios'), 1);
+  assert.equal(await n(U.gerB, 'vendas_itens'), 0);
+  assert.equal(await n(U.dono, 'contas_pagar'), 3);
+  assert.equal(await n(U.fin, 'contas_pagar'), 3);
+});
+test('financeiro não vê equipe e não mexe em estoque', async () => {
+  assert.equal((await linhas(U.fin, 'select 1 from funcionarios')).length, 0);
+  await bloqueia(U.fin, `insert into perdas (tenant_id,casa_id,insumo_id,data,quantidade,motivo) values ('${T1}','${A}','${CHOPP}','2026-12-09',1,'outro')`);
+});
+test('membro inativo perde o acesso', async () =>
+  assert.equal((await linhas(U.inativo, 'select 1 from casas')).length, 0));
+test('gerente não escreve em outra casa nem se promove', async () => {
+  await bloqueia(U.gerA, `insert into perdas (tenant_id,casa_id,insumo_id,data,quantidade,motivo) values ('${T1}','${B}','${CHOPP}','2026-12-09',1,'outro')`);
+  assert.equal(await afeta(U.gerA, `update membros set papel='dono'`), 0);
+  await bloqueia(U.gerA, `insert into membro_casas values ('${T1}','${id(902)}','${B}')`);
+});
+test('dono não altera o próprio plano', async () => {
+  await bloqueia(U.dono, `update tenants set plano='pro'`);
+  assert.equal(await afeta(U.dono, `update tenants set nome='Novo'`), 1);
+});
+test('compra recebida e contagem fechada são imutáveis', async () => {
+  assert.equal(await afeta(U.dono, `update compras set data_recebimento='2026-12-03' where id='${CR}'`), 0);
+  assert.equal(await afeta(U.dono, `update contagem_itens set quantidade=0 where contagem_id='${C1}'`), 0);
+  assert.equal(await afeta(U.dono, `delete from contagens where id='${C1}'`), 0);
+});
+test('rascunho de compra pode ser recebido pelo gerente', async () => {
+  const r = await linhas(U.gerB, `insert into compras (tenant_id,casa_id,data_recebimento) values ('${T1}','${B}','2026-12-09') returning id`);
+  assert.equal(await afeta(U.gerB, `update compras set status='recebida' where id='${r[0].id}'`), 1);
+});
+test('consumo real x teórico fecha com a conta feita à mão', async () => {
+  // real: 20000 + 50000 - 10000 - 15000 = 45000; teórico: 130 x 300 = 39000
+  // sem explicação: 45000 - 39000 - 1000 = 5000 ml; custo 600/50000 = 0,012; valor R$ 60
+  for (const u of [U.gerA, U.dono, U.fin]) {
+    const [r, ...resto] = await linhas(u, `select * from consumo_periodo('${C0}','${C1}')`);
+    assert.equal(resto.length, 0);
+    assert.deepEqual([r.consumo_real, r.consumo_teorico, r.perda_registrada, r.diferenca_sem_explicacao, r.valor_sem_explicacao].map(Number),
+      [45000, 39000, 1000, 5000, 60]);
+  }
+  await bloqueia(U.gerB, `select * from consumo_periodo('${C0}','${C1}')`, /CONTAGENS_INVALIDAS/);
+});
+test('venda sem ficha técnica aparece na lista de pendências', async () => {
+  const r = await linhas(U.gerA, 'select nome_pdv from vw_vendas_sem_ficha');
+  assert.deepEqual(r.map((x) => x.nome_pdv), ['PICANHA']);
+});
+test('só o destino confirma a transferência, e só uma vez', async () => {
+  await bloqueia(U.gerA, `select confirmar_transferencia('${TR}')`);
+  await linhas(U.gerB, `select confirmar_transferencia('${TR}', '{"${CHOPP}": 9500}')`);
+  const [i] = await linhas(U.gerA, 'select quantidade_recebida q from transferencia_itens');
+  assert.equal(Number(i.q), 9500);
+  await bloqueia(U.gerB, `select confirmar_transferencia('${TR}')`, /JA_RECEBIDA/);
+  assert.equal(await afeta(U.gerA, `delete from transferencias`), 0);
+});
+test('mesmo arquivo e mesmo dia do PDV não duplicam vendas', async () => {
+  await bloqueia(U.gerA, `insert into importacoes (tenant_id,casa_id,arquivo_nome,arquivo_hash) values ('${T1}','${A}','v2.csv','h1')`, /unique/);
+  await bloqueia(U.gerA, `insert into vendas_itens (tenant_id,casa_id,importacao_id,data,codigo_pdv,nome_pdv,quantidade,valor_total)
+    values ('${T1}','${A}','${id(701)}','2026-12-05','10','x',1,1)`, /unique/);
+});
