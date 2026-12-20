@@ -280,3 +280,9 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .fixas ul { margin-top: 12px; border-top: 1px solid var(--cor-linha); }
 .fixas li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
 .fixas li div { display: flex; flex-direction: column; line-height: 1.35; } .fixas strong { font-weight: 600; font-size: 17px; } .fixas li span { font-size: 15px; color: var(--cor-apoio); }
+
+/* Cor de cada casa: aparece sempre, até onde as 3 estão juntas. */
+.divisao > div { border-top: 5px solid var(--cor-marca); }
+.atencao > section { border-top: 4px solid var(--cor-marca); }
+.casas-lista li, .casas-lista li.pior { border-top: 4px solid var(--cor-marca); }
+section > .seletor { margin: 4px 0 12px; }

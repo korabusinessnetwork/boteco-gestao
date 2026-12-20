@@ -6,6 +6,7 @@ import { useConfirmar } from '../../shared/Confirmar';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { temaDa } from '../../shared/tema';
 import { AbasEstoque } from '../estoque/AbasEstoque';
 
 export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
@@ -36,7 +37,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
   if (estado.fechadas.includes(casa)) {
     const falta = faltaDaCasa(casa, semana);
     return (
-      <div className="estreito">
+      <div className="estreito" style={temaDa(casa)}>
         <AbasEstoque />
         <SeletorCasa />
         <header className="titulo" role="status">
@@ -49,7 +50,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
     );
   }
   return (
-    <div className="estreito">
+    <div className="estreito" style={temaDa(casa)}>
       <AbasEstoque />
       <SeletorCasa />
       <header className="titulo">

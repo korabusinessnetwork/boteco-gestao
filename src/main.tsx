@@ -18,6 +18,7 @@ import { Painel } from './features/painel/Painel';
 import { Perdas } from './features/perdas/Perdas';
 import { Tarefas } from './features/tarefas/Tarefas';
 import { ProvedorEstado, useEstado } from './lib/estado';
+import { casa as dadosCasa } from './lib/dados';
 import { casaFixa, PERFIS, pode, telasDo, type Tela } from './lib/permissoes';
 
 /** Ícones do menu: traço simples, no tamanho do texto. */
@@ -43,6 +44,13 @@ function App() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const [{ perfil }, setEstado] = useEstado();
+  /** Gerente vê o app inteiro, menu incluído, na cor da casa dele. */
+  const daCasa = casaFixa(perfil);
+  useEffect(() => {
+    const b = document.body.style;
+    if (daCasa) { b.setProperty('--cor-marca', dadosCasa(daCasa).cor); b.setProperty('--cor-marca-escura', dadosCasa(daCasa).corHover); }
+    else { b.removeProperty('--cor-marca'); b.removeProperty('--cor-marca-escura'); }
+  }, [daCasa]);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   /** Título da aba acompanha a tela, para achar a aba certa e para o leitor de tela. */
   useEffect(() => {

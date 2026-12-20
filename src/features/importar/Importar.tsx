@@ -7,6 +7,7 @@ import { arquivoExemplo, lerArquivoVendas, TAMANHO_MAXIMO, type Leitura } from '
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { temaDa } from '../../shared/tema';
 import { AbasEstoque } from '../estoque/AbasEstoque';
 
 export function Importar({ podeImportar = true, verPainel = false }: { podeImportar?: boolean; verPainel?: boolean }) {
@@ -41,7 +42,7 @@ export function Importar({ podeImportar = true, verPainel = false }: { podeImpor
   }
 
   return (
-    <div className="estreito">
+    <div className="estreito" style={temaDa(casa)}>
       <AbasEstoque />
       <SeletorCasa aoMudar={() => { setLeitura(null); setFeito(''); }} />
       <header className="titulo">

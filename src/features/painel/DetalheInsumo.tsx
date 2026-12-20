@@ -3,6 +3,7 @@ import { consumoTeorico, contadoDe, deveriaTer, faltaOuFaltam, faltaQtd, faltaVa
 import { DATA_FINAL, DATA_INICIAL, daCasa, insumo as acharInsumo, naCasa, PERIODO, type CasaId } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { useConfirmar } from '../../shared/Confirmar';
+import { temaDa } from '../../shared/tema';
 
 export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { podePedir?: boolean; podeLancarPerda?: boolean }) {
   const { casa, id } = useParams();
@@ -21,7 +22,7 @@ export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { p
     ...s, recontagens: [...s.recontagens, { casa: insumo.casa, insumo: insumo.id }], fechadas: s.fechadas.filter((c) => c !== insumo.casa),
   }));
   return (
-    <div className="estreito detalhe">
+    <div className="estreito detalhe" style={temaDa(insumo.casa)}>
       <Link className="voltar" to="/painel"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" /></svg>Painel</Link>
       <header className="titulo">
         {falta > 0

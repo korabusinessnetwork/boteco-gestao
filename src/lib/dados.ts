@@ -8,11 +8,13 @@ export type Turno = 'dia' | 'noite' | 'folga' | 'fechado' | 'definir';
 export interface Casa {
   id: CasaId; nome: string; curto: string; artigo: 'a' | 'o';
   horarios: { dia: string; noite: string };
+  /** Cor de destaque da casa e a do hover. Na versão real vem de casas.cor. */
+  cor: string; corHover: string;
 }
 export const CASAS: Casa[] = [
-  { id: 'pizzaria', nome: 'Pizzaria', curto: 'Pizzaria', artigo: 'a', horarios: { dia: '11h às 19h', noite: '18h às 0h' } },
-  { id: 'boteco', nome: 'Boteco', curto: 'Boteco', artigo: 'o', horarios: { dia: '10h às 18h', noite: '17h à 1h' } },
-  { id: 'cafe', nome: 'Adora Rest Café', curto: 'Adora', artigo: 'o', horarios: { dia: '7h às 15h', noite: '12h às 20h' } },
+  { id: 'pizzaria', nome: 'Pizzaria', curto: 'Pizzaria', artigo: 'a', horarios: { dia: '11h às 19h', noite: '18h às 0h' }, cor: '#5e3a22', corHover: '#472b18' },
+  { id: 'boteco', nome: 'Boteco', curto: 'Boteco', artigo: 'o', horarios: { dia: '10h às 18h', noite: '17h à 1h' }, cor: '#1c1c1c', corHover: '#3d3d3d' },
+  { id: 'cafe', nome: 'Adora Rest Café', curto: 'Adora', artigo: 'o', horarios: { dia: '7h às 15h', noite: '12h às 20h' }, cor: '#1f5c40', corHover: '#17472f' },
 ];
 export const casa = (id: CasaId) => CASAS.find((c) => c.id === id)!;
 /** "na Pizzaria", "no Boteco" */

@@ -7,6 +7,7 @@ import { lerPerda } from '../../lib/perdas';
 import type { Perda } from '../../lib/dados';
 import { useConfirmar } from '../../shared/Confirmar';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { temaDa } from '../../shared/tema';
 import { AbasEstoque } from '../estoque/AbasEstoque';
 
 /** "Chope pilsen, 18 L" para insumo; para prato, o que o gerente lançou ("2 × Pizza calabresa"). */
@@ -85,7 +86,7 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
   }
 
   return (
-    <div className="estreito">
+    <div className="estreito" style={temaDa(casa)}>
       <AbasEstoque />
       <SeletorCasa aoMudar={() => { setErro(''); setAviso(null); setItem(''); }} />
       <header className="titulo">

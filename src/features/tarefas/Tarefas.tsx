@@ -7,6 +7,7 @@ import { atrasada, lerTarefa, nomeDeQuemPediu, nomeDoResponsavel, ordenar, podeA
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { temaDa } from '../../shared/tema';
 import { AbasEquipe } from './AbasEquipe';
 
 const quando = (t: Tarefa) =>
@@ -67,7 +68,7 @@ export function Tarefas() {
 
   const resumo = [atrasadas && `${atrasadas} ${atrasadas === 1 ? 'atrasada' : 'atrasadas'}`, deHoje && `${deHoje} para hoje`].filter(Boolean).join(' e ');
   return (
-    <div className="estreito">
+    <div className="estreito" style={temaDa(casa)}>
       <AbasEquipe />
       <SeletorCasa aoMudar={() => { setAberto(false); setErro(''); setAviso(null); }} />
       <div className="cabeca">

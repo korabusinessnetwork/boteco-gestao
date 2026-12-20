@@ -213,3 +213,9 @@ test('perda apagada sai com o lançamento inteiro, só por dono e gerente da cas
   assert.equal(await afeta(U.gerB, `delete from perdas where lancamento='${L}'`), 0);
   assert.equal(await afeta(U.gerA, `delete from perdas where lancamento='${L}'`), 2);
 });
+
+test('cor da casa: só hexadecimal, e só o dono muda', async () => {
+  assert.equal(await afeta(U.dono, `update casas set cor='#1f5c40' where id='${A}'`), 1);
+  await assert.rejects(() => linhas(U.dono, `update casas set cor='verde' where id='${A}'`), /check/);
+  assert.equal(await afeta(U.gerA, `update casas set cor='#000000' where id='${A}'`), 0);
+});

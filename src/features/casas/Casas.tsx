@@ -5,6 +5,7 @@ import {
 import { CASAS, casa, COMANDAS, META_FALTA, PERIODO, SEMANAS } from '../../lib/dados';
 import { useSemana } from '../../lib/estado';
 import { Tendencia } from './Tendencia';
+import { temaDa } from '../../shared/tema';
 
 export function Casas() {
   const semana = useSemana();
@@ -41,7 +42,7 @@ export function Casas() {
       </div>
       <ul className="casas-lista" aria-label="Casas lado a lado">
         {CASAS.map((c) => (
-          <li key={c.id} className={c.id === pior ? 'pior' : ''}>
+          <li key={c.id} className={c.id === pior ? 'pior' : ''} style={temaDa(c.id)}>
             <h2>{c.nome}{c.id === pior ? ', a pior' : ''}</h2>
             <dl>{linhas.map((l) => <div key={l.nome}><dt>{l.nome}</dt><dd>{l.valor(c.id)}</dd></div>)}</dl>
           </li>
@@ -51,7 +52,7 @@ export function Casas() {
         <h2>Falta nas últimas 8 semanas</h2>
         <p className="nota">Em % da venda de cada semana. A linha tracejada é a meta. A última semana sai da contagem de {PERIODO}.</p>
         <div className="graficos">
-          {series.map((s) => <Tendencia key={s.casa.id} titulo={s.casa.nome} valores={s.valores} semanas={SEMANAS} meta={META_FALTA} teto={teto} />)}
+          {series.map((s) => <div key={s.casa.id} style={temaDa(s.casa.id)}><Tendencia titulo={s.casa.nome} valores={s.valores} semanas={SEMANAS} meta={META_FALTA} teto={teto} /></div>)}
         </div>
       </section>
     </>

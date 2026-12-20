@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { casaEmDestaque, faltaDaCasa, faltasOrdenadas, faltaTotal, numero, perdasTotal, percentualDaVenda, reaisRedondos } from '../../lib/calculos';
-import { CASAS, casa, HOJE, PERIODO } from '../../lib/dados';
+import { CASAS, casa, HOJE, naCasa, PERIODO, type CasaId } from '../../lib/dados';
 import { atencaoDa } from '../../lib/atencao';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
+import { temaDa } from '../../shared/tema';
 import { resumoSemanal } from '../../lib/resumo';
 
 export function Painel() {
@@ -12,8 +13,10 @@ export function Painel() {
   const [, escolherCasa] = useCasa();
   const semana = useSemana();
   const [aviso, setAviso] = useState('');
+  const [verCasa, setVerCasa] = useState<CasaId | 'todas'>('todas');
   const destaque = casaEmDestaque(semana);
-  const linhas = faltasOrdenadas(semana);
+  const linhas = faltasOrdenadas(semana, verCasa === 'todas' ? undefined : verCasa);
+  const totalVisto = verCasa === 'todas' ? faltaTotal(semana) : faltaDaCasa(verCasa, semana);
   const perdas = perdasTotal(semana);
 
   async function mandarResumo() {
@@ -43,7 +46,7 @@ export function Painel() {
         {CASAS.map((c) => {
           const v = faltaDaCasa(c.id, semana);
           return (
-            <div key={c.id} className={c.id === destaque ? 'destaque' : ''} style={{ flexGrow: Math.max(v, 1) }}>
+            <div key={c.id} className={c.id === destaque ? 'destaque' : ''} style={{ ...temaDa(c.id), flexGrow: Math.max(v, 1) }}>
               <span>{c.nome}</span><strong>{reaisRedondos(v)}</strong><small>{numero(percentualDaVenda(c.id, semana), 1)}% da venda</small>
             </div>
           );
@@ -58,7 +61,7 @@ export function Painel() {
           {CASAS.map((c) => {
             const alertas = atencaoDa(estado, semana, HOJE, c.id);
             return (
-              <section key={c.id} aria-labelledby={`atencao-${c.id}`}>
+              <section key={c.id} aria-labelledby={`atencao-${c.id}`} style={temaDa(c.id)}>
                 <h3 id={`atencao-${c.id}`}>{c.nome}<span>{alertas.length ? `${alertas.length} ${alertas.length === 1 ? 'ponto' : 'pontos'}` : 'Tudo em dia'}</span></h3>
                 {alertas.length === 0 ? <p className="nota">Nada pede atenção nesta casa agora.</p> : (
                   <ul>
@@ -76,21 +79,26 @@ export function Painel() {
           })}
         </div>
       </section>
-      <section>
-        <h2>O que está faltando</h2>
-        {linhas.length === 0 ? <p className="nota">Nada faltando nas 3 casas. A contagem fechou com o que deveria ter.</p> : (
+      <section className="tema-casa" style={verCasa === 'todas' ? undefined : temaDa(verCasa)} aria-labelledby="faltando">
+        <h2 id="faltando">O que está faltando</h2>
+        <div className="seletor" role="group" aria-label="Filtrar por casa">
+          {(['todas', ...CASAS.map((c) => c.id)] as const).map((id) => (
+            <button key={id} type="button" aria-pressed={verCasa === id} onClick={() => setVerCasa(id)}>{id === 'todas' ? 'Todos' : casa(id).curto}</button>
+          ))}
+        </div>
+        {linhas.length === 0 ? <p className="nota">{verCasa === 'todas' ? 'Nada faltando nas 3 casas.' : `Nada faltando ${naCasa(verCasa)}.`} A contagem fechou com o que deveria ter.</p> : (
           <table className="tabela faltas">
             <thead><tr><th scope="col">Insumo</th><th scope="col">Quantidade</th><th scope="col">Valor</th></tr></thead>
             <tbody>
               {linhas.map(({ insumo: i, qtd, valor }) => (
                 <tr key={i.casa + i.id}>
-                  <th scope="row"><Link to={`/insumo/${i.casa}/${i.id}`}>{i.nome}<small>{casa(i.casa).nome}</small></Link></th>
+                  <th scope="row"><Link to={`/insumo/${i.casa}/${i.id}`}>{i.nome}{verCasa === 'todas' && <small>{casa(i.casa).nome}</small>}</Link></th>
                   <td>{numero(qtd)} {i.unidade}</td>
                   <td><strong>{reaisRedondos(valor)}</strong></td>
                 </tr>
               ))}
             </tbody>
-            <tfoot><tr><th scope="row">Total</th><td /><td>{reaisRedondos(faltaTotal(semana))}</td></tr></tfoot>
+            <tfoot><tr><th scope="row">{verCasa === 'todas' ? 'Total' : `Total ${naCasa(verCasa)}`}</th><td /><td>{reaisRedondos(totalVisto)}</td></tr></tfoot>
           </table>
         )}
         <p className="nota">Toque num insumo para ver de onde sai a conta.</p>

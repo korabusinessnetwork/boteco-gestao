@@ -705,3 +705,7 @@ create trigger conta_paga_nao_muda before update or delete on public.contas_paga
 -- 3. Perda: as linhas de um mesmo lançamento (prato devolvido vira uma por insumo) saem juntas.
 alter table public.perdas add column lancamento uuid not null default gen_random_uuid();
 create index on public.perdas (lancamento);
+
+-- Cor de destaque de cada casa (docs/02): a tela da casa, o menu do gerente e a casa no painel do dono.
+-- Vem do banco, nunca do código, porque cada cliente escolhe as suas.
+alter table public.casas add column cor text check (cor ~* '^#[0-9a-f]{6}$');

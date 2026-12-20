@@ -6,6 +6,7 @@ import { useCasa, useEstado } from '../../lib/estado';
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { temaDa } from '../../shared/tema';
 
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
@@ -51,7 +52,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
   }
 
   return (
-    <div className="estreito largo">
+    <div className="estreito largo" style={temaDa(casa)}>
       <SeletorCasa aoMudar={() => { setAberto(null); setErro(''); }} />
       <header className="titulo">
         <h1>{lista.length ? `${lista.length} ${lista.length === 1 ? 'item abaixo' : 'itens abaixo'} do mínimo` : 'Nada abaixo do mínimo'}</h1>

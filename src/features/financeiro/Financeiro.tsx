@@ -5,6 +5,7 @@ import { CASAS, HOJE, casa, type CasaId, type Conta } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
 import { useConfirmar } from '../../shared/Confirmar';
+import { temaDa } from '../../shared/tema';
 
 type Aviso = { texto: string; desfazer?: () => void } | null;
 const novoId = () => crypto.randomUUID();
@@ -116,7 +117,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
   }
 
   return (
-    <>
+    <div className="tema-casa" style={filtro === 'todas' ? undefined : temaDa(filtro)}>
       {!soCasa && (
         <div className="seletor" role="group" aria-label="Casa">
           {(['todas', ...CASAS.map((c) => c.id)] as const).map((id) => (
@@ -200,6 +201,6 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
         </section>
       )}
       {dialogo}
-    </>
+    </div>
   );
 }

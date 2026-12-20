@@ -73,6 +73,7 @@ Regras:
 - **Contas:** atrasadas e as que vencem nos próximos 7 dias.
 - **Vendas:** semana sem o arquivo do Bitbar importado.
 - **Equipe:** turnos a definir na escala e tarefas atrasadas, de quem quer que tenha pedido.
+- A tabela "O que está faltando" tem filtro por casa, com a opção Todos, que é a de entrada.
 - Ficam para quando houver dado: insumo que subiu de preço, compras da semana contra a média e venda contra a semana anterior.
 
 ## Tela Hoje
