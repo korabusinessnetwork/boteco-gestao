@@ -1,8 +1,9 @@
 import { faltasOrdenadas, numero, percentualDaVenda, perdasDaCasa, reais, reaisRedondos, type Semana } from './calculos';
 import { abaixoDoMinimo, somarDias } from './compras';
-import { insumo as acharInsumo, META_FALTA, MOTIVOS, type CasaId, type Motivo } from './dados';
+import { daCasa, insumo as acharInsumo, META_FALTA, MOTIVOS, type CasaId, type Motivo } from './dados';
 import type { Estado } from './estado';
 import { atrasada } from './tarefas';
+import { diferenca, quantidade, recebidas } from './transferencias';
 
 export type Area = 'Estoque' | 'Perdas' | 'Contas' | 'Vendas' | 'Equipe';
 /** Um ponto de atenção de uma casa: a área, o que é, o número que explica e onde resolver. */
@@ -28,10 +29,21 @@ export function atencaoDa(e: Estado, s: Semana, hoje: string, c: CasaId): Alerta
     a.push({ id: 'recontagem', area: 'Estoque', titulo: 'Recontagem pedida, esperando o gerente',
       detalhe: `${lista(recontar.map((r) => acharInsumo(c, r.insumo)!.nome))}.`, link: `/insumo/${c}/${recontar[0].insumo}` });
   }
-  const semPedido = abaixoDoMinimo(c, e.contados, e.entradas).filter((l) => !e.comprados.includes(`${c}/${l.insumo.id}`));
+  const semPedido = abaixoDoMinimo(c, e.contados, e.entradas, e.transferencias).filter((l) => !e.comprados.includes(`${c}/${l.insumo.id}`));
   if (semPedido.length) {
     a.push({ id: 'minimo', area: 'Estoque', titulo: `${plural(semPedido.length, '1 item abaixo', `${semPedido.length} itens abaixo`)} do mínimo, sem pedido`,
       detalhe: `${lista(semPedido.slice(0, 3).map((l) => l.insumo.nome))}${semPedido.length > 3 ? ' e outros' : ''}.`, link: '/compras' });
+  }
+
+  // Transferência que chegou diferente do enviado: o dono precisa saber onde ficou a diferença.
+  const comDiferenca = recebidas(e.transferencias).filter((t) => t.destino === c && diferenca(t) !== 0);
+  if (comDiferenca.length) {
+    const t = comDiferenca.at(-1)!;
+    const i = acharInsumo(c, t.insumo)!;
+    const d = diferenca(t);
+    a.push({ id: 'transferencia', area: 'Estoque', titulo: `${plural(comDiferenca.length, 'Transferência chegou', `${comDiferenca.length} transferências chegaram`)} com diferença`,
+      detalhe: `${i.nome} ${daCasa(t.origem)}: enviadas ${quantidade(i, t.qtd)}, chegaram ${quantidade(i, t.recebida!)}, ${d < 0 ? `faltaram ${quantidade(i, -d)}` : `sobraram ${quantidade(i, d)}`}.`,
+      link: '/transferir' });
   }
 
   const perdas = perdasDaCasa(c, s);

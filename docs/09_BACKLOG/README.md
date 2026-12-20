@@ -31,6 +31,7 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
 - [ ] Escala semanal por casa, horas previstas e imagem para compartilhar
 
 ## Antes de entrar dado real
+- [ ] Transferência: travar no banco o que hoje a demo trava na tela. Uma função `enviar_transferencia` que grava cabeçalho e itens de uma vez, recusa mais que o saldo estimado da origem e só aceita item que as duas casas usam. A tela real manda sempre a quantidade que chegou, item por item
 - [ ] Decidir o ADR-004
 - [ ] Testar a restauração de um backup
 - [ ] Checklist de `docs/11_SEGURANCA/`

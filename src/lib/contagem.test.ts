@@ -6,7 +6,7 @@ const c = contadosIniciais();
 const semana = (contados: typeof c) => ({ ...semanaInicial(), contados });
 
 test('sem recontagem pedida, conta todos os insumos da casa', () => {
-  expect(itensParaContar('boteco', []).map((i) => i.id)).toEqual(['chope', 'cerveja', 'cachaca', 'picanha', 'batata', 'coalho', 'limao']);
+  expect(itensParaContar('boteco', []).map((i) => i.id)).toEqual(['chope', 'cerveja', 'cachaca', 'picanha', 'batata', 'coalho', 'limao', 'refri']);
 });
 test('com recontagem pedida, conta só o que o dono pediu', () => {
   const r = [{ casa: 'boteco' as const, insumo: 'picanha' }, { casa: 'cafe' as const, insumo: 'cafe' }];

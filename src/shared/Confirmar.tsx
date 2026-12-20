@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 /** O que o pop-up pergunta: o que vai acontecer, o número que muda e o rótulo da ação. */
-export interface Pedido { titulo: string; texto?: ReactNode; acao: string; aoConfirmar: () => void }
+export interface Pedido { titulo: string; texto?: ReactNode; acao: string; aoConfirmar: () => void;
+  /** Rótulo do botão que desiste. Troque quando a ação também começa com "Cancelar". */
+  voltar?: string }
 
 /**
  * Confirmação antes de lançar ou apagar, para ninguém errar o toque (CLAUDE.md).
@@ -13,7 +15,7 @@ export function useConfirmar() {
   return [setPedido, dialogo] as const;
 }
 
-function Confirmar({ titulo, texto, acao, aoConfirmar, aoFechar }: Pedido & { aoFechar: () => void }) {
+function Confirmar({ titulo, texto, acao, aoConfirmar, voltar = 'Cancelar', aoFechar }: Pedido & { aoFechar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const confirmado = useRef(false);
@@ -30,7 +32,7 @@ function Confirmar({ titulo, texto, acao, aoConfirmar, aoFechar }: Pedido & { ao
         <h2 id={`${id}-t`}>{titulo}</h2>
         {texto && <p id={`${id}-d`}>{texto}</p>}
         <div className="acoes duas">
-          <button type="button" className="botao claro" autoFocus onClick={() => ref.current?.close()}>Cancelar</button>
+          <button type="button" className="botao claro" autoFocus onClick={() => ref.current?.close()}>{voltar}</button>
           <button type="button" className="botao" onClick={() => { confirmado.current = true; aoConfirmar(); ref.current?.close(); }}>{acao}</button>
         </div>
       </div>

@@ -27,7 +27,7 @@ test('recontagem pedida aparece para o dono e para o gerente daquela casa', () =
 });
 
 test('gerente vê só a casa dele: compras, escala e vendas a importar', () => {
-  const e = como('gerente-boteco');
+  const e = como('gerente-boteco', { transferencias: [] }); // a transferência cita a origem, testada abaixo
   expect(ids(e)).toEqual(expect.arrayContaining(['comprar', 'vendas']));
   expect(textos(e)).not.toMatch(/Pizzaria|Adora/);
 });
@@ -66,4 +66,10 @@ test('tarefas: o gerente vê as atrasadas e as de hoje da casa, o dono as atrasa
   const feitas = estadoInicial().tarefas.map((t) => ({ ...t, feita: true }));
   expect(ids(como('dono', { tarefas: feitas }))).not.toContain('tarefas');
   expect(ids(como('financeiro'))).not.toContain('tarefas');
+});
+
+test('gerente do destino vê a transferência chegando; a origem não', () => {
+  expect(textos(como('gerente-boteco'))).toContain('1 transferência chegando de outra casa. Refrigerante 2 L, 12 garrafas da Grammo Pizzaria. Confira o que chegou e confirme.');
+  expect(ids(como('gerente-pizzaria'))).not.toContain('transferencias');
+  expect(ids(como('gerente-boteco', { transferencias: [] }))).not.toContain('transferencias');
 });

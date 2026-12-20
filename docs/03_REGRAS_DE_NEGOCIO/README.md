@@ -31,6 +31,13 @@ Regras:
 ## Transferência entre casas
 - A origem envia e pode cancelar até o recebimento.
 - Só o destino confirma, informando o que chegou. A diferença aparece para o dono.
+- Dono e gerente transferem. O gerente envia só da casa dele e confirma só o que chega nela. O financeiro só lê.
+- Só vai item que as duas casas usam. A quantidade é digitada na embalagem da contagem (barril, garrafa, quilo) e gravada na unidade base.
+- Não dá para enviar mais que o saldo estimado da origem.
+- Enviar, cancelar e confirmar a chegada pedem confirmação num pop-up.
+- O envio sai do saldo da origem na hora. O destino só soma o que confirmou que chegou. A transferência mexe no saldo de compras e mínimo, não na falta da semana já contada.
+- Chegou menos ou mais que o enviado: a diferença fica na transferência e vira ponto de atenção no painel do dono.
+- O gerente vê em Hoje as transferências chegando na casa dele.
 
 ## Perdas
 - Dono e gerente lançam a perda da casa, com motivo, quantidade e observação opcional. O financeiro só lê.

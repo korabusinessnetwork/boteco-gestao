@@ -4,6 +4,7 @@ import { CASAS, casa as dadosCasa, daCasa, insumo as acharInsumo, insumosDa, MET
 import type { Estado } from './estado';
 import { casaFixa, telasDo } from './permissoes';
 import { atrasada, nomeDoResponsavel, type Tarefa } from './tarefas';
+import { aCaminho, quantidade } from './transferencias';
 
 /** Uma coisa a resolver hoje: o que é, o número que explica e onde resolver. */
 export interface Pendencia { id: string; titulo: string; detalhe: string; link: string; acao: string }
@@ -42,7 +43,13 @@ function daCasaDoGerente(e: Estado, c: CasaId, hoje: string): Pendencia[] {
     p.push({ id: 'pedidos', titulo: `${plural(pedidos.length, '1 pedido feito', `${pedidos.length} pedidos feitos`)}, esperando chegar`,
       detalhe: `${lista(pedidos.map((i) => `${i.nome} (${i.fornecedor})`))}. Quando chegar, lance em Compras.`, link: '/compras', acao: 'Ver pedidos' });
   }
-  const semPedido = abaixoDoMinimo(c, e.contados, e.entradas).filter((l) => !e.comprados.includes(`${c}/${l.insumo.id}`));
+  const chegando = aCaminho(e.transferencias).filter((t) => t.destino === c);
+  if (chegando.length) {
+    p.push({ id: 'transferencias', titulo: `${plural(chegando.length, '1 transferência chegando', `${chegando.length} transferências chegando`)} de outra casa`,
+      detalhe: `${lista(chegando.map((t) => { const i = acharInsumo(c, t.insumo)!; return `${i.nome}, ${quantidade(i, t.qtd)} ${daCasa(t.origem)}`; }))}. Confira o que chegou e confirme.`,
+      link: '/transferir', acao: 'Confirmar chegada' });
+  }
+  const semPedido = abaixoDoMinimo(c, e.contados, e.entradas, e.transferencias).filter((l) => !e.comprados.includes(`${c}/${l.insumo.id}`));
   if (semPedido.length) {
     p.push({ id: 'comprar', titulo: `${plural(semPedido.length, '1 item abaixo', `${semPedido.length} itens abaixo`)} do mínimo, sem pedido`,
       detalhe: `${lista(semPedido.slice(0, 3).map((l) => l.insumo.nome))}${semPedido.length > 3 ? ' e outros' : ''}.`, link: '/compras', acao: 'Ver compras' });

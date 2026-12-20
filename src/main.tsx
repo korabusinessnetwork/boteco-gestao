@@ -17,6 +17,7 @@ import { DetalheInsumo } from './features/painel/DetalheInsumo';
 import { Painel } from './features/painel/Painel';
 import { Perdas } from './features/perdas/Perdas';
 import { Tarefas } from './features/tarefas/Tarefas';
+import { Transferir } from './features/transferencias/Transferir';
 import { ProvedorEstado, useEstado } from './lib/estado';
 import { casa as dadosCasa, type CasaId } from './lib/dados';
 import { casaFixa, PERFIS, pode, telasDo, type Tela } from './lib/permissoes';
@@ -35,8 +36,8 @@ const MENU: { tela: Tela; to: string; nome: string }[] = [
   { tela: 'contar', to: '/contar', nome: 'Estoque' }, { tela: 'compras', to: '/compras', nome: 'Compras' },
   { tela: 'contas', to: '/contas', nome: 'Contas' }, { tela: 'escalas', to: '/escalas', nome: 'Equipe' },
 ];
-/** Contar, Perdas e Importar ficam dentro de Estoque. */
-const DO_ESTOQUE = ['/contar', '/perdas', '/importar'];
+/** Contar, Perdas, Transferir e Importar ficam dentro de Estoque. */
+const DO_ESTOQUE = ['/contar', '/perdas', '/transferir', '/importar'];
 /** Escala e Tarefas ficam dentro de Equipe. */
 const DA_EQUIPE = ['/escalas', '/tarefas'];
 
@@ -58,7 +59,7 @@ function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   /** Título da aba acompanha a tela, para achar a aba certa e para o leitor de tela. */
   useEffect(() => {
-    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Perdas', '/importar': 'Importar vendas', '/escalas': 'Escala', '/tarefas': 'Tarefas' };
+    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Perdas', '/transferir': 'Transferir entre casas', '/importar': 'Importar vendas', '/escalas': 'Escala', '/tarefas': 'Tarefas' };
     const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : extras[pathname] ?? (pathname === '/contar' ? 'Contar estoque' : MENU.find((m) => m.to === pathname)?.nome);
     document.title = nome ? `${nome} · Boteco Gestão` : 'Boteco Gestão';
   }, [pathname]);
@@ -99,6 +100,7 @@ function App() {
           <Route path="/insumo/:casa/:id" element={so('painel', <DetalheInsumo podePedir={pode(perfil, 'pedirRecontagem')} podeLancarPerda={pode(perfil, 'lancarPerda')} />)} />
           <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} />)} />
           <Route path="/perdas" element={so('contar', <Perdas podeLancar={pode(perfil, 'lancarPerda')} />)} />
+          <Route path="/transferir" element={so('contar', <Transferir />)} />
           <Route path="/importar" element={so('contar', <Importar podeImportar={pode(perfil, 'importarVendas')} verPainel={telas.includes('painel')} />)} />
           <Route path="/compras" element={so('compras', <Compras podeEditar={pode(perfil, 'lancarCompra')} />)} />
           <Route path="/contas" element={so('contas', <Financeiro soCasa={casaFixa(perfil) ?? undefined} />)} />

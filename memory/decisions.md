@@ -46,3 +46,4 @@ Início de feature, revisão de código e entrada de pessoa nova no projeto.
 | 2026-12-20 | Paleta Chope e madeira: creme, terracota e marrom | Matheus |
 | 2026-12-20 | Dashboard do admin central é o Painel do dono, não tela à parte | Matheus |
 | 2026-12-20 | Cor por casa (Grammo marrom, Boteco preto, Adora verde) e grafite no lugar da terracota nas telas das 3 casas | Matheus |
+| 2026-12-20 | Transferência entre casas: o envio sai do saldo na hora, o destino soma o que confirmou e a diferença vai para o dono. Trava de saldo fica na tela até a função no banco (backlog) | Matheus pediu a feature |

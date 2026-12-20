@@ -173,7 +173,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 
 /* Perdas. */
 .entrada select { width: 100%; height: 48px; padding: 0 10px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 17px; font-weight: 400; }
-.entrada input[name='qtd'], .entrada input[name='observacao'], .entrada input[name='titulo'], .entrada input[type='date'] { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 18px; font-weight: 400; width: 100%; min-width: 0; }
+.entrada input[name='qtd'], .entrada input[name='chegou'], .entrada input[name='observacao'], .entrada input[name='titulo'], .entrada input[type='date'] { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 18px; font-weight: 400; width: 100%; min-width: 0; }
 .perdas { border-top: 1px solid var(--cor-linha); }
 .perdas li { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
 .perdas li div { display: flex; flex-direction: column; line-height: 1.35; } .perdas strong { font-weight: 600; } .perdas span { font-size: 15px; color: var(--cor-apoio); }
@@ -299,3 +299,17 @@ section > .seletor { margin: 4px 0 12px; }
 .pagas .nota { margin-top: 0; }
 .pagas .erro { margin-bottom: 8px; }
 .pagas .paga strong, .pagas .paga b { text-decoration: none; color: var(--cor-texto); } .pagas .paga strong { font-weight: 600; } .pagas .paga b { font-weight: 700; }
+
+/* Transferência entre casas */
+.dica-campo { font-size: 14px; font-weight: 400; color: var(--cor-apoio); }
+.entrada select:disabled { opacity: .6; }
+.transferencias li { align-items: center; }
+.transferencias li > .botao { flex-shrink: 0; min-height: 44px; }
+.transferencias li.editando { display: block; padding: 12px 0; }
+.transferencias li.editando p { margin: 0; }
+.transferencias b { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; }
+.transferencias b small { font-size: 14px; font-weight: 600; }
+.transferencias b.diferenca small { color: var(--cor-erro, #a3361f); }
+@media (max-width: 480px) { .transferencias li:not(.editando) { flex-wrap: wrap; } .transferencias li > .botao { width: 100%; } }
+@media (max-width: 420px) { .abas a { padding: 0 9px; font-size: 15px; } }
+@media (max-width: 380px) { .abas a { padding: 0 6px; font-size: 14.5px; } }

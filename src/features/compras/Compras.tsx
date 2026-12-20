@@ -16,7 +16,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
   const [confirmar, dialogo] = useConfirmar();
   const [aberto, setAberto] = useState<string | null>(null);
   const [erro, setErro] = useState('');
-  const lista = abaixoDoMinimo(casa, estado.contados, estado.entradas);
+  const lista = abaixoDoMinimo(casa, estado.contados, estado.entradas, estado.transferencias);
   const entradasHoje = estado.entradas.filter((e) => e.casa === casa);
   const chave = (i: Insumo) => `${i.casa}/${i.id}`;
   /** "6 × barril de 30 L" ou, quando a embalagem é a própria unidade, "12 kg". */

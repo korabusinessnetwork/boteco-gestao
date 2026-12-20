@@ -76,6 +76,8 @@ export const INSUMOS: Insumo[] = [
       minimo: 5, fornecedor: 'Laticínios Serrano', inicial: 6, comprado: 22, contado: 6 },
     { id: 'limao', nome: 'Limão', unidade: 'kg', compra: { embalagem: 'Quilo', fator: 1, preco: 6 }, contagem: quilo,
       minimo: 8, fornecedor: 'Hortifrúti Colheita', inicial: 10, comprado: 40, contado: 16.5 },
+    { id: 'refri', nome: 'Refrigerante 2 L', unidade: 'garrafas', compra: { embalagem: 'Fardo com 6', fator: 6, preco: 50 },
+      contagem: { nome: 'Garrafa', fator: 1, passo: 1 }, minimo: 24, fornecedor: 'Atacado Central', inicial: 24, comprado: 6, contado: 30 },
   ]),
   ...de('cafe', [
     { id: 'cafe', nome: 'Café especial em grão', unidade: 'kg', compra: { embalagem: 'Pacote de 1 kg', fator: 1, preco: 120 },
@@ -91,6 +93,8 @@ export const INSUMOS: Insumo[] = [
       contagem: { nome: 'Unidade', fator: 1, passo: 5 }, minimo: 60, fornecedor: 'Padaria Fornalha', inicial: 80, comprado: 360, contado: 98 },
     { id: 'paodequeijo', nome: 'Pão de queijo congelado', unidade: 'kg', compra: { embalagem: 'Pacote de 2 kg', fator: 2, preco: 60 },
       contagem: quilo, minimo: 10, fornecedor: 'Padaria Fornalha', inicial: 10, comprado: 40, contado: 11.5 },
+    { id: 'limao', nome: 'Limão', unidade: 'kg', compra: { embalagem: 'Quilo', fator: 1, preco: 6 }, contagem: quilo,
+      minimo: 2, fornecedor: 'Hortifrúti Colheita', inicial: 3, comprado: 0, contado: 3 },
   ]),
 ];
 export const insumo = (casaId: CasaId, id: string) => INSUMOS.find((i) => i.casa === casaId && i.id === id);
@@ -128,11 +132,17 @@ export const MOTIVOS = {
   outro: 'Outro',
 } as const;
 export type Motivo = keyof typeof MOTIVOS;
+/** Mercadoria enviada de uma casa para outra. Quantidades na unidade base. Sem `recebida`, ainda está a caminho. */
+export interface Transferencia { id: string; origem: CasaId; destino: CasaId; insumo: string; qtd: number; enviadaEm: string; recebida?: number; recebidaEm?: string }
+export const TRANSFERENCIAS: Transferencia[] = [
+  { id: 't1', origem: 'pizzaria', destino: 'boteco', insumo: 'refri', qtd: 12, enviadaEm: '2026-12-19' },
+];
 /**
  * Perda lançada pelo gerente, sempre por insumo e na unidade base, como a tabela perdas.
  * Prato devolvido vira perda de cada insumo da ficha técnica, com o prato na observação.
  */
 /** `lote` junta as linhas de um mesmo lançamento: prato devolvido vira uma por insumo e sai inteiro ao apagar. */
+
 export interface Perda { id: string; lote: string; casa: CasaId; insumo: string; qtd: number; motivo: Motivo; observacao: string; dia: string }
 export const PERDAS: Perda[] = [
   { id: 'p1', lote: 'p1', casa: 'pizzaria', insumo: 'refri', qtd: 2, motivo: 'quebra', observacao: 'Garrafas estouraram no estoque', dia: '2026-12-16' },

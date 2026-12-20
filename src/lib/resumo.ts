@@ -1,12 +1,12 @@
 import { faltaDaCasa, faltasOrdenadas, faltaTotal, numero, perdasTotal, percentualDaVenda, reais, reaisRedondos, resumoContas, type Semana } from './calculos';
 import { abaixoDoMinimo, sugestao, type Entrada } from './compras';
-import { CASAS, META_FALTA, PERIODO, type Conta } from './dados';
+import { CASAS, META_FALTA, PERIODO, type Conta, type Transferencia } from './dados';
 
 /** Compra a partir de quanto aparece no resumo do dono. */
 export const COMPRA_GRANDE = 1000;
 
 /** Mensagem da semana para o dono, pronta para colar no WhatsApp. */
-export function resumoSemanal(s: Semana, contas: Conta[], entradas: Entrada[], hoje: string) {
+export function resumoSemanal(s: Semana, contas: Conta[], entradas: Entrada[], hoje: string, transferencias: Transferencia[] = []) {
   const casas = [...CASAS].sort((a, b) => faltaDaCasa(b.id, s) - faltaDaCasa(a.id, s)).map((c) => {
     const maior = faltasOrdenadas(s, c.id)[0];
     const pct = percentualDaVenda(c.id, s);
@@ -15,7 +15,7 @@ export function resumoSemanal(s: Semana, contas: Conta[], entradas: Entrada[], h
   });
   const atrasadas = contas.filter((c) => !c.paga && c.vencimento < hoje);
   const r = resumoContas(contas, hoje);
-  const compras = CASAS.flatMap((c) => abaixoDoMinimo(c.id, s.contados, entradas).map((l) => ({ casa: c, insumo: l.insumo, valor: sugestao(l.insumo, l.saldo).valor })))
+  const compras = CASAS.flatMap((c) => abaixoDoMinimo(c.id, s.contados, entradas, transferencias).map((l) => ({ casa: c, insumo: l.insumo, valor: sugestao(l.insumo, l.saldo).valor })))
     .filter((x) => x.valor >= COMPRA_GRANDE).sort((a, b) => b.valor - a.valor);
   const perdas = perdasTotal(s);
   return [

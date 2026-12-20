@@ -3,7 +3,7 @@ import { contadosIniciais, type Semana, type VendasImportadas } from './calculos
 import type { Entrada } from './compras';
 import { casaFixa, PERFIS, type Perfil } from './permissoes';
 import { TAREFAS, type Tarefa } from './tarefas';
-import { CONTAS, ESCALAS, FIXAS, PERDAS, type CasaId, type Conta, type ContaFixa, type Perda } from './dados';
+import { CONTAS, ESCALAS, FIXAS, PERDAS, TRANSFERENCIAS, type CasaId, type Conta, type ContaFixa, type Perda, type Transferencia } from './dados';
 
 type Quantidades = Record<string, string>;
 export const estadoInicial = () => ({
@@ -27,6 +27,8 @@ export const estadoInicial = () => ({
   perdas: PERDAS as Perda[],
   /** Vendas vindas de arquivo do PDV, por casa e código do produto. */
   vendas: {} as VendasImportadas,
+  /** Transferências entre casas: a caminho e já recebidas. */
+  transferencias: TRANSFERENCIAS as Transferencia[],
   /** Tarefas delegadas para a equipe de cada casa. */
   tarefas: TAREFAS as Tarefa[],
 });

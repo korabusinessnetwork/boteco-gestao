@@ -9,7 +9,7 @@ import { resumoSemanal } from '../../lib/resumo';
 
 export function Painel() {
   const [estado] = useEstado();
-  const { atualizadas, contas, entradas } = estado;
+  const { atualizadas, contas, entradas, transferencias } = estado;
   const [, escolherCasa] = useCasa();
   const semana = useSemana();
   const [aviso, setAviso] = useState('');
@@ -20,7 +20,7 @@ export function Painel() {
   const perdas = perdasTotal(semana);
 
   async function mandarResumo() {
-    const texto = resumoSemanal(semana, contas, entradas, HOJE);
+    const texto = resumoSemanal(semana, contas, entradas, HOJE, transferencias);
     try {
       if (navigator.share) { await navigator.share({ text: texto }); setAviso(''); }
       else { await navigator.clipboard.writeText(texto); setAviso('Resumo copiado. É só colar no WhatsApp do dono.'); }

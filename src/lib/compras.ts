@@ -1,14 +1,20 @@
 import { contadoDe, lerNumero, type Contados } from './calculos';
-import { insumosDa, type CasaId, type Conta, type Insumo } from './dados';
+import { insumosDa, type CasaId, type Conta, type Insumo, type Transferencia } from './dados';
 
 /** Mercadoria que chegou, já na unidade base. */
 export interface Entrada { casa: CasaId; insumo: string; embalagens: number; qtd: number; valor: number; comConta: boolean }
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
-/** Saldo estimado = última contagem + entradas lançadas depois dela. Só a contagem confirma. */
-export const saldo = (i: Insumo, c: Contados, entradas: Entrada[]) =>
-  r3(contadoDe(i, c) + entradas.filter((e) => e.casa === i.casa && e.insumo === i.id).reduce((s, e) => s + e.qtd, 0));
+/** Quanto as transferências mexem no saldo: o envio sai da origem na hora, o destino soma só o que confirmou. */
+export const movidoPorTransferencia = (i: Insumo, transferencias: Transferencia[]) =>
+  r3(transferencias.filter((t) => t.insumo === i.id).reduce((s, t) =>
+    s - (t.origem === i.casa ? t.qtd : 0) + (t.destino === i.casa ? t.recebida ?? 0 : 0), 0));
+
+/** Saldo estimado = última contagem + entradas + transferências lançadas depois dela. Só a contagem confirma. */
+export const saldo = (i: Insumo, c: Contados, entradas: Entrada[], transferencias: Transferencia[] = []) =>
+  r3(contadoDe(i, c) + entradas.filter((e) => e.casa === i.casa && e.insumo === i.id).reduce((s, e) => s + e.qtd, 0)
+    + movidoPorTransferencia(i, transferencias));
 
 /** Repõe até o dobro do mínimo, em embalagens inteiras. */
 export function sugestao(i: Insumo, saldoAtual: number) {
@@ -16,8 +22,8 @@ export function sugestao(i: Insumo, saldoAtual: number) {
   return { embalagens, valor: embalagens * i.compra.preco };
 }
 
-export const abaixoDoMinimo = (casa: CasaId, c: Contados, entradas: Entrada[]) =>
-  insumosDa(casa).map((i) => ({ insumo: i, saldo: saldo(i, c, entradas) })).filter((l) => l.saldo < l.insumo.minimo);
+export const abaixoDoMinimo = (casa: CasaId, c: Contados, entradas: Entrada[], transferencias: Transferencia[] = []) =>
+  insumosDa(casa).map((i) => ({ insumo: i, saldo: saldo(i, c, entradas, transferencias) })).filter((l) => l.saldo < l.insumo.minimo);
 
 export const novaEntrada = (i: Insumo, embalagens: number, valor: number, comConta = true): Entrada =>
   ({ casa: i.casa, insumo: i.id, embalagens, qtd: r3(embalagens * i.compra.fator), valor, comConta });
