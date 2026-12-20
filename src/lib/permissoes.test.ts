@@ -6,7 +6,7 @@ const gerenteBoteco = PERFIS.find((p) => p.papel === 'gerente' && p.casa === 'bo
 const financeiro = PERFIS.find((p) => p.papel === 'financeiro')!;
 
 test('cinco perfis na demo: dono, um gerente por casa e financeiro', () => {
-  expect(PERFIS.map((p) => p.nome)).toEqual(['Dono', 'Gerente da Gramo Pizzaria', 'Gerente do Boteco', 'Gerente do Adora Rest Café', 'Financeiro']);
+  expect(PERFIS.map((p) => p.nome)).toEqual(['Dono', 'Gerente da Grammo Pizzaria', 'Gerente do Boteco', 'Gerente do Adora Rest Café', 'Financeiro']);
 });
 test('cada um vê só as telas que pode', () => {
   expect(telasDo(dono)).toEqual(['hoje', 'painel', 'contar', 'compras', 'contas', 'escalas']);
