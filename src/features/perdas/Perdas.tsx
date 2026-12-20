@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { custoBase, diaMes, faltaDaCasa, numero, reaisRedondos } from '../../lib/calculos';
+import { custoBase, diaMes, faltaDaCasa, numero, reaisRedondos, unidadeDe } from '../../lib/calculos';
 import { daCasa, HOJE, insumo as acharInsumo, insumosDa, MOTIVOS, naCasa, PERIODO, PRODUTOS } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { lerPerda } from '../../lib/perdas';
@@ -15,7 +15,7 @@ function descrever(linhas: Perda[]) {
   const p = linhas[0];
   if (linhas.length > 1) return p.observacao.split('. ')[0];
   const i = acharInsumo(p.casa, p.insumo)!;
-  return `${i.nome}, ${numero(p.qtd)} ${i.unidade}`;
+  return `${i.nome}, ${numero(p.qtd)} ${unidadeDe(i, p.qtd)}`;
 }
 
 export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {

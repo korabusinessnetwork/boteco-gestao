@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { lerNumero, numero, type Contados } from './calculos';
+import { lerNumero, numero, unidadeDe, type Contados } from './calculos';
 import { saldo, type Entrada } from './compras';
 import { CASAS, insumo as acharInsumo, insumosDa, type CasaId, type Insumo, type Transferencia } from './dados';
 
@@ -20,7 +20,7 @@ export const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 export const destinosDe = (origem: CasaId) => CASAS.filter((c) => emComum(origem, c.id).length > 0).map((c) => c.id);
 
 /** "12 garrafas" ou "1,5 kg": a quantidade na unidade base, para ler de relance. */
-export const quantidade = (i: Insumo, qtd: number) => `${numero(qtd)} ${i.unidade}`;
+export const quantidade = (i: Insumo, qtd: number) => `${numero(qtd)} ${unidadeDe(i, qtd)}`;
 
 const Envio = z.object({
   destino: z.enum(CASAS.map((c) => c.id) as [CasaId, ...CasaId[]], { message: 'Escolha para qual casa vai.' }),

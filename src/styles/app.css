@@ -203,7 +203,6 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 }
 @media (max-width: 700px) { .dica-rolagem { display: inline; } }
 
-/* Computador: as telas estreitas usam a largura que sobra. */
 /* Tablet e computador: toda tela de coluna usa a mesma largura. */
 @media (min-width: 701px) {
   .estreito { max-width: 760px; }
@@ -346,14 +345,9 @@ section > .seletor { margin: 4px 0 12px; }
 @media (max-width: 420px) { .abas a { padding: 0 9px; font-size: 15px; } }
 @media (max-width: 380px) { .abas a { padding: 0 6px; font-size: 14.5px; } }
 
-/* Tela grande (1440 a 1920): o conteúdo usa a largura, sem ilha no canto. */
+/* Tela grande: tudo fica num bloco de 1200px no centro (pedido do Matheus, 20/12/2026). */
 @media (min-width: 1440px) {
-  .topo > div, main, footer { max-width: 1440px; padding-inline: 48px; }
-  .estreito.detalhe { grid-template-columns: minmax(0, 1fr) 420px; }
-}
-@media (min-width: 1800px) {
-  .topo > div, main, footer { max-width: 1600px; }
-  .estreito { max-width: 840px; }
+  .topo > div, main, footer { padding-inline: 48px; }
 }
 /* Página curta: o rodapé fica no pé da tela, não no meio. */
 #root { min-height: 100dvh; display: flex; flex-direction: column; }

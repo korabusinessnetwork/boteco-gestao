@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { deveriaTer, faltaDaCasa, lerNumero, numero, reaisRedondos } from '../../lib/calculos';
+import { deveriaTer, faltaDaCasa, lerNumero, numero, reaisRedondos, unidadeDe } from '../../lib/calculos';
 import { fecharContagem, itensParaContar } from '../../lib/contagem';
 import { DATA_FINAL, casa as dadosCasa, daCasa, naCasa } from '../../lib/dados';
 import { useConfirmar } from '../../shared/Confirmar';
@@ -65,7 +65,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
           const base = n !== null ? n * i.contagem.fator : 0;
           /** Prevenir o erro: número muito acima do esperado pede conferência, sem bloquear. */
           const alto = base > 3 * Math.max(deveriaTer(i, semana), i.minimo, 1);
-          const info = n !== null ? (n === 0 ? 'Acabou' : alto ? `Confira: ${numero(base)} ${i.unidade}?` : `${numero(base)} ${i.unidade}`) : texto ? 'Digite só números' : 'Falta contar';
+          const info = n !== null ? (n === 0 ? 'Acabou' : alto ? `Confira: ${numero(base)} ${unidadeDe(i, base)}?` : `${numero(base)} ${unidadeDe(i, base)}`) : texto ? 'Digite só números' : 'Falta contar';
           const somar = (p: number) => anotar(i.id, String(Math.max(0, Math.round(((n ?? 0) + p) * 100) / 100)).replace('.', ','));
           return (
             <li key={i.id}>

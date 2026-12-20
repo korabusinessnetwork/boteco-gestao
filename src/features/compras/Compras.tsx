@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { diaMes, lerNumero, numero, reais } from '../../lib/calculos';
+import { diaMes, lerNumero, numero, reais, unidadeDe } from '../../lib/calculos';
 import { abaixoDoMinimo, contaDaEntrada, lerEntrada, novaEntrada, somarDias, sugestao } from '../../lib/compras';
 import { casa as dadosCasa, HOJE, insumo as acharInsumo, naCasa, type Insumo } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
@@ -20,7 +20,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
   const entradasHoje = estado.entradas.filter((e) => e.casa === casa);
   const chave = (i: Insumo) => `${i.casa}/${i.id}`;
   /** "6 × barril de 30 L" ou, quando a embalagem é a própria unidade, "12 kg". */
-  const emEmbalagens = (i: Insumo, n: number) => (i.compra.fator === 1 ? `${numero(n)} ${i.unidade}` : `${numero(n)} × ${minuscula(i.compra.embalagem)}`);
+  const emEmbalagens = (i: Insumo, n: number) => (i.compra.fator === 1 ? `${numero(n)} ${unidadeDe(i, n)}` : `${numero(n)} × ${minuscula(i.compra.embalagem)}`);
 
   const marcarComprado = (i: Insumo) => setEstado((s) => ({ ...s, comprados: [...s.comprados, chave(i)] }));
   function lancar(e: FormEvent<HTMLFormElement>, i: Insumo) {
@@ -66,7 +66,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
             return (
               <li key={i.id}>
                 <div className="compra-topo">
-                  <div><strong>{i.nome}</strong><span>Tem {numero(saldo)} {i.unidade}, mínimo {numero(i.minimo)} {i.unidade}</span></div>
+                  <div><strong>{i.nome}</strong><span>Tem {numero(saldo)} {unidadeDe(i, saldo)}, mínimo {numero(i.minimo)} {unidadeDe(i, i.minimo)}</span></div>
                   {comprado && <span className="selo">Pedido feito</span>}
                 </div>
                 <p>Comprar {emEmbalagens(i, s.embalagens)}, cerca de {reais(s.valor)}, de {i.fornecedor}.</p>
@@ -106,7 +106,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
               const i = acharInsumo(e.casa, e.insumo)!;
               return (
                 <li key={n} className="entrada-feita">
-                  <div><strong>{i.nome}</strong><span>{i.compra.fator === 1 ? emEmbalagens(i, e.qtd) : `${emEmbalagens(i, e.embalagens)}, ${numero(e.qtd)} ${i.unidade}`}</span></div>
+                  <div><strong>{i.nome}</strong><span>{i.compra.fator === 1 ? emEmbalagens(i, e.qtd) : `${emEmbalagens(i, e.embalagens)}, ${numero(e.qtd)} ${unidadeDe(i, e.qtd)}`}</span></div>
                   <span>{e.comConta ? 'Conta criada' : 'Sem conta'}</span>
                   <b>{reais(e.valor)}</b>
                 </li>

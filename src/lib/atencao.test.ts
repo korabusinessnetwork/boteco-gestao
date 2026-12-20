@@ -41,7 +41,7 @@ test('recontagem pedida aparece até o gerente fechar', () => {
 test('transferência que chegou com diferença aparece para o dono', () => {
   const t = { id: 't', origem: 'pizzaria' as const, destino: 'boteco' as const, insumo: 'refri', qtd: 12, enviadaEm: HOJE };
   expect(texto('boteco', { transferencias: [{ ...t, recebida: 10, recebidaEm: HOJE }] }))
-    .toContain('Transferência chegou com diferença. Refrigerante 2 L da Grammo Pizzaria: enviadas 12 garrafas, chegaram 10 garrafas, faltaram 2 garrafas.');
+    .toContain('Transferência chegou com diferença. Refrigerante 2 L da Grammo Pizzaria: saíram 12 garrafas, chegaram 10 garrafas, faltaram 2 garrafas.');
   expect(de('boteco', { transferencias: [{ ...t, recebida: 12, recebidaEm: HOJE }] }).map((a) => a.id)).not.toContain('transferencia');
   expect(de('pizzaria', { transferencias: [{ ...t, recebida: 10, recebidaEm: HOJE }] }).map((a) => a.id)).not.toContain('transferencia');
 });

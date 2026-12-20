@@ -41,7 +41,7 @@ function daCasaDoGerente(e: Estado, c: CasaId, hoje: string): Pendencia[] {
   const pedidos = e.comprados.filter((k) => k.startsWith(`${c}/`)).map((k) => acharInsumo(c, k.split('/')[1])!);
   if (pedidos.length) {
     p.push({ id: 'pedidos', titulo: `${plural(pedidos.length, '1 pedido feito', `${pedidos.length} pedidos feitos`)}, esperando chegar`,
-      detalhe: `${lista(pedidos.map((i) => `${i.nome} (${i.fornecedor})`))}. Quando chegar, lance em Compras.`, link: '/compras', acao: 'Ver pedidos' });
+      detalhe: `${lista(pedidos.map((i) => `${i.nome} (${i.fornecedor})`))}. ${pedidos.length > 1 ? 'Quando chegarem' : 'Quando chegar'}, lance em Compras.`, link: '/compras', acao: 'Ver pedidos' });
   }
   const chegando = aCaminho(e.transferencias).filter((t) => t.destino === c);
   if (chegando.length) {

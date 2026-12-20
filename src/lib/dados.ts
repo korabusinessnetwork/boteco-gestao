@@ -12,7 +12,7 @@ export interface Casa {
   cor: string; corHover: string;
 }
 export const CASAS: Casa[] = [
-  { id: 'pizzaria', nome: 'Grammo Pizzaria', curto: 'Grammo', artigo: 'a', horarios: { dia: '11h às 19h', noite: '18h às 0h' }, cor: '#5e3a22', corHover: '#472b18' },
+  { id: 'pizzaria', nome: 'Grammo Pizzaria', curto: 'Grammo', artigo: 'a', horarios: { dia: '11h às 19h', noite: '18h à 0h' }, cor: '#5e3a22', corHover: '#472b18' },
   { id: 'boteco', nome: 'Boteco 1538', curto: 'Boteco 1538', artigo: 'o', horarios: { dia: '10h às 18h', noite: '17h à 1h' }, cor: '#1c1c1c', corHover: '#3d3d3d' },
   { id: 'cafe', nome: 'Adora Rest Café', curto: 'Adora', artigo: 'o', horarios: { dia: '7h às 15h', noite: '12h às 20h' }, cor: '#1f5c40', corHover: '#17472f' },
 ];
@@ -43,9 +43,9 @@ const quilo = { nome: 'Quilo', fator: 1, passo: 0.5 };
 
 export const INSUMOS: Insumo[] = [
   ...de('pizzaria', [
-    { id: 'mussarela', nome: 'Mussarela', unidade: 'kg', compra: { embalagem: 'Quilo', fator: 1, preco: 38 }, contagem: quilo,
+    { id: 'mussarela', nome: 'Muçarela', unidade: 'kg', compra: { embalagem: 'Quilo', fator: 1, preco: 38 }, contagem: quilo,
       minimo: 15, fornecedor: 'Laticínios Serrano', inicial: 20, comprado: 92, contado: 10.4,
-      dica: 'Foram vendidas 86 pizzas de mussarela, com 350 g de queijo na ficha. Se cada uma sair com uns 420 g, a conta fecha.' },
+      dica: 'Foram vendidas 86 pizzas de muçarela, com 350 g de queijo na ficha. Se cada uma sair com uns 420 g, a conta fecha.' },
     { id: 'farinha', nome: 'Farinha de trigo 00', unidade: 'kg', compra: { embalagem: 'Saco de 25 kg', fator: 25, preco: 140 },
       contagem: quilo, minimo: 50, fornecedor: 'Moinho Pampa', inicial: 30, comprado: 75, contado: 33.52 },
     { id: 'calabresa', nome: 'Calabresa', unidade: 'kg', compra: { embalagem: 'Quilo', fator: 1, preco: 30 }, contagem: quilo,
@@ -104,7 +104,7 @@ export const insumosDa = (casaId: CasaId) => INSUMOS.filter((i) => i.casa === ca
 export interface Produto { casa: CasaId; codigo: string; nome: string; preco: number; vendidos: number; ficha: Record<string, number> }
 const massa = { farinha: 0.18, molho: 0.12, caixa: 1 };
 export const PRODUTOS: Produto[] = [
-  { casa: 'pizzaria', codigo: '101', nome: 'Pizza grande de mussarela', preco: 69, vendidos: 86, ficha: { mussarela: 0.35, ...massa } },
+  { casa: 'pizzaria', codigo: '101', nome: 'Pizza grande de muçarela', preco: 69, vendidos: 86, ficha: { mussarela: 0.35, ...massa } },
   { casa: 'pizzaria', codigo: '102', nome: 'Pizza grande de calabresa', preco: 72, vendidos: 190, ficha: { mussarela: 0.2, calabresa: 0.18, ...massa } },
   { casa: 'pizzaria', codigo: '103', nome: 'Pizza grande portuguesa', preco: 78, vendidos: 110, ficha: { mussarela: 0.25, presunto: 0.15, ...massa } },
   { casa: 'pizzaria', codigo: '104', nome: 'Refrigerante 2 L', preco: 16, vendidos: 230, ficha: { refri: 1 } },

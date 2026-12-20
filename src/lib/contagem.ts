@@ -16,7 +16,7 @@ export function fecharContagem(contados: Contados, casa: CasaId, quantidades: Re
   for (const i of insumosDa(casa)) {
     if (!(i.id in quantidades)) continue;
     const n = lerNumero(quantidades[i.id]);
-    if (n === null) throw new Error(`Quantidade inválida para ${i.nome}`);
+    if (n === null) throw new Error(`Quantidade inválida para ${i.nome}.`);
     daCasa[i.id] = Math.round(n * i.contagem.fator * 1000) / 1000;
   }
   return { ...contados, [casa]: daCasa };

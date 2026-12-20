@@ -79,3 +79,12 @@ test('cada casa tem a própria equipe', () => {
   expect(ESCALAS.pizzaria.map((p) => p.funcao)).toContain('Pizzaiolo');
   expect(ESCALAS.cafe.map((p) => p.funcao)).toContain('Barista');
 });
+
+test('unidade concorda com a quantidade', async () => {
+  const { unidadeDe } = await import('./calculos');
+  expect(unidadeDe({ unidade: 'garrafas' }, 1)).toBe('garrafa');
+  expect(unidadeDe({ unidade: 'garrafas' }, 2)).toBe('garrafas');
+  expect(unidadeDe({ unidade: 'unidades' }, 1)).toBe('unidade');
+  expect(unidadeDe({ unidade: 'kg' }, 1)).toBe('kg');
+  expect(unidadeDe({ unidade: 'L' }, 1)).toBe('L');
+});

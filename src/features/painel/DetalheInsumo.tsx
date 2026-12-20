@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { consumoTeorico, contadoDe, deveriaTer, faltaOuFaltam, faltaQtd, faltaValor, numero, perdaQtd, reaisRedondos } from '../../lib/calculos';
+import { consumoTeorico, contadoDe, deveriaTer, faltaOuFaltam, faltaQtd, faltaValor, numero, perdaQtd, reaisRedondos, unidadeDe } from '../../lib/calculos';
 import { DATA_FINAL, DATA_INICIAL, daCasa, insumo as acharInsumo, naCasa, PERIODO, type CasaId } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { useConfirmar } from '../../shared/Confirmar';
@@ -13,7 +13,7 @@ export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { p
   const [, setCasa] = useCasa();
   const insumo = acharInsumo(casa as CasaId, id ?? '');
   if (!insumo) return <header className="titulo"><h1>Insumo não encontrado</h1><p><Link to="/painel">Voltar ao painel</Link></p></header>;
-  const qtd = (n: number) => `${numero(n)} ${insumo.unidade}`;
+  const qtd = (n: number) => `${numero(n)} ${unidadeDe(insumo, n)}`;
   const falta = faltaQtd(insumo, semana);
   const perdido = perdaQtd(insumo, semana);
   const importado = Boolean(semana.vendas[insumo.casa]);

@@ -71,6 +71,8 @@ export const reais = (v: number) =>
 /** Centavos para reais inteiros, para totais de bater o olho. */
 export const reaisRedondos = (centavos: number) => reais(Math.round(centavos / 100));
 export const numero = (v: number, casas = 2) => v.toLocaleString('pt-BR', { maximumFractionDigits: casas });
+/** "1 garrafa", "2 garrafas": a unidade concorda com a quantidade. kg e L não mudam. */
+export const unidadeDe = (i: { unidade: string }, qtd: number) => (qtd === 1 && /[a-z]s$/.test(i.unidade) ? i.unidade.slice(0, -1) : i.unidade);
 export const diaMes = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
 
 /** "1,5" ou "1.234,50" viram número. Texto inválido, vazio ou negativo vira null. */

@@ -87,8 +87,8 @@ export function Transferir() {
     const d = diferenca(feito);
     const i = item(t);
     confirmar({
-      titulo: `Confirmar que chegaram ${descrever(t, r)}?`,
-      texto: `Foram enviadas ${quantidade(i, t.qtd)} ${daCasa(t.origem)}. ${d === 0 ? 'Chegou tudo.' : d < 0 ? `Chegaram ${quantidade(i, -d)} a menos, e a diferença fica registrada para o dono.` : `Confira o número: chegaram ${quantidade(i, d)} a mais do que foi enviado.`} Depois de confirmar, não dá para mudar.`,
+      titulo: `Confirmar a chegada de ${descrever(t, r)}?`,
+      texto: `Saíram ${quantidade(i, t.qtd)} ${daCasa(t.origem)}. ${d === 0 ? 'Chegou tudo.' : d < 0 ? `Chegaram ${quantidade(i, -d)} a menos, e a diferença fica registrada para o dono.` : `Confira o número: chegaram ${quantidade(i, d)} a mais do que foi enviado.`} Depois de confirmar, não dá para mudar.`,
       acao: 'Confirmar chegada',
       aoConfirmar: () => {
         setEstado((s) => ({ ...s, transferencias: s.transferencias.map((x) => (x.id === t.id ? feito : x)) }));

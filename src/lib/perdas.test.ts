@@ -26,7 +26,7 @@ test('chope descartado na troca de barril sai da falta e vira perda explicada', 
 test('prato devolvido vira perda de cada insumo da ficha técnica', () => {
   const r = lerPerda('pizzaria', { item: 'prato:101', qtd: '2', motivo: 'erro_producao', observacao: '' }, '2026-12-19', id);
   expect(Array.isArray(r) && r.map((p) => [p.insumo, p.qtd])).toEqual([['mussarela', 0.7], ['farinha', 0.36], ['molho', 0.24], ['caixa', 2]]);
-  expect(Array.isArray(r) && r[0].observacao).toBe('2 × Pizza grande de mussarela');
+  expect(Array.isArray(r) && r[0].observacao).toBe('2 × Pizza grande de muçarela');
 });
 test('perda inválida volta com a mensagem e não lança nada', () => {
   const base = { item: 'insumo:chope', qtd: '1', motivo: 'quebra', observacao: '' };

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { casaEmDestaque, faltaDaCasa, faltasOrdenadas, faltaTotal, numero, perdasTotal, percentualDaVenda, reaisRedondos } from '../../lib/calculos';
+import { casaEmDestaque, faltaDaCasa, faltasOrdenadas, faltaTotal, numero, perdasTotal, percentualDaVenda, reaisRedondos, unidadeDe } from '../../lib/calculos';
 import { CASAS, casa, HOJE, naCasa, PERIODO, type CasaId } from '../../lib/dados';
 import { atencaoDa } from '../../lib/atencao';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
@@ -93,7 +93,7 @@ export function Painel() {
               {linhas.map(({ insumo: i, qtd, valor }) => (
                 <tr key={i.casa + i.id} style={temaDa(i.casa)}>
                   <th scope="row"><Link to={`/insumo/${i.casa}/${i.id}`}>{i.nome}{verCasa === 'todas' && <small>{casa(i.casa).nome}</small>}</Link></th>
-                  <td>{numero(qtd)} {i.unidade}</td>
+                  <td>{numero(qtd)} {unidadeDe(i, qtd)}</td>
                   <td><strong>{reaisRedondos(valor)}</strong></td>
                 </tr>
               ))}

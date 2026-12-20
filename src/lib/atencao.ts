@@ -42,7 +42,7 @@ export function atencaoDa(e: Estado, s: Semana, hoje: string, c: CasaId): Alerta
     const i = acharInsumo(c, t.insumo)!;
     const d = diferenca(t);
     a.push({ id: 'transferencia', area: 'Estoque', titulo: `${plural(comDiferenca.length, 'Transferência chegou', `${comDiferenca.length} transferências chegaram`)} com diferença`,
-      detalhe: `${i.nome} ${daCasa(t.origem)}: enviadas ${quantidade(i, t.qtd)}, chegaram ${quantidade(i, t.recebida!)}, ${d < 0 ? `faltaram ${quantidade(i, -d)}` : `sobraram ${quantidade(i, d)}`}.`,
+      detalhe: `${i.nome} ${daCasa(t.origem)}: saíram ${quantidade(i, t.qtd)}, chegaram ${quantidade(i, t.recebida!)}, ${d < 0 ? `faltaram ${quantidade(i, -d)}` : `sobraram ${quantidade(i, d)}`}.`,
       link: '/transferir' });
   }
 

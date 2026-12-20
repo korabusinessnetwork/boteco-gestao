@@ -80,7 +80,7 @@ export function NovaFicha({ casaInicial, soCasa, existentes, alvoDa, entradas, a
     <div className="estreito fichas" style={temaDa(casa)}>
       <header className="titulo">
         <h1>Criar ficha nova</h1>
-        <p>Quantidade de cada insumo por receita, em grama, ml ou unidade. O custo sai do último preço de compra.</p>
+        <p>Quantidade de cada insumo por receita, em gramas, ml ou unidades. O custo sai do último preço de compra.</p>
       </header>
       <form ref={form} className="entrada nova-ficha" onSubmit={salvar} noValidate>
         {!soCasa && (

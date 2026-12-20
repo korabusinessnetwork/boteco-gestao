@@ -102,7 +102,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       aoConfirmar: () => {
         mudarContas((l) => l.filter((x) => x.id !== c.id));
         setEditando(null); focarTitulo();
-        setAviso({ texto: `Conta de ${reais(c.valor)} da ${c.nome} apagada.`, desfazer: () => mudarContas((l) => [...l, c]) });
+        setAviso({ texto: `Conta apagada: ${c.nome}, ${reais(c.valor)}.`, desfazer: () => mudarContas((l) => [...l, c]) });
       },
     });
   }
