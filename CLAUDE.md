@@ -29,6 +29,16 @@ Hoje há um cliente com 3 casas. O código assume vários grupos. Nome, logo, co
 4. Nada é dado como pronto sem teste rodado.
 5. Antes da primeira tela, usar a skill `impeccable`. Antes de cada release, a `security-audit`.
 
+## Trabalho em dupla de agentes
+
+Pedido do Matheus: toda tarefa de construção neste repo roda com dois agentes ao mesmo tempo, para andar mais rápido. Esta linha vale como o pedido dele para abrir o segundo agente, sem perguntar de novo.
+
+- O agente principal escreve o código e é o único que faz commit.
+- Logo no começo, ele abre um segundo agente em paralelo com uma tarefa que não mexe nos mesmos arquivos: revisar o que muda, rodar testes e prints, pesquisar ou auditar textos e acessibilidade.
+- O segundo agente só lê e devolve um relatório com arquivo:linha. O principal decide o que aplica.
+- Tarefa pequena, de um arquivo só, dispensa a dupla.
+- Push continua só com o ok do Matheus, porque cada push na `main` publica o site.
+
 ## Custo
 
 Tudo gratuito durante a construção. O que for pago segue o quadro de `memory/restrictions.md` e a decisão é do Matheus.
