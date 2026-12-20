@@ -2,13 +2,14 @@ import { Link } from 'react-router';
 import { deveriaTer, faltaDaCasa, lerNumero, numero, reaisRedondos } from '../../lib/calculos';
 import { fecharContagem, itensParaContar } from '../../lib/contagem';
 import { DATA_FINAL, casa as dadosCasa, naCasa } from '../../lib/dados';
-import { useCasa, useEstado } from '../../lib/estado';
+import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 
-export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
+export function Contagem({ verPainel = true, atalhos = false }: { verPainel?: boolean; atalhos?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
+  const semana = useSemana();
   const q = estado.contagem[casa] ?? {};
   const itens = itensParaContar(casa, estado.recontagens);
   const recontagem = itens.length < itensParaContar(casa, []).length;
@@ -30,7 +31,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
   const recomecar = () => (setEstado((s) => ({ ...s, fechadas: s.fechadas.filter((c) => c !== casa) })), focarTitulo());
 
   if (estado.fechadas.includes(casa)) {
-    const falta = faltaDaCasa(casa, estado.contados);
+    const falta = faltaDaCasa(casa, semana);
     return (
       <div className="estreito">
         <SeletorCasa />
@@ -50,6 +51,11 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
         <h1>{recontagem ? 'Recontar estoque' : 'Contar estoque'}</h1>
         <p>{dadosCasa(casa).nome}, fim do dia {DATA_FINAL}</p>
       </header>
+      {atalhos && (
+        <nav className="atalhos" aria-label="Antes de contar">
+          <Link to="/perdas">Lançar perda</Link><Link to="/importar">Importar vendas</Link>
+        </nav>
+      )}
       {recontagem && <p className="aviso"><strong>O dono pediu recontagem.</strong> Conte de novo só {itens.length === 1 ? 'este item' : 'estes itens'}.</p>}
       <ul className="itens">
         {itens.map((i) => {
@@ -57,7 +63,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
           const n = lerNumero(texto);
           const base = n !== null ? n * i.contagem.fator : 0;
           /** Prevenir o erro: número muito acima do esperado pede conferência, sem bloquear. */
-          const alto = base > 3 * Math.max(deveriaTer(i), i.minimo, 1);
+          const alto = base > 3 * Math.max(deveriaTer(i, semana), i.minimo, 1);
           const info = n !== null ? (n === 0 ? 'Acabou' : alto ? `Confira: ${numero(base)} ${i.unidade}?` : `${numero(base)} ${i.unidade}`) : texto ? 'Digite só números' : 'Falta contar';
           const somar = (p: number) => anotar(i.id, String(Math.max(0, Math.round(((n ?? 0) + p) * 100) / 100)).replace('.', ','));
           return (

@@ -2,7 +2,7 @@
 import { CASAS, daCasa, type CasaId } from './dados';
 
 export type Tela = 'painel' | 'contar' | 'compras' | 'contas' | 'escalas';
-export type Acao = 'lancarCompra' | 'pedirRecontagem';
+export type Acao = 'lancarCompra' | 'pedirRecontagem' | 'lancarPerda' | 'importarVendas';
 export type Perfil = { id: string; nome: string } & ({ papel: 'dono' | 'financeiro' } | { papel: 'gerente'; casa: CasaId });
 
 export const PERFIS: Perfil[] = [
@@ -17,8 +17,8 @@ const TELAS: Record<Perfil['papel'], Tela[]> = {
   financeiro: ['painel', 'compras', 'contas'],
 };
 const ACOES: Record<Perfil['papel'], Acao[]> = {
-  dono: ['lancarCompra', 'pedirRecontagem'],
-  gerente: ['lancarCompra'],
+  dono: ['lancarCompra', 'pedirRecontagem', 'lancarPerda', 'importarVendas'],
+  gerente: ['lancarCompra', 'lancarPerda', 'importarVendas'],
   financeiro: [],
 };
 

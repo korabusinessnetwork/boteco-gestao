@@ -108,6 +108,63 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .turno.folga, .turno.fechado { color: var(--cor-apoio); font-weight: 400; } .turno.folga:hover { background: var(--cor-superficie); } .turno.definir { border: 1.5px dashed var(--cor-texto); font-weight: 700; }
 
 .lado { display: flex; flex-direction: column; gap: 20px; }
+
+/* Painel: ações do topo. */
+.acoes-topo { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Contar: atalhos para o que vem antes da contagem. */
+.atalhos { display: flex; flex-wrap: wrap; gap: 8px; }
+.atalhos a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--cor-linha); border-radius: 6px; font-weight: 600; text-decoration: none; }
+.atalhos a:hover { background: var(--cor-superficie); }
+.origem { display: inline-block; margin-left: 6px; padding-block: 11px; margin-block: -11px; font-size: 15px; color: var(--cor-apoio); }
+
+/* Comparar casas. */
+.comparativo { min-width: 560px; }
+.comparativo th, .comparativo td { white-space: normal; vertical-align: top; }
+.comparativo thead th { font-size: 16px; color: var(--cor-texto); text-align: right; }
+.comparativo .pior { font-weight: 700; background: var(--cor-superficie); }
+.comparativo thead .pior { border-radius: 6px 6px 0 0; }
+.comparativo td.pior, .comparativo th.pior { padding-inline: 12px; }
+.casas-lista { display: none; }
+.casas-lista li { padding: 14px 16px; border-radius: 8px; border: 1px solid var(--cor-linha); }
+.casas-lista li + li { margin-top: 10px; }
+.casas-lista li.pior { background: var(--cor-superficie); border-color: var(--cor-superficie); }
+.casas-lista h2 { font-size: 22px; margin-bottom: 4px; }
+.casas-lista dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
+.casas-lista dl > div:last-child { border-bottom: 0; }
+.casas-lista dt { color: var(--cor-apoio); } .casas-lista dd { text-align: right; font-weight: 600; }
+.graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 32px; margin-top: 16px; }
+.grafico { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.grafico figcaption { display: flex; flex-direction: column; line-height: 1.3; }
+.grafico figcaption strong { font-size: 18px; font-weight: 600; } .grafico figcaption span { font-size: 15px; color: var(--cor-apoio); }
+.grafico svg { width: 100%; height: auto; overflow: visible; font-variant-numeric: tabular-nums; }
+.grafico .grade line { stroke: var(--cor-linha); stroke-width: 1; }
+.grafico .grade text, .grafico .eixo { fill: var(--cor-apoio); font-size: 12px; stroke: none; }
+.grafico .meta { stroke: var(--cor-apoio); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.grafico .meta-rotulo { fill: var(--cor-apoio); font-size: 12px; font-weight: 600; stroke: none; }
+.grafico .mira { stroke: var(--cor-campo); stroke-width: 1; }
+.grafico .serie { fill: none; stroke: var(--cor-marca); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.grafico .ponto { fill: var(--cor-marca); stroke: var(--cor-fundo); stroke-width: 2; }
+.grafico .valor { fill: var(--cor-texto); font-size: 14px; font-weight: 700; stroke: var(--cor-fundo); stroke-width: 4; paint-order: stroke; }
+.grafico .alvo { fill: transparent; stroke: none; }
+.grafico details { font-size: 15px; } .grafico summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; width: fit-content; }
+.grafico details .tabela th, .grafico details .tabela td { padding-block: 6px; }
+
+/* Perdas. */
+.entrada select { width: 100%; height: 48px; padding: 0 10px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 17px; font-weight: 400; }
+.entrada input[name='qtd'], .entrada input[name='observacao'] { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 18px; font-weight: 400; }
+.perdas { border-top: 1px solid var(--cor-linha); }
+.perdas li { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
+.perdas li div { display: flex; flex-direction: column; line-height: 1.35; } .perdas strong { font-weight: 600; } .perdas span { font-size: 15px; color: var(--cor-apoio); }
+.perdas .soma { border-bottom: 2px solid var(--cor-texto); font-weight: 700; } .perdas .soma strong { font-weight: 700; }
+
+/* Importar vendas. */
+.passos-importar { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.arquivo { position: relative; width: 100%; min-height: 54px; font-size: 18px; font-weight: 700; cursor: pointer; }
+.arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.arquivo:focus-within { outline: 3px solid var(--cor-marca); outline-offset: 2px; }
+.acoes.duas, .estreito > .acoes { grid-template-columns: 1fr 1fr; }
+.previa { display: flex; flex-direction: column; gap: 14px; } .previa .acoes { grid-template-columns: 1fr 2fr; }
+.erro-lista { display: flex; flex-direction: column; gap: 10px; } .erro-lista ul { list-style: disc; padding-left: 20px; }
 .dica-rolagem { display: none; }
 
 /* Tablet e celular: menu ganha a linha inteira, sem quebrar pela metade. */
@@ -141,7 +198,8 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
   main { padding-block: 24px 32px; gap: 22px; } h1 { font-size: 36px; }
   .seletor { align-self: stretch; } .seletor button { flex: 1; padding: 0 8px; }
   .divisao { flex-direction: column; } .divisao > div { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 12px 16px; } .divisao strong { grid-row: span 2; grid-column: 2; grid-row-start: 1; font-size: 30px; }
-  .cabeca .botao { width: 100%; }
+  .cabeca .botao, .acoes-topo { width: 100%; } .acoes-topo > * { flex: 1 1 140px; }
+  .tabela-casas { display: none; } .casas-lista { display: block; }
   .formulario { grid-template-columns: 1fr 1fr; } .formulario label:first-child, .formulario .botao { grid-column: 1 / -1; }
   .contas li, .contas .entrada-feita { grid-template-columns: 1fr auto; gap: 6px 12px; } .contas b { font-size: 18px; } .contas li > span { order: 3; } .contas .botao { order: 4; } .contas b { order: 2; } .contas div { order: 1; }
 }

@@ -21,6 +21,9 @@ test('financeiro não acessa equipe nem lança compra', () => {
 test('só o dono pede recontagem', () => {
   expect([pode(dono, 'pedirRecontagem'), pode(gerenteBoteco, 'pedirRecontagem'), pode(financeiro, 'pedirRecontagem')]).toEqual([true, false, false]);
 });
+test('dono e gerente lançam perda e importam vendas, financeiro só lê', () => {
+  for (const a of ['lancarPerda', 'importarVendas'] as const) expect([pode(dono, a), pode(gerenteBoteco, a), pode(financeiro, a)]).toEqual([true, true, false]);
+});
 test('gerente fica preso na casa dele', () => {
   expect([casaFixa(dono), casaFixa(gerenteBoteco), casaFixa(financeiro)]).toEqual([null, 'boteco', null]);
 });

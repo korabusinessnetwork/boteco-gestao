@@ -6,12 +6,15 @@ import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow/latin-700.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './styles/app.css';
+import { Casas } from './features/casas/Casas';
 import { Compras } from './features/compras/Compras';
 import { Contagem } from './features/contagem/Contagem';
 import { Escalas } from './features/escalas/Escalas';
 import { Financeiro } from './features/financeiro/Financeiro';
+import { Importar } from './features/importar/Importar';
 import { DetalheInsumo } from './features/painel/DetalheInsumo';
 import { Painel } from './features/painel/Painel';
+import { Perdas } from './features/perdas/Perdas';
 import { ProvedorEstado, useEstado } from './lib/estado';
 import { casaFixa, PERFIS, pode, telasDo, type Tela } from './lib/permissoes';
 
@@ -28,7 +31,8 @@ function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   /** Título da aba acompanha a tela, para achar a aba certa e para o leitor de tela. */
   useEffect(() => {
-    const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : MENU.find((m) => m.to === pathname)?.nome;
+    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Lançar perda', '/importar': 'Importar vendas' };
+    const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : extras[pathname] ?? MENU.find((m) => m.to === pathname)?.nome;
     document.title = nome ? `${nome} · Boteco Gestão` : 'Boteco Gestão';
   }, [pathname]);
   const telas = telasDo(perfil);
@@ -59,8 +63,11 @@ function App() {
         )}
         <Routes>
           <Route path="/" element={so('painel', <Painel />)} />
-          <Route path="/insumo/:casa/:id" element={so('painel', <DetalheInsumo podePedir={pode(perfil, 'pedirRecontagem')} />)} />
-          <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} />)} />
+          <Route path="/casas" element={so('painel', <Casas />)} />
+          <Route path="/insumo/:casa/:id" element={so('painel', <DetalheInsumo podePedir={pode(perfil, 'pedirRecontagem')} podeLancarPerda={pode(perfil, 'lancarPerda')} />)} />
+          <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} atalhos />)} />
+          <Route path="/perdas" element={so('contar', <Perdas podeLancar={pode(perfil, 'lancarPerda')} />)} />
+          <Route path="/importar" element={so('contar', <Importar podeImportar={pode(perfil, 'importarVendas')} verPainel={telas.includes('painel')} />)} />
           <Route path="/compras" element={so('compras', <Compras podeEditar={pode(perfil, 'lancarCompra')} />)} />
           <Route path="/contas" element={so('contas', <Financeiro soCasa={casaFixa(perfil) ?? undefined} />)} />
           <Route path="/escalas" element={so('escalas', <Escalas />)} />

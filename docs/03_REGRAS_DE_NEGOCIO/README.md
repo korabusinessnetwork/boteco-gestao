@@ -30,9 +30,37 @@ Regras:
 - A origem envia e pode cancelar até o recebimento.
 - Só o destino confirma, informando o que chegou. A diferença aparece para o dono.
 
+## Perdas
+- Dono e gerente lançam a perda da casa, com motivo, quantidade e observação opcional. O financeiro só lê.
+- Motivos aceitos, os mesmos do banco: quebra ou descarte, erro no preparo ou prato devolvido, vencido, consumo da equipe, outro.
+- A quantidade é digitada na embalagem da contagem (barril, garrafa, quilo) e gravada na unidade base do insumo.
+- Prato devolvido ou perdido vira uma perda por insumo da ficha técnica, com o prato e a quantidade na observação.
+- Perda com motivo sai da conta "sem explicação" e aparece separada, como perda explicada.
+- Lançar perda com data dentro de um período já contado muda o resultado desse período. A tela avisa.
+
 ## Vendas do PDV
 - O mesmo arquivo não entra duas vezes. O mesmo item no mesmo dia também não.
 - Para corrigir um dia, apaga-se a importação e importa de novo.
+- Arquivo CSV com as colunas de `docs/07`, separado por ponto e vírgula, decimal com vírgula e data em dd/mm/aaaa. Até 1 MB.
+- Toda linha passa pelo Zod. Se uma linha estiver errada, nada entra e a tela lista linha e motivo.
+- Antes de gravar, a pessoa confere a prévia: linhas, venda total e vendidos por produto.
+- Produto sem ficha técnica fica fora da conta da falta e aparece na prévia, para ligar ao produto.
+- Na demo, o arquivo simula o export do Bitbar. O formato real ainda depende de um arquivo de verdade do dono (ver `docs/09`).
+
+## Comparativo das casas
+- Lado a lado, por casa: venda da semana, comandas, ticket médio, falta sem explicação em R$ e em % da venda, perdas com motivo e o insumo que mais pesa.
+- `ticket médio = venda da semana / comandas fechadas`. As comandas vêm do PDV junto com as vendas.
+- A casa pior é a de maior falta em % da venda, não em reais, para não punir a casa que vende mais.
+
+## Tendência e meta de falta
+- Gráfico das últimas 8 semanas por casa, em % da venda, todas na mesma escala.
+- A meta é por cliente, em `tenants.config` (`meta_falta_pct`). Na demo, 1% da venda.
+- A última semana sai da contagem fechada. As anteriores vêm do histórico de contagens.
+
+## Resumo semanal para o dono
+- Um botão no painel monta a mensagem e abre o compartilhar do celular. Sem ele, copia o texto para colar no WhatsApp.
+- Conteúdo: falta total e por casa, com % da venda e se está acima da meta, maior item de cada casa, perdas com motivo, contas atrasadas e compras de R$ 1.000 ou mais.
+- Nada é enviado sozinho. Quem manda é a pessoa.
 
 ## Financeiro
 - Toda conta tem casa, categoria, competência e vencimento.

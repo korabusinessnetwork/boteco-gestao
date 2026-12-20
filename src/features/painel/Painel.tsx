@@ -1,24 +1,47 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { casaEmDestaque, faltaDaCasa, faltasOrdenadas, faltaTotal, numero, percentualDaVenda, reaisRedondos } from '../../lib/calculos';
-import { CASAS, casa, PERIODO } from '../../lib/dados';
-import { useEstado } from '../../lib/estado';
+import { casaEmDestaque, faltaDaCasa, faltasOrdenadas, faltaTotal, numero, perdasTotal, percentualDaVenda, reaisRedondos } from '../../lib/calculos';
+import { CASAS, casa, HOJE, PERIODO } from '../../lib/dados';
+import { useEstado, useSemana } from '../../lib/estado';
+import { resumoSemanal } from '../../lib/resumo';
 
 export function Painel() {
-  const [{ contados, atualizadas }] = useEstado();
-  const destaque = casaEmDestaque(contados);
-  const linhas = faltasOrdenadas(contados);
+  const [{ atualizadas, contas, entradas }] = useEstado();
+  const semana = useSemana();
+  const [aviso, setAviso] = useState('');
+  const destaque = casaEmDestaque(semana);
+  const linhas = faltasOrdenadas(semana);
+  const perdas = perdasTotal(semana);
+
+  async function mandarResumo() {
+    const texto = resumoSemanal(semana, contas, entradas, HOJE);
+    try {
+      if (navigator.share) { await navigator.share({ text: texto }); setAviso(''); }
+      else { await navigator.clipboard.writeText(texto); setAviso('Resumo copiado. É só colar no WhatsApp do dono.'); }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setAviso('Não deu para copiar neste navegador.');
+    }
+  }
   return (
     <>
-      <header className="titulo">
-        <h1>Faltam {reaisRedondos(faltaTotal(contados))} em estoque</h1>
-        <p>Diferença entre o que deveria ter e o que foi contado nas 3 casas, de {PERIODO}.</p>
-      </header>
+      <div className="cabeca">
+        <header className="titulo">
+          <h1>Faltam {reaisRedondos(faltaTotal(semana))} em estoque</h1>
+          <p>Diferença entre o que deveria ter e o que foi contado nas 3 casas, de {PERIODO}.
+            {perdas > 0 && ` Perdas lançadas com motivo, ${reaisRedondos(perdas)}, já estão fora dessa conta.`}</p>
+        </header>
+        <div className="acoes-topo">
+          <Link className="botao claro como-link" to="/casas">Comparar casas</Link>
+          <button type="button" className="botao" onClick={mandarResumo}>Resumo no WhatsApp</button>
+        </div>
+      </div>
+      {aviso && <p className="aviso" role="status">{aviso}</p>}
       <div className="divisao" role="group" aria-label="Falta por casa">
         {CASAS.map((c) => {
-          const v = faltaDaCasa(c.id, contados);
+          const v = faltaDaCasa(c.id, semana);
           return (
             <div key={c.id} className={c.id === destaque ? 'destaque' : ''} style={{ flexGrow: Math.max(v, 1) }}>
-              <span>{c.nome}</span><strong>{reaisRedondos(v)}</strong><small>{numero(percentualDaVenda(c.id, contados), 1)}% da venda</small>
+              <span>{c.nome}</span><strong>{reaisRedondos(v)}</strong><small>{numero(percentualDaVenda(c.id, semana), 1)}% da venda</small>
             </div>
           );
         })}
@@ -40,7 +63,7 @@ export function Painel() {
                 </tr>
               ))}
             </tbody>
-            <tfoot><tr><th scope="row">Total</th><td /><td>{reaisRedondos(faltaTotal(contados))}</td></tr></tfoot>
+            <tfoot><tr><th scope="row">Total</th><td /><td>{reaisRedondos(faltaTotal(semana))}</td></tr></tfoot>
           </table>
         )}
         <p className="nota">Toque num insumo para ver de onde sai a conta.</p>

@@ -1,4 +1,4 @@
-import { CASAS, INSUMOS, PRODUTOS, insumosDa, type CasaId, type Conta, type Insumo, type Pessoa } from './dados';
+import { CASAS, COMANDAS, HISTORICO, INSUMOS, PERDAS, PRODUTOS, insumosDa, type CasaId, type Conta, type Insumo, type Perda, type Pessoa, type Produto } from './dados';
 
 /** Quanto foi contado de cada insumo, por casa, na unidade base. Começa com a contagem de 19/12. */
 export type Contados = Record<CasaId, Record<string, number>>;
@@ -7,40 +7,62 @@ export const contadosIniciais = (): Contados => {
   for (const i of INSUMOS) c[i.casa][i.id] = i.contado;
   return c;
 };
+/** Quantidade vendida de cada produto, por casa, quando veio de um arquivo importado. */
+export type VendasImportadas = Partial<Record<CasaId, Record<string, number>>>;
+/** Tudo o que entra na conta da semana: contagem, perdas lançadas e vendas importadas. */
+export interface Semana { contados: Contados; perdas: Perda[]; vendas: VendasImportadas }
+export const semanaInicial = (): Semana => ({ contados: contadosIniciais(), perdas: PERDAS, vendas: {} });
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
+/** Vendidos na semana: o arquivo importado, quando houver, ou o que já estava na base. */
+export const vendidosDe = (p: Produto, s: Semana) => s.vendas[p.casa]?.[p.codigo] ?? p.vendidos;
+const produtosDa = (casaId: CasaId) => PRODUTOS.filter((p) => p.casa === casaId);
+
 /** Vendido pela ficha: soma de (quantidade vendida x ficha técnica). */
-export const consumoTeorico = (i: Insumo) =>
-  r3(PRODUTOS.filter((p) => p.casa === i.casa).reduce((s, p) => s + p.vendidos * (p.ficha[i.id] ?? 0), 0));
+export const consumoTeorico = (i: Insumo, s: Semana) =>
+  r3(produtosDa(i.casa).reduce((t, p) => t + vendidosDe(p, s) * (p.ficha[i.id] ?? 0), 0));
+
+/** Perdas lançadas do insumo na semana, na unidade base. */
+export const perdaQtd = (i: Insumo, s: Semana) =>
+  r3(s.perdas.filter((p) => p.casa === i.casa && p.insumo === i.id).reduce((t, p) => t + p.qtd, 0));
 
 /** Deveria ter = contagem inicial + compras - vendido pela ficha - perdas registradas. */
-export const deveriaTer = (i: Insumo) => r3(i.inicial + i.comprado - consumoTeorico(i) - i.perdas);
+export const deveriaTer = (i: Insumo, s: Semana) => r3(i.inicial + i.comprado - consumoTeorico(i, s) - perdaQtd(i, s));
 
 /** Custo de uma unidade base, pelo preço das compras do período. */
 export const custoBase = (i: Insumo) => i.compra.preco / i.compra.fator;
 
 export const contadoDe = (i: Insumo, c: Contados) => c[i.casa][i.id] ?? i.contado;
 
-/** Quanto está faltando. Sobra não vira número negativo: indica ficha ou compra errada, não lucro. */
-export const faltaQtd = (i: Insumo, c: Contados) => Math.max(0, r3(deveriaTer(i) - contadoDe(i, c)));
+/** Quanto está faltando sem explicação. Sobra não vira número negativo: indica ficha ou compra errada, não lucro. */
+export const faltaQtd = (i: Insumo, s: Semana) => Math.max(0, r3(deveriaTer(i, s) - contadoDe(i, s.contados)));
 /** Valor da falta em centavos. */
-export const faltaValor = (i: Insumo, c: Contados) => Math.round(faltaQtd(i, c) * custoBase(i) * 100);
-export const faltaDaCasa = (casaId: CasaId, c: Contados) => insumosDa(casaId).reduce((s, i) => s + faltaValor(i, c), 0);
-export const faltaTotal = (c: Contados) => CASAS.reduce((s, k) => s + faltaDaCasa(k.id, c), 0);
+export const faltaValor = (i: Insumo, s: Semana) => Math.round(faltaQtd(i, s) * custoBase(i) * 100);
+export const faltaDaCasa = (casaId: CasaId, s: Semana) => insumosDa(casaId).reduce((t, i) => t + faltaValor(i, s), 0);
+export const faltaTotal = (s: Semana) => CASAS.reduce((t, k) => t + faltaDaCasa(k.id, s), 0);
+
+/** Perda explicada, em centavos: a que o gerente lançou com motivo. */
+export const perdaValor = (i: Insumo, s: Semana) => Math.round(perdaQtd(i, s) * custoBase(i) * 100);
+export const perdasDaCasa = (casaId: CasaId, s: Semana) => insumosDa(casaId).reduce((t, i) => t + perdaValor(i, s), 0);
+export const perdasTotal = (s: Semana) => CASAS.reduce((t, k) => t + perdasDaCasa(k.id, s), 0);
 
 /** Venda da semana em reais, pelos produtos vendidos. */
-export const vendasDaCasa = (casaId: CasaId) =>
-  PRODUTOS.filter((p) => p.casa === casaId).reduce((s, p) => s + p.vendidos * p.preco, 0);
+export const vendasDaCasa = (casaId: CasaId, s: Semana) =>
+  produtosDa(casaId).reduce((t, p) => t + vendidosDe(p, s) * p.preco, 0);
+/** Ticket médio em reais: venda da semana dividida pelas comandas fechadas. */
+export const ticketMedio = (casaId: CasaId, s: Semana) => vendasDaCasa(casaId, s) / COMANDAS[casaId];
 
-/** O que está faltando nas 3 casas, do maior valor para o menor. */
-export const faltasOrdenadas = (c: Contados) =>
-  INSUMOS.map((i) => ({ insumo: i, qtd: faltaQtd(i, c), valor: faltaValor(i, c) }))
+/** O que está faltando nas 3 casas (ou numa), do maior valor para o menor. */
+export const faltasOrdenadas = (s: Semana, casaId?: CasaId) =>
+  INSUMOS.filter((i) => !casaId || i.casa === casaId).map((i) => ({ insumo: i, qtd: faltaQtd(i, s), valor: faltaValor(i, s) }))
     .filter((l) => l.valor > 0).sort((a, b) => b.valor - a.valor);
-export const casaEmDestaque = (c: Contados): CasaId =>
-  CASAS.reduce((a, b) => (faltaDaCasa(b.id, c) > faltaDaCasa(a.id, c) ? b : a)).id;
-/** Falta da casa em % da venda da semana. */
-export const percentualDaVenda = (casaId: CasaId, c: Contados) => faltaDaCasa(casaId, c) / vendasDaCasa(casaId);
+export const casaEmDestaque = (s: Semana): CasaId =>
+  CASAS.reduce((a, b) => (percentualDaVenda(b.id, s) > percentualDaVenda(a.id, s) ? b : a)).id;
+/** Falta da casa em % da venda da semana (centavos sobre reais já dá pontos percentuais). */
+export const percentualDaVenda = (casaId: CasaId, s: Semana) => faltaDaCasa(casaId, s) / vendasDaCasa(casaId, s);
+/** As 8 semanas: as 7 anteriores do histórico e a desta, que sai da conta. */
+export const tendencia = (casaId: CasaId, s: Semana) => [...HISTORICO[casaId], Math.round(percentualDaVenda(casaId, s) * 100) / 100];
 export const faltaOuFaltam = (qtd: number) => (qtd < 2 ? 'Falta' : 'Faltam');
 
 /** Valor em reais, com centavos só quando houver. */

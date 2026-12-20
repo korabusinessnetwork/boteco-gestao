@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import { contadosIniciais } from './calculos';
+import { contadosIniciais, type Semana, type VendasImportadas } from './calculos';
 import type { Entrada } from './compras';
 import { casaFixa, PERFIS, type Perfil } from './permissoes';
-import { CONTAS, ESCALAS, type CasaId, type Conta } from './dados';
+import { CONTAS, ESCALAS, PERDAS, type CasaId, type Conta, type Perda } from './dados';
 
 type Quantidades = Record<string, string>;
 const inicio = () => ({
@@ -20,6 +20,10 @@ const inicio = () => ({
   /** Itens marcados como comprados, esperando chegar: "casa/insumo". */
   comprados: [] as string[],
   entradas: [] as Entrada[],
+  /** Perdas lançadas com motivo. Começa com as da semana na base fictícia. */
+  perdas: PERDAS as Perda[],
+  /** Vendas vindas de arquivo do PDV, por casa e código do produto. */
+  vendas: {} as VendasImportadas,
 });
 export type Estado = ReturnType<typeof inicio>;
 const Ctx = createContext<[Estado, Dispatch<SetStateAction<Estado>>] | null>(null);
@@ -29,6 +33,11 @@ export function ProvedorEstado({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={useState(inicio)}>{children}</Ctx.Provider>;
 }
 export const useEstado = () => useContext(Ctx)!;
+/** O que entra na conta da falta: contagem, perdas e vendas. */
+export function useSemana(): Semana {
+  const [{ contados, perdas, vendas }] = useEstado();
+  return { contados, perdas, vendas };
+}
 /** Casa escolhida, a mesma em todas as telas. */
 export function useCasa(): [CasaId, (c: CasaId) => void] {
   const [estado, setEstado] = useEstado();
