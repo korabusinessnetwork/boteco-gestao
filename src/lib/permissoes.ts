@@ -1,8 +1,8 @@
 // "Ver como" da demonstração, sem login real. Segue a tabela de permissões de docs/03.
 import { CASAS, daCasa, type CasaId } from './dados';
 
-export type Tela = 'hoje' | 'painel' | 'contar' | 'compras' | 'contas' | 'escalas';
-export type Acao = 'lancarCompra' | 'pedirRecontagem' | 'lancarPerda' | 'importarVendas';
+export type Tela = 'hoje' | 'painel' | 'contar' | 'compras' | 'contas' | 'escalas' | 'fichas';
+export type Acao = 'lancarCompra' | 'pedirRecontagem' | 'lancarPerda' | 'importarVendas' | 'criarFicha' | 'mudarCmvAlvo';
 export type Perfil = { id: string; nome: string } & ({ papel: 'dono' | 'financeiro' } | { papel: 'gerente'; casa: CasaId });
 
 export const PERFIS: Perfil[] = [
@@ -12,13 +12,13 @@ export const PERFIS: Perfil[] = [
 ];
 
 const TELAS: Record<Perfil['papel'], Tela[]> = {
-  dono: ['hoje', 'painel', 'contar', 'compras', 'contas', 'escalas'],
-  gerente: ['hoje', 'contar', 'compras', 'contas', 'escalas'],
-  financeiro: ['hoje', 'painel', 'compras', 'contas'],
+  dono: ['hoje', 'painel', 'fichas', 'contar', 'compras', 'contas', 'escalas'],
+  gerente: ['hoje', 'fichas', 'contar', 'compras', 'contas', 'escalas'],
+  financeiro: ['hoje', 'painel', 'fichas', 'compras', 'contas'],
 };
 const ACOES: Record<Perfil['papel'], Acao[]> = {
-  dono: ['lancarCompra', 'pedirRecontagem', 'lancarPerda', 'importarVendas'],
-  gerente: ['lancarCompra', 'lancarPerda', 'importarVendas'],
+  dono: ['lancarCompra', 'pedirRecontagem', 'lancarPerda', 'importarVendas', 'criarFicha', 'mudarCmvAlvo'],
+  gerente: ['lancarCompra', 'lancarPerda', 'importarVendas', 'criarFicha'],
   financeiro: [],
 };
 

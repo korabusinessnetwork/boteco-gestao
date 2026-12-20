@@ -14,13 +14,13 @@ test('dono vê contas até hoje e casas acima da meta', () => {
   expect(ids(como('dono'))).toEqual(['contas', 'meta', 'tarefas']);
   expect(t).toMatch(/em contas para pagar até hoje\. 2 atrasadas/);
   expect(t).toContain('3 casas com falta de itens no estoque acima da meta');
-  expect(t).toContain('Boteco, 1,9%');
+  expect(t).toContain('Boteco 1538, 1,9%');
   expect(t).not.toMatch(/sumi|—/);
 });
 
 test('recontagem pedida aparece para o dono e para o gerente daquela casa', () => {
   const recontagens = [{ casa: 'boteco' as const, insumo: 'chope' }];
-  expect(textos(como('dono', { recontagens }))).toContain('Recontagem pedida no Boteco, esperando o gerente');
+  expect(textos(como('dono', { recontagens }))).toContain('Recontagem pedida no Boteco 1538, esperando o gerente');
   const g = pendencias(como('gerente-boteco', { recontagens }), semanaInicial(), HOJE);
   expect(g[0]).toMatchObject({ id: 'recontagem', titulo: 'O dono pediu recontagem de 1 item', link: '/contar' });
   expect(ids(como('gerente-pizzaria', { recontagens }))).not.toContain('recontagem');
@@ -59,7 +59,7 @@ test('vendas importadas e contas pagas saem da lista', () => {
 test('tarefas: o gerente vê as atrasadas e as de hoje da casa, o dono as atrasadas que pediu', () => {
   const g = pendencias(como('gerente-boteco'), semanaInicial(), HOJE).find((p) => p.id === 'tarefas')!;
   expect(g.titulo).toBe('2 tarefas da casa: 1 atrasada e 1 para hoje');
-  expect(g.detalhe).toContain('Limpar a chopeira e conferir a pressão do barril (Gerente do Boteco)');
+  expect(g.detalhe).toContain('Limpar a chopeira e conferir a pressão do barril (Gerente do Boteco 1538)');
   const d = pendencias(como('dono'), semanaInicial(), HOJE).find((p) => p.id === 'tarefas')!;
   expect(d.titulo).toBe('2 tarefas que você pediu: 2 atrasadas');
   expect(d.detalhe).toContain('(Adora Rest Café)');

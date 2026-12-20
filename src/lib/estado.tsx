@@ -3,6 +3,7 @@ import { contadosIniciais, type Semana, type VendasImportadas } from './calculos
 import type { Entrada } from './compras';
 import { casaFixa, PERFIS, type Perfil } from './permissoes';
 import { TAREFAS, type Tarefa } from './tarefas';
+import type { Ficha } from './fichas';
 import { CONTAS, ESCALAS, FIXAS, PERDAS, TRANSFERENCIAS, type CasaId, type Conta, type ContaFixa, type Perda, type Transferencia } from './dados';
 
 type Quantidades = Record<string, string>;
@@ -31,6 +32,10 @@ export const estadoInicial = () => ({
   transferencias: TRANSFERENCIAS as Transferencia[],
   /** Tarefas delegadas para a equipe de cada casa. */
   tarefas: TAREFAS as Tarefa[],
+  /** Fichas técnicas criadas na demo, além das que vêm com os produtos do PDV. */
+  fichasNovas: [] as Ficha[],
+  /** CMV alvo que o dono definiu por casa. Casa sem valor usa o padrão de 30%. */
+  cmvAlvo: {} as Partial<Record<CasaId, number>>,
 });
 export type Estado = ReturnType<typeof estadoInicial>;
 const Ctx = createContext<[Estado, Dispatch<SetStateAction<Estado>>] | null>(null);

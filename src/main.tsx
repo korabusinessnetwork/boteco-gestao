@@ -10,6 +10,7 @@ import { Casas } from './features/casas/Casas';
 import { Compras } from './features/compras/Compras';
 import { Contagem } from './features/contagem/Contagem';
 import { Escalas } from './features/escalas/Escalas';
+import { Fichas } from './features/fichas/Fichas';
 import { Financeiro } from './features/financeiro/Financeiro';
 import { Hoje } from './features/hoje/Hoje';
 import { Importar } from './features/importar/Importar';
@@ -26,6 +27,7 @@ import { casaFixa, PERFIS, pode, telasDo, type Tela } from './lib/permissoes';
 const ICONE: Record<Tela, React.ReactNode> = {
   hoje: <><circle cx="10" cy="10" r="7.5" /><path d="M7 10.2l2 2 4-4.2" /></>,
   painel: <path d="M4 16.5V9M10 16.5V3.5M16 16.5v-5" />,
+  fichas: <><path d="M5.5 2.5h9v15h-9z" /><path d="M8 6.5h4M8 10h4M8 13.5h2.5" /></>,
   contar: <path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5zM3 6.5 10 10l7-3.5M10 10v7" />,
   compras: <><path d="M2.5 3.5h2.2l1.8 9h9l1.5-6.5H5.4" /><circle cx="8" cy="16.2" r="1" /><circle cx="14.5" cy="16.2" r="1" /></>,
   contas: <path d="M5 2.5h10v15l-2.5-1.5-2.5 1.5-2.5-1.5L5 17.5zM8 7h4M8 10.5h4" />,
@@ -33,6 +35,7 @@ const ICONE: Record<Tela, React.ReactNode> = {
 };
 const MENU: { tela: Tela; to: string; nome: string }[] = [
   { tela: 'hoje', to: '/hoje', nome: 'Hoje' }, { tela: 'painel', to: '/painel', nome: 'Painel' },
+  { tela: 'fichas', to: '/fichas', nome: 'Fichas' },
   { tela: 'contar', to: '/contar', nome: 'Estoque' }, { tela: 'compras', to: '/compras', nome: 'Compras' },
   { tela: 'contas', to: '/contas', nome: 'Contas' }, { tela: 'escalas', to: '/escalas', nome: 'Equipe' },
 ];
@@ -59,7 +62,7 @@ function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   /** Título da aba acompanha a tela, para achar a aba certa e para o leitor de tela. */
   useEffect(() => {
-    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Perdas', '/transferir': 'Transferir entre casas', '/importar': 'Importar vendas', '/escalas': 'Escala', '/tarefas': 'Tarefas' };
+    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Perdas', '/transferir': 'Transferir entre casas', '/importar': 'Importar vendas', '/escalas': 'Escala', '/tarefas': 'Tarefas', '/fichas': 'Ficha técnica' };
     const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : extras[pathname] ?? (pathname === '/contar' ? 'Contar estoque' : MENU.find((m) => m.to === pathname)?.nome);
     document.title = nome ? `${nome} · Boteco Gestão` : 'Boteco Gestão';
   }, [pathname]);
@@ -98,6 +101,7 @@ function App() {
           <Route path="/painel" element={so('painel', <Painel />)} />
           <Route path="/casas" element={so('painel', <Casas />)} />
           <Route path="/insumo/:casa/:id" element={so('painel', <DetalheInsumo podePedir={pode(perfil, 'pedirRecontagem')} podeLancarPerda={pode(perfil, 'lancarPerda')} />)} />
+          <Route path="/fichas" element={so('fichas', <Fichas />)} />
           <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} />)} />
           <Route path="/perdas" element={so('contar', <Perdas podeLancar={pode(perfil, 'lancarPerda')} />)} />
           <Route path="/transferir" element={so('contar', <Transferir />)} />

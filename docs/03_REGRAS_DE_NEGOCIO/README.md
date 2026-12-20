@@ -48,6 +48,19 @@ Regras:
 - Lançar perda com data dentro de um período já contado muda o resultado desse período. A tela avisa.
 - Perda lançada por engano pode ser desfeita logo depois de lançar ou apagada na lista da semana, por quem pode lançar. Prato devolvido sai inteiro, com todas as linhas da ficha. Apagar volta a perda para a falta sem explicação, e a tela mostra a falta nova.
 
+## Ficha técnica e CMV
+- A ficha diz quanto de cada insumo sai num prato, na unidade base (kg, L, unidade). É a mesma ficha que calcula o consumo teórico da falta.
+- Na tela, a quantidade aparece na unidade de uso: grama para kg, ml para L, unidade para o resto.
+- Custo de cada linha = quantidade x último preço de compra do insumo (preço da embalagem ÷ conteúdo). Custo do prato = soma das linhas.
+- Rendimento em porções, 1 quando não dito. Custo por porção = custo do prato ÷ porções.
+- CMV do prato = custo por porção ÷ preço de venda.
+- Preço sugerido = custo por porção ÷ CMV alvo (markup divisor do Sebrae). Somar a porcentagem por cima dá preço baixo demais.
+- CMV alvo por casa, 30% quando o dono não definiu. Só o dono muda, com confirmação. A troca vale para todas as fichas da casa.
+- Prato acima do CMV alvo ganha aviso com o CMV, o alvo e o preço sugerido.
+- Busca por parte do nome, sem acento e sem diferença de maiúscula. Mostra no máximo dois pratos e diz quantos mais existem.
+- Dono e gerente criam ficha nova, com nome, preço, rendimento e pelo menos um insumo da casa, validada no Zod e com confirmação. Gerente só na casa dele. O financeiro só lê.
+- Na demo, a ficha nova não entra na conta da falta, porque ainda não tem venda.
+
 ## Vendas do PDV
 - O mesmo arquivo não entra duas vezes. O mesmo item no mesmo dia também não.
 - Para corrigir um dia, apaga-se a importação e importa de novo.
@@ -120,6 +133,7 @@ Regras:
 | Usuários e catálogo | Edita | Lê catálogo | Lê catálogo |
 | Estoque, compras, vendas | Edita | Edita | Lê compras, contagens, perdas e vendas |
 | Transferências | Edita | Edita | Lê |
+| Fichas técnicas | Edita, muda o CMV alvo | Cria na casa dele | Lê |
 | Contas a pagar e fornecedores | Edita | Edita | Edita |
 | Equipe e escalas | Edita | Edita | Sem acesso |
 | Tarefas | Todas as casas | As da casa dele | Sem acesso |

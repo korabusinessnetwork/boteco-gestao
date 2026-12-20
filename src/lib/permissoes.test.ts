@@ -6,12 +6,12 @@ const gerenteBoteco = PERFIS.find((p) => p.papel === 'gerente' && p.casa === 'bo
 const financeiro = PERFIS.find((p) => p.papel === 'financeiro')!;
 
 test('cinco perfis na demo: dono, um gerente por casa e financeiro', () => {
-  expect(PERFIS.map((p) => p.nome)).toEqual(['Dono', 'Gerente da Grammo Pizzaria', 'Gerente do Boteco', 'Gerente do Adora Rest Café', 'Financeiro']);
+  expect(PERFIS.map((p) => p.nome)).toEqual(['Dono', 'Gerente da Grammo Pizzaria', 'Gerente do Boteco 1538', 'Gerente do Adora Rest Café', 'Financeiro']);
 });
 test('cada um vê só as telas que pode', () => {
-  expect(telasDo(dono)).toEqual(['hoje', 'painel', 'contar', 'compras', 'contas', 'escalas']);
-  expect(telasDo(gerenteBoteco)).toEqual(['hoje', 'contar', 'compras', 'contas', 'escalas']);
-  expect(telasDo(financeiro)).toEqual(['hoje', 'painel', 'compras', 'contas']);
+  expect(telasDo(dono)).toEqual(['hoje', 'painel', 'fichas', 'contar', 'compras', 'contas', 'escalas']);
+  expect(telasDo(gerenteBoteco)).toEqual(['hoje', 'fichas', 'contar', 'compras', 'contas', 'escalas']);
+  expect(telasDo(financeiro)).toEqual(['hoje', 'painel', 'fichas', 'compras', 'contas']);
 });
 test('financeiro não acessa equipe nem lança compra', () => {
   expect(telasDo(financeiro)).not.toContain('escalas');
@@ -26,4 +26,8 @@ test('dono e gerente lançam perda e importam vendas, financeiro só lê', () =>
 });
 test('gerente fica preso na casa dele', () => {
   expect([casaFixa(dono), casaFixa(gerenteBoteco), casaFixa(financeiro)]).toEqual([null, 'boteco', null]);
+});
+test('dono e gerente criam ficha, só o dono muda o CMV alvo', () => {
+  expect([pode(dono, 'criarFicha'), pode(gerenteBoteco, 'criarFicha'), pode(financeiro, 'criarFicha')]).toEqual([true, true, false]);
+  expect([pode(dono, 'mudarCmvAlvo'), pode(gerenteBoteco, 'mudarCmvAlvo'), pode(financeiro, 'mudarCmvAlvo')]).toEqual([true, false, false]);
 });
