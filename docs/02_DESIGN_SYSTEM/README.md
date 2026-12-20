@@ -2,7 +2,7 @@
 
 Paleta Chope e madeira (escolhida em 20/12/2026): fundo creme `#FAF6EF`, superfície `#F0E7D9`, texto `#211A14`, texto de apoio `#6B5D50`, linha `#E3D7C5`, borda de campo `#8F7E6C`. Terracota `#8C3B1F` marca a ação principal, o menu ativo e o ponto de atenção, com texto branco por cima (hover `#6E2E18`). Todas as combinações passam AA. Os valores ficam como tokens em `src/styles/app.css` e serão o tema padrão do tenant.
 
-**Cor de cada casa** (pedido do Matheus, 20/12/2026): Pizzaria marrom `#5E3A22`, Boteco preto `#1C1C1C`, Adora Rest Café verde escuro `#1F5C40`. Nas telas de uma casa só (Estoque, Compras, Equipe, Contas filtrada, detalhe do insumo), a cor da casa troca a terracota. O gerente vê o app inteiro na cor da casa dele, menu incluído. No painel do dono, cada casa aparece com a própria cor (faixa em cima, a casa em destaque cheia), e a terracota fica como a cor do grupo. A cor vem de `casas.cor` no banco. Todas passam AA com texto branco.
+**Cor de cada casa** (pedido do Matheus, 20/12/2026): Gramo Pizzaria marrom `#5E3A22`, Boteco preto `#1C1C1C`, Adora Rest Café verde escuro `#1F5C40`. Nas telas de uma casa só (Estoque, Compras, Equipe, Contas filtrada, detalhe do insumo), a cor da casa troca a terracota. Nessas telas o menu também fica na cor da casa escolhida, e o gerente vê o app inteiro na cor da casa dele. No painel do dono, cada casa aparece com o fundo na própria cor, e a terracota fica só nas telas das 3 casas juntas. A cor vem de `casas.cor` no banco. Todas passam AA com texto branco.
 
 Comparativo das 3 paletas: https://claude.ai/artifact/9YjTp3e5PENh6Mc6WPuMvg
 

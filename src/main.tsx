@@ -18,7 +18,7 @@ import { Painel } from './features/painel/Painel';
 import { Perdas } from './features/perdas/Perdas';
 import { Tarefas } from './features/tarefas/Tarefas';
 import { ProvedorEstado, useEstado } from './lib/estado';
-import { casa as dadosCasa } from './lib/dados';
+import { casa as dadosCasa, type CasaId } from './lib/dados';
 import { casaFixa, PERFIS, pode, telasDo, type Tela } from './lib/permissoes';
 
 /** Ícones do menu: traço simples, no tamanho do texto. */
@@ -45,7 +45,11 @@ function App() {
   const navegar = useNavigate();
   const [{ perfil }, setEstado] = useEstado();
   /** Gerente vê o app inteiro, menu incluído, na cor da casa dele. */
-  const daCasa = casaFixa(perfil);
+  const [{ casa: casaEscolhida }] = useEstado();
+  /** Tela de uma casa só (Estoque, Compras, Equipe, detalhe do insumo): o menu também fica na cor da casa. */
+  const deUmaCasa = [...DO_ESTOQUE, ...DA_EQUIPE, '/compras'].includes(pathname);
+  const doInsumo = pathname.match(/^\/insumo\/(\w+)\//)?.[1] as CasaId | undefined;
+  const daCasa = casaFixa(perfil) ?? doInsumo ?? (deUmaCasa ? casaEscolhida : null);
   useEffect(() => {
     const b = document.body.style;
     if (daCasa) { b.setProperty('--cor-marca', dadosCasa(daCasa).cor); b.setProperty('--cor-marca-escura', dadosCasa(daCasa).corHover); }

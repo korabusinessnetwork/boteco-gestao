@@ -47,7 +47,7 @@ export function Painel() {
           const v = faltaDaCasa(c.id, semana);
           return (
             <div key={c.id} className={c.id === destaque ? 'destaque' : ''} style={{ ...temaDa(c.id), flexGrow: Math.max(v, 1) }}>
-              <span>{c.nome}</span><strong>{reaisRedondos(v)}</strong><small>{numero(percentualDaVenda(c.id, semana), 1)}% da venda</small>
+              <span>{c.nome}</span><strong>{reaisRedondos(v)}</strong><small>{numero(percentualDaVenda(c.id, semana), 1)}% da venda{c.id === destaque ? ', a pior da semana' : ''}</small>
             </div>
           );
         })}

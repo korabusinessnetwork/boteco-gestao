@@ -41,7 +41,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .cabeca { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
 
 .botao { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--cor-marca); border-radius: 6px; background: var(--cor-marca); color: var(--cor-sobre-marca); font-weight: 700; }
-.botao:hover:not(:disabled):not([aria-disabled='true']) { background: var(--cor-marca-escura); border-color: var(--cor-marca-escura); } .botao.claro { background: var(--cor-fundo); color: var(--cor-marca); } .botao.claro:hover { background: var(--cor-superficie); }
+.botao:not(.claro):hover:not(:disabled):not([aria-disabled='true']) { background: var(--cor-marca-escura); border-color: var(--cor-marca-escura); } .botao.claro { background: var(--cor-fundo); color: var(--cor-marca); } .botao.claro:hover { background: var(--cor-superficie); }
 .botao:disabled, .botao[aria-disabled='true'] { background: var(--cor-desligado); border-color: var(--cor-desligado); color: var(--cor-apoio); cursor: default; }
 .como-link { display: grid; place-items: center; text-decoration: none; }
 .estreito > .botao, .lado > .botao, .rodape .botao { width: 100%; min-height: 54px; font-size: 18px; }
@@ -282,8 +282,10 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .fixas li div { display: flex; flex-direction: column; line-height: 1.35; } .fixas strong { font-weight: 600; font-size: 17px; } .fixas li span { font-size: 15px; color: var(--cor-apoio); }
 
 /* Cor de cada casa: aparece sempre, até onde as 3 estão juntas. */
-.divisao > div { border-top: 5px solid var(--cor-marca); }
-.atencao > section { border-top: 4px solid var(--cor-marca); }
+.divisao > div { background: var(--cor-marca); color: var(--cor-sobre-marca); }
+.atencao > section { padding-top: 0; overflow: hidden; }
+.atencao h3 { margin: 0 -18px 8px; padding: 14px 18px; background: var(--cor-marca); color: var(--cor-sobre-marca); }
+.atencao h3 span { color: var(--cor-sobre-marca); }
 .casas-lista li, .casas-lista li.pior { border-top: 4px solid var(--cor-marca); }
 section > .seletor { margin: 4px 0 12px; }
 
