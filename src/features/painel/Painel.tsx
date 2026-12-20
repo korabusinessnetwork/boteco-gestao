@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { casaEmDestaque, faltaDaCasa, faltasOrdenadas, faltaTotal, numero, perdasTotal, percentualDaVenda, reaisRedondos } from '../../lib/calculos';
 import { CASAS, casa, HOJE, PERIODO } from '../../lib/dados';
-import { useEstado, useSemana } from '../../lib/estado';
+import { atencaoDa } from '../../lib/atencao';
+import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { resumoSemanal } from '../../lib/resumo';
 
 export function Painel() {
-  const [{ atualizadas, contas, entradas }] = useEstado();
+  const [estado] = useEstado();
+  const { atualizadas, contas, entradas } = estado;
+  const [, escolherCasa] = useCasa();
   const semana = useSemana();
   const [aviso, setAviso] = useState('');
   const destaque = casaEmDestaque(semana);
@@ -49,6 +52,30 @@ export function Painel() {
       {atualizadas.length > 0 && (
         <p className="aviso" role="status">Atualizado pela recontagem de hoje: {atualizadas.map((c) => casa(c).nome).join(', ')}.</p>
       )}
+      <section aria-labelledby="atencao">
+        <h2 id="atencao">Precisa de atenção</h2>
+        <div className="atencao">
+          {CASAS.map((c) => {
+            const alertas = atencaoDa(estado, semana, HOJE, c.id);
+            return (
+              <section key={c.id} aria-labelledby={`atencao-${c.id}`}>
+                <h3 id={`atencao-${c.id}`}>{c.nome}<span>{alertas.length ? `${alertas.length} ${alertas.length === 1 ? 'ponto' : 'pontos'}` : 'Tudo em dia'}</span></h3>
+                {alertas.length === 0 ? <p className="nota">Nada pede atenção nesta casa agora.</p> : (
+                  <ul>
+                    {alertas.map((a) => (
+                      <li key={a.id}>
+                        <Link to={a.link} onClick={() => escolherCasa(c.id)}>
+                          <small>{a.area}</small><strong>{a.titulo}</strong>{a.detalhe && <span>{a.detalhe}</span>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      </section>
       <section>
         <h2>O que está faltando</h2>
         {linhas.length === 0 ? <p className="nota">Nada faltando nas 3 casas. A contagem fechou com o que deveria ter.</p> : (

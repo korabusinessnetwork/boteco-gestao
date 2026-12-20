@@ -64,6 +64,16 @@ Regras:
 - Conteúdo: falta total e por casa, com % da venda e se está acima da meta, maior item de cada casa, perdas com motivo, contas atrasadas e compras de R$ 1.000 ou mais.
 - Nada é enviado sozinho. Quem manda é a pessoa.
 
+## Painel do dono: o que precisa de atenção
+- O dashboard do admin central é o próprio Painel do dono (decisão do Matheus, 20/12/2026), não uma tela à parte.
+- Abaixo da falta por casa, um bloco por casa lista só o que pede atenção, cada linha com o número que explica e um link para a tela que resolve. Casa sem nada mostra "Tudo em dia".
+- **Estoque:** falta acima da meta em % da venda, com o insumo que mais pesa; recontagem pedida e ainda não feita; itens abaixo do mínimo sem pedido.
+- **Perdas:** total lançado com motivo na semana e o motivo que mais aparece.
+- **Contas:** atrasadas e as que vencem nos próximos 7 dias.
+- **Vendas:** semana sem o arquivo do Bitbar importado.
+- **Equipe:** turnos a definir na escala e tarefas atrasadas, de quem quer que tenha pedido.
+- Ficam para quando houver dado: insumo que subiu de preço, compras da semana contra a média e venda contra a semana anterior.
+
 ## Tela Hoje
 - É a primeira tela de todos os perfis. Mostra só o que pede ação hoje, cada pendência com o número que explica e um link para a tela que resolve.
 - **Gerente**, só da casa dele: recontagem pedida pelo dono, contagem começada e ainda não fechada, pedidos feitos esperando chegar, itens abaixo do mínimo sem pedido, turnos a definir na escala e vendas da semana ainda não importadas.
