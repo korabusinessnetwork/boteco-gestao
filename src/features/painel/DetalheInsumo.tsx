@@ -16,7 +16,7 @@ export function DetalheInsumo({ podePedir = true }: { podePedir?: boolean }) {
     ...s, recontagens: [...s.recontagens, { casa: insumo.casa, insumo: insumo.id }], fechadas: s.fechadas.filter((c) => c !== insumo.casa),
   }));
   return (
-    <div className="estreito">
+    <div className="estreito detalhe">
       <Link className="voltar" to="/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" /></svg>Painel</Link>
       <header className="titulo">
         {falta > 0
@@ -32,13 +32,15 @@ export function DetalheInsumo({ podePedir = true }: { podePedir?: boolean }) {
         <div><dt>Contado em {DATA_FINAL}</dt><dd>{qtd(contadoDe(insumo, contados))}</dd></div>
         <div className="destaque"><dt>Está faltando</dt><dd>{qtd(falta)}</dd></div>
       </dl>
-      {falta > 0 && insumo.dica && <p className="aviso"><strong>Onde olhar primeiro.</strong> {insumo.dica}</p>}
-      {falta > 0 && podePedir && (
-        <>
-          <button type="button" className="botao" disabled={pedida} onClick={pedir}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
-          {pedida && <p className="nota" role="status">O pedido aparece para o gerente {daCasa(insumo.casa)} na tela Contar.</p>}
-        </>
-      )}
+      <div className="lado">
+        {falta > 0 && insumo.dica && <p className="aviso"><strong>Onde olhar primeiro.</strong> {insumo.dica}</p>}
+        {falta > 0 && podePedir && (
+          <>
+            <button type="button" className="botao" disabled={pedida} onClick={pedir}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
+            {pedida && <p className="nota" role="status">O pedido aparece para o gerente {daCasa(insumo.casa)} na tela Contar.</p>}
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -35,7 +35,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
   }
 
   return (
-    <div className="estreito">
+    <div className="estreito largo">
       <SeletorCasa aoMudar={() => { setAberto(null); setErro(''); }} />
       <header className="titulo">
         <h1>{lista.length ? `${lista.length} ${lista.length === 1 ? 'item abaixo' : 'itens abaixo'} do mínimo` : 'Nada abaixo do mínimo'}</h1>

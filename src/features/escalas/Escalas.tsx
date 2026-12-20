@@ -53,7 +53,7 @@ export function Escalas() {
           </tbody>
         </table>
       </div>
-      <p className="nota">Toque em um turno para trocar.</p>
+      <p className="nota">Toque em um turno para trocar.<span className="dica-rolagem"> Arraste a tabela para o lado para ver a semana toda.</span></p>
     </>
   );
 }
