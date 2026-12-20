@@ -2,10 +2,12 @@ import { Link, useParams } from 'react-router';
 import { consumoTeorico, contadoDe, deveriaTer, faltaOuFaltam, faltaQtd, faltaValor, numero, perdaQtd, reaisRedondos } from '../../lib/calculos';
 import { DATA_FINAL, DATA_INICIAL, daCasa, insumo as acharInsumo, naCasa, PERIODO, type CasaId } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
+import { useConfirmar } from '../../shared/Confirmar';
 
 export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { podePedir?: boolean; podeLancarPerda?: boolean }) {
   const { casa, id } = useParams();
   const [estado, setEstado] = useEstado();
+  const [confirmar, dialogo] = useConfirmar();
   const semana = useSemana();
   const [, setCasa] = useCasa();
   const insumo = acharInsumo(casa as CasaId, id ?? '');
@@ -39,12 +41,17 @@ export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { p
         {falta > 0 && insumo.dica && <p className="aviso"><strong>Onde olhar primeiro.</strong> {insumo.dica}</p>}
         {falta > 0 && podePedir && (
           <>
-            <button type="button" className="botao" aria-disabled={pedida} onClick={pedida ? undefined : pedir}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
+            <button type="button" className="botao" aria-disabled={pedida} onClick={pedida ? undefined : () => confirmar({
+              titulo: `Pedir recontagem de ${insumo.nome.toLowerCase()}?`,
+              texto: `${faltaOuFaltam(falta)} ${qtd(falta)}, ${reaisRedondos(faltaValor(insumo, semana))} ${naCasa(insumo.casa)}. O gerente vê o pedido em Hoje e em Estoque, e a contagem da casa reabre.`,
+              acao: 'Pedir recontagem', aoConfirmar: pedir,
+            })}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
             {pedida && <p className="nota" role="status">O pedido aparece para o gerente {daCasa(insumo.casa)} em Hoje e em Estoque.</p>}
           </>
         )}
         {falta > 0 && podeLancarPerda && <Link className="botao claro como-link" to={`/perdas?item=insumo:${insumo.id}`} onClick={() => setCasa(insumo.casa)}>Foi perda? Lançar com o motivo</Link>}
       </div>
+      {dialogo}
     </div>
   );
 }

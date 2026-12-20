@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { deveriaTer, faltaDaCasa, lerNumero, numero, reaisRedondos } from '../../lib/calculos';
 import { fecharContagem, itensParaContar } from '../../lib/contagem';
-import { DATA_FINAL, casa as dadosCasa, naCasa } from '../../lib/dados';
+import { DATA_FINAL, casa as dadosCasa, daCasa, naCasa } from '../../lib/dados';
+import { useConfirmar } from '../../shared/Confirmar';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
@@ -10,6 +11,7 @@ import { AbasEstoque } from '../estoque/AbasEstoque';
 export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
+  const [confirmar, dialogo] = useConfirmar();
   const semana = useSemana();
   const q = estado.contagem[casa] ?? {};
   const itens = itensParaContar(casa, estado.recontagens);
@@ -78,8 +80,13 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
       </ul>
       <div className={itens.length > 4 ? "rodape fixo" : "rodape"}>
         <p role="status">{faltam ? `${faltam === 1 ? 'Falta 1 item' : `Faltam ${faltam} itens`}. Se acabou, digite 0.` : 'Tudo contado. Depois de fechar, não dá para mudar.'}</p>
-        <button type="button" className="botao" disabled={faltam > 0} onClick={fechar}>Fechar contagem</button>
+        <button type="button" className="botao" disabled={faltam > 0} onClick={() => confirmar({
+          titulo: `Fechar a contagem ${daCasa(casa)}?`,
+          texto: `${itens.length === 1 ? '1 item contado' : `${itens.length} itens contados`}. Depois de fechar, não dá para mudar.`,
+          acao: 'Fechar contagem', aoConfirmar: fechar,
+        })}>Fechar contagem</button>
       </div>
+      {dialogo}
     </div>
   );
 }

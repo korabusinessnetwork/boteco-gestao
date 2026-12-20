@@ -4,6 +4,7 @@ import { somarDias } from '../../lib/compras';
 import { casa as dadosCasa, daCasa, HOJE } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { atrasada, lerTarefa, nomeDeQuemPediu, nomeDoResponsavel, ordenar, podeApagar, responsaveis, type Tarefa } from '../../lib/tarefas';
+import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 import { AbasEquipe } from './AbasEquipe';
@@ -14,6 +15,7 @@ const quando = (t: Tarefa) =>
 export function Tarefas() {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
+  const [confirmar, dialogo] = useConfirmar();
   const [aberto, setAberto] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState<{ texto: string; desfazer?: string } | null>(null);
@@ -30,8 +32,15 @@ export function Tarefas() {
     setAviso({ texto: `Feita: ${t.titulo}.`, desfazer: t.id });
   }
   function apagar(t: Tarefa) {
-    setEstado((s) => ({ ...s, tarefas: s.tarefas.filter((x) => x.id !== t.id) }));
-    setAviso({ texto: `Tarefa apagada: ${t.titulo}.` });
+    confirmar({
+      titulo: 'Apagar a tarefa?',
+      texto: `${t.titulo}, de ${nomeDoResponsavel(t)}, prazo ${diaMes(t.prazo)}. Não dá para recuperar.`,
+      acao: 'Apagar tarefa',
+      aoConfirmar: () => {
+        setEstado((s) => ({ ...s, tarefas: s.tarefas.filter((x) => x.id !== t.id) }));
+        setAviso({ texto: `Tarefa apagada: ${t.titulo}.` }); focarTitulo();
+      },
+    });
   }
   function criar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,10 +51,18 @@ export function Tarefas() {
       (e.currentTarget.elements.namedItem(campo) as HTMLElement).focus();
       return setErro(r);
     }
-    setEstado((s) => ({ ...s, tarefas: [...s.tarefas, r] }));
-    setErro(''); setAberto(false);
-    setAviso({ texto: `Tarefa criada para ${nomeDoResponsavel(r)}, até ${diaMes(r.prazo)}.` });
-    focarTitulo();
+    setErro('');
+    confirmar({
+      titulo: `Criar tarefa para ${nomeDoResponsavel(r)}?`,
+      texto: `${r.titulo}, até ${diaMes(r.prazo)}.`,
+      acao: 'Criar tarefa',
+      aoConfirmar: () => {
+        setEstado((s) => ({ ...s, tarefas: [...s.tarefas, r] }));
+        setAberto(false);
+        setAviso({ texto: `Tarefa criada para ${nomeDoResponsavel(r)}, até ${diaMes(r.prazo)}.` });
+        focarTitulo();
+      },
+    });
   }
 
   const resumo = [atrasadas && `${atrasadas} ${atrasadas === 1 ? 'atrasada' : 'atrasadas'}`, deHoje && `${deHoje} para hoje`].filter(Boolean).join(' e ');
@@ -110,6 +127,7 @@ export function Tarefas() {
           </ul>
         </section>
       )}
+      {dialogo}
     </div>
   );
 }

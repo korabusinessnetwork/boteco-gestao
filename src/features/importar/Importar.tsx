@@ -4,6 +4,7 @@ import { faltaDaCasa, numero, reais, reaisRedondos } from '../../lib/calculos';
 import { daCasa, naCasa, PERIODO, PRODUTOS } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { arquivoExemplo, lerArquivoVendas, TAMANHO_MAXIMO, type Leitura } from '../../lib/importar';
+import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 import { AbasEstoque } from '../estoque/AbasEstoque';
@@ -11,6 +12,7 @@ import { AbasEstoque } from '../estoque/AbasEstoque';
 export function Importar({ podeImportar = true, verPainel = false }: { podeImportar?: boolean; verPainel?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
+  const [confirmar, dialogo] = useConfirmar();
   const semana = useSemana();
   const [leitura, setLeitura] = useState<(Leitura & { nome: string }) | null>(null);
   const [feito, setFeito] = useState('');
@@ -91,10 +93,15 @@ export function Importar({ podeImportar = true, verPainel = false }: { podeImpor
           )}
           <div className="acoes">
             <button type="button" className="botao claro" onClick={() => setLeitura(null)}>Cancelar</button>
-            <button type="button" className="botao" onClick={usar}>Usar estas vendas</button>
+            <button type="button" className="botao" onClick={() => leitura.ok && confirmar({
+              titulo: `Usar estas vendas ${naCasa(casa)}?`,
+              texto: `${leitura.previa.linhas} linhas, venda de ${reais(leitura.previa.total)}.${estado.vendas[casa] ? ' Isso substitui as vendas importadas antes.' : ''}`,
+              acao: 'Usar vendas', aoConfirmar: usar,
+            })}>Usar estas vendas</button>
           </div>
         </section>
       )}
+      {dialogo}
     </div>
   );
 }

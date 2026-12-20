@@ -3,6 +3,7 @@ import { diaMes, lerNumero, numero, reais } from '../../lib/calculos';
 import { abaixoDoMinimo, contaDaEntrada, lerEntrada, novaEntrada, somarDias, sugestao } from '../../lib/compras';
 import { casa as dadosCasa, HOJE, insumo as acharInsumo, naCasa, type Insumo } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
+import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 
@@ -11,6 +12,7 @@ const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
+  const [confirmar, dialogo] = useConfirmar();
   const [aberto, setAberto] = useState<string | null>(null);
   const [erro, setErro] = useState('');
   const lista = abaixoDoMinimo(casa, estado.contados, estado.entradas);
@@ -30,6 +32,15 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
       return setErro(lido);
     }
     const entrada = novaEntrada(i, lido.embalagens, lido.valor, f.get('conta') === 'on');
+    setErro('');
+    confirmar({
+      titulo: `Confirmar chegada de ${i.nome.toLowerCase()}?`,
+      texto: `${emEmbalagens(i, entrada.embalagens)}, nota de ${reais(entrada.valor)}. ${entrada.comConta ? `Cria conta a pagar para ${i.fornecedor}, vencendo ${diaMes(somarDias(HOJE, 7))}.` : 'Sem conta a pagar.'}`,
+      acao: 'Confirmar chegada',
+      aoConfirmar: () => receber(i, entrada),
+    });
+  }
+  function receber(i: Insumo, entrada: ReturnType<typeof novaEntrada>) {
     setEstado((s) => ({
       ...s,
       entradas: [...s.entradas, entrada],
@@ -60,7 +71,11 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
                 <p>Comprar {emEmbalagens(i, s.embalagens)}, cerca de {reais(s.valor)}, de {i.fornecedor}.</p>
                 {podeEditar && aberto !== i.id && (
                   <div className={comprado ? 'acoes uma' : 'acoes duas'}>
-                    {!comprado && <button type="button" className="botao claro" onClick={() => marcarComprado(i)}>Pedido feito</button>}
+                    {!comprado && <button type="button" className="botao claro" onClick={() => confirmar({
+                      titulo: `Marcar pedido feito de ${i.nome.toLowerCase()}?`,
+                      texto: `${emEmbalagens(i, s.embalagens)}, cerca de ${reais(s.valor)}, com ${i.fornecedor}.`,
+                      acao: 'Pedido feito', aoConfirmar: () => marcarComprado(i),
+                    })}>Pedido feito</button>}
                     <button type="button" className="botao" onClick={() => { setAberto(i.id); setErro(''); }}>Chegou</button>
                   </div>
                 )}
@@ -100,6 +115,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
         </section>
       )}
       {!podeEditar && <p className="nota">Você vê as compras, mas só o dono e o gerente marcam pedido e chegada.</p>}
+      {dialogo}
     </div>
   );
 }
