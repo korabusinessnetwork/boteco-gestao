@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Publicar: é automático. Cada push na `main` dispara o build no Cloudflare (Workers Builds), que roda `npm run build` e `npx wrangler deploy` com a configuração de `wrangler.jsonc`.
+Publicar: é automático. Cada push na `main` roda o workflow `publicar.yml`, que dispara o build no Cloudflare (Workers Builds) pelo deploy hook guardado no segredo `CLOUDFLARE_DEPLOY_HOOK`. O build roda `npm run build` e `npx wrangler deploy` com a configuração de `wrangler.jsonc`.
 
 ## Testar o banco (não precisa de Supabase)
 

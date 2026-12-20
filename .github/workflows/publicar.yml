@@ -1,0 +1,32 @@
+# Dispara o build do Cloudflare (Workers Builds) a cada push na main.
+# O aviso direto do GitHub para o Cloudflare não está chegando, então este
+# workflow chama o deploy hook do Worker. O endereço do hook é segredo e fica
+# em Settings, Secrets and variables, Actions, com o nome CLOUDFLARE_DEPLOY_HOOK.
+name: Publicar no Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publicar
+  cancel-in-progress: true
+
+jobs:
+  disparar-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chamar o deploy hook
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Falta o segredo CLOUDFLARE_DEPLOY_HOOK no repositório."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --max-time 30 -X POST "$HOOK" > /dev/null
+          echo "Build disparado no Cloudflare."

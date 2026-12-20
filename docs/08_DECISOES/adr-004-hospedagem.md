@@ -27,3 +27,5 @@ O plano gratuito da Vercel é restrito a uso pessoal e não comercial. O plano g
 - https://vercel.com/docs/limits/fair-use-guidelines
 - https://supabase.com/pricing
 - https://developers.cloudflare.com/workers/static-assets/
+
+**Andamento (2026-12-20):** o aviso de push do GitHub para o Workers Builds nunca chegou, e todos os builds até aqui foram disparados à mão. A configuração do lado do Cloudflare está correta. Para não depender disso, o workflow `.github/workflows/publicar.yml` chama o deploy hook do Worker a cada push na `main`. O endereço do hook é segredo e fica no GitHub como `CLOUDFLARE_DEPLOY_HOOK`, nunca no código. Se o aviso direto voltar a funcionar, cada push gera dois builds, e o workflow pode ser apagado.
