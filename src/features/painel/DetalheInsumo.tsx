@@ -9,7 +9,7 @@ export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { p
   const semana = useSemana();
   const [, setCasa] = useCasa();
   const insumo = acharInsumo(casa as CasaId, id ?? '');
-  if (!insumo) return <header className="titulo"><h1>Insumo não encontrado</h1><p><Link to="/">Voltar ao painel</Link></p></header>;
+  if (!insumo) return <header className="titulo"><h1>Insumo não encontrado</h1><p><Link to="/painel">Voltar ao painel</Link></p></header>;
   const qtd = (n: number) => `${numero(n)} ${insumo.unidade}`;
   const falta = faltaQtd(insumo, semana);
   const perdido = perdaQtd(insumo, semana);
@@ -20,7 +20,7 @@ export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { p
   }));
   return (
     <div className="estreito detalhe">
-      <Link className="voltar" to="/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" /></svg>Painel</Link>
+      <Link className="voltar" to="/painel"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" /></svg>Painel</Link>
       <header className="titulo">
         {falta > 0
           ? <><h1>{faltaOuFaltam(falta)} {qtd(falta)} de {insumo.nome.toLowerCase()}</h1><p>{reaisRedondos(faltaValor(insumo, semana))} {naCasa(insumo.casa)}, de {PERIODO}</p></>
@@ -40,7 +40,7 @@ export function DetalheInsumo({ podePedir = true, podeLancarPerda = false }: { p
         {falta > 0 && podePedir && (
           <>
             <button type="button" className="botao" aria-disabled={pedida} onClick={pedida ? undefined : pedir}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
-            {pedida && <p className="nota" role="status">O pedido aparece para o gerente {daCasa(insumo.casa)} na tela Contar.</p>}
+            {pedida && <p className="nota" role="status">O pedido aparece para o gerente {daCasa(insumo.casa)} em Hoje e em Estoque.</p>}
           </>
         )}
         {falta > 0 && podeLancarPerda && <Link className="botao claro como-link" to={`/perdas?item=insumo:${insumo.id}`} onClick={() => setCasa(insumo.casa)}>Foi perda? Lançar com o motivo</Link>}

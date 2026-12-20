@@ -5,7 +5,7 @@ import { casaFixa, PERFIS, type Perfil } from './permissoes';
 import { CONTAS, ESCALAS, PERDAS, type CasaId, type Conta, type Perda } from './dados';
 
 type Quantidades = Record<string, string>;
-const inicio = () => ({
+export const estadoInicial = () => ({
   /** Quem está usando, só para a demo. */
   perfil: PERFIS[0] as Perfil,
   casa: 'boteco' as CasaId,
@@ -17,7 +17,7 @@ const inicio = () => ({
   fechadas: [] as CasaId[],
   /** Casas cuja contagem foi refeita hoje e mudou o painel. */
   atualizadas: [] as CasaId[],
-  /** Itens marcados como comprados, esperando chegar: "casa/insumo". */
+  /** Itens com pedido feito, esperando chegar: "casa/insumo". */
   comprados: [] as string[],
   entradas: [] as Entrada[],
   /** Perdas lançadas com motivo. Começa com as da semana na base fictícia. */
@@ -25,12 +25,12 @@ const inicio = () => ({
   /** Vendas vindas de arquivo do PDV, por casa e código do produto. */
   vendas: {} as VendasImportadas,
 });
-export type Estado = ReturnType<typeof inicio>;
+export type Estado = ReturnType<typeof estadoInicial>;
 const Ctx = createContext<[Estado, Dispatch<SetStateAction<Estado>>] | null>(null);
 
 /** Tudo fica na memória do navegador: recarregar a página volta ao início. */
 export function ProvedorEstado({ children }: { children: ReactNode }) {
-  return <Ctx.Provider value={useState(inicio)}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={useState(estadoInicial)}>{children}</Ctx.Provider>;
 }
 export const useEstado = () => useContext(Ctx)!;
 /** O que entra na conta da falta: contagem, perdas e vendas. */

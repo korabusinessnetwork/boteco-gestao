@@ -5,6 +5,7 @@ import { daCasa, HOJE, insumo as acharInsumo, insumosDa, MOTIVOS, naCasa, PERIOD
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { lerPerda } from '../../lib/perdas';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { AbasEstoque } from '../estoque/AbasEstoque';
 
 export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
   const [casa] = useCasa();
@@ -44,6 +45,7 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
 
   return (
     <div className="estreito">
+      <AbasEstoque />
       <SeletorCasa aoMudar={() => { setErro(''); setAviso(''); setItem(''); }} />
       <header className="titulo">
         <h1>Lançar perda</h1>

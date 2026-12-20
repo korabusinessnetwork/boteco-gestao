@@ -1,7 +1,7 @@
 // "Ver como" da demonstração, sem login real. Segue a tabela de permissões de docs/03.
 import { CASAS, daCasa, type CasaId } from './dados';
 
-export type Tela = 'painel' | 'contar' | 'compras' | 'contas' | 'escalas';
+export type Tela = 'hoje' | 'painel' | 'contar' | 'compras' | 'contas' | 'escalas';
 export type Acao = 'lancarCompra' | 'pedirRecontagem' | 'lancarPerda' | 'importarVendas';
 export type Perfil = { id: string; nome: string } & ({ papel: 'dono' | 'financeiro' } | { papel: 'gerente'; casa: CasaId });
 
@@ -12,9 +12,9 @@ export const PERFIS: Perfil[] = [
 ];
 
 const TELAS: Record<Perfil['papel'], Tela[]> = {
-  dono: ['painel', 'contar', 'compras', 'contas', 'escalas'],
-  gerente: ['contar', 'compras', 'contas', 'escalas'],
-  financeiro: ['painel', 'compras', 'contas'],
+  dono: ['hoje', 'painel', 'contar', 'compras', 'contas', 'escalas'],
+  gerente: ['hoje', 'contar', 'compras', 'contas', 'escalas'],
+  financeiro: ['hoje', 'painel', 'compras', 'contas'],
 };
 const ACOES: Record<Perfil['papel'], Acao[]> = {
   dono: ['lancarCompra', 'pedirRecontagem', 'lancarPerda', 'importarVendas'],

@@ -35,5 +35,15 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
 - [ ] Testar a restauração de um backup
 - [ ] Checklist de `docs/11_SEGURANCA/`
 
+## Próximas, pedidas pelo Matheus (20/12/2026)
+- [ ] **Tarefas para delegar**, no jeito de um Notion simples: uma aba onde o dono ou o gerente cria a tarefa, escolhe quem faz, a casa e o prazo, e a pessoa marca como feita. Tarefa atrasada aparece na tela Hoje de quem precisa fazer e de quem pediu.
+- [ ] **Dashboard do admin central**: uma visão das 3 casas juntas, só com o que precisa de atenção. Levantamento inicial do que entra:
+  - Estoque: falta em R$ e em % da venda contra a meta, os itens que mais pesam, itens abaixo do mínimo que podem acabar antes da próxima entrega, recontagens pedidas e casa que não contou na semana.
+  - Perdas: total com motivo por casa e o motivo que mais aparece.
+  - Financeiro: contas atrasadas, o que vence nos próximos 7 dias, compras da semana perto da média e insumo que subiu de preço.
+  - Vendas: venda da semana contra a anterior e semana sem arquivo importado do Bitbar.
+  - Equipe: turnos a definir e tarefas delegadas atrasadas.
+  - A decidir: se isso vira o Painel do dono ou uma tela à parte, porque hoje Painel, Comparar casas e Hoje já cobrem parte.
+
 ## Depois
 Resultado por casa (vendas, CMV e despesas), comparativo financeiro das casas, copiar semana da escala. Integração por API, rateio de despesas, login de funcionário, planos e cadastro de novos clientes.

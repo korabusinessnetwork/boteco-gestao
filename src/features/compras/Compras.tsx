@@ -55,12 +55,15 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
               <li key={i.id}>
                 <div className="compra-topo">
                   <div><strong>{i.nome}</strong><span>Tem {numero(saldo)} {i.unidade}, mínimo {numero(i.minimo)} {i.unidade}</span></div>
-                  {comprado && <span className="selo">Comprado</span>}
+                  {comprado && <span className="selo">Pedido feito</span>}
                 </div>
                 <p>Comprar {emEmbalagens(i, s.embalagens)}, cerca de {reais(s.valor)}, de {i.fornecedor}.</p>
-                {podeEditar && aberto !== i.id && (comprado
-                  ? <button type="button" className="botao" onClick={() => { setAberto(i.id); setErro(''); }}>Lançar entrada</button>
-                  : <button type="button" className="botao claro" onClick={() => marcarComprado(i)}>Marcar comprado</button>)}
+                {podeEditar && aberto !== i.id && (
+                  <div className={comprado ? 'acoes uma' : 'acoes duas'}>
+                    {!comprado && <button type="button" className="botao claro" onClick={() => marcarComprado(i)}>Pedido feito</button>}
+                    <button type="button" className="botao" onClick={() => { setAberto(i.id); setErro(''); }}>Chegou</button>
+                  </div>
+                )}
                 {podeEditar && aberto === i.id && (
                   <form className="entrada" onSubmit={(e) => lancar(e, i)} noValidate>
                     <label>Chegou ({i.compra.fator === 1 ? i.unidade : minuscula(i.compra.embalagem)})<input name="qtd" inputMode="decimal" defaultValue={s.embalagens} autoFocus aria-describedby={erro ? 'erro-entrada' : undefined} /></label>
@@ -69,7 +72,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
                     {erro && <p id="erro-entrada" className="erro" role="alert">{erro}</p>}
                     <div className="acoes">
                       <button type="button" className="botao claro" onClick={() => { setAberto(null); setErro(''); }}>Cancelar</button>
-                      <button className="botao">Lançar entrada</button>
+                      <button className="botao">Confirmar chegada</button>
                     </div>
                   </form>
                 )}
@@ -96,7 +99,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
           </ul>
         </section>
       )}
-      {!podeEditar && <p className="nota">Você vê as compras, mas só o dono e o gerente lançam.</p>}
+      {!podeEditar && <p className="nota">Você vê as compras, mas só o dono e o gerente marcam pedido e chegada.</p>}
     </div>
   );
 }

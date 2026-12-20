@@ -11,6 +11,7 @@ import { Compras } from './features/compras/Compras';
 import { Contagem } from './features/contagem/Contagem';
 import { Escalas } from './features/escalas/Escalas';
 import { Financeiro } from './features/financeiro/Financeiro';
+import { Hoje } from './features/hoje/Hoje';
 import { Importar } from './features/importar/Importar';
 import { DetalheInsumo } from './features/painel/DetalheInsumo';
 import { Painel } from './features/painel/Painel';
@@ -18,11 +19,22 @@ import { Perdas } from './features/perdas/Perdas';
 import { ProvedorEstado, useEstado } from './lib/estado';
 import { casaFixa, PERFIS, pode, telasDo, type Tela } from './lib/permissoes';
 
+/** Ícones do menu: traço simples, no tamanho do texto. */
+const ICONE: Record<Tela, React.ReactNode> = {
+  hoje: <><circle cx="10" cy="10" r="7.5" /><path d="M7 10.2l2 2 4-4.2" /></>,
+  painel: <path d="M4 16.5V9M10 16.5V3.5M16 16.5v-5" />,
+  contar: <path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5zM3 6.5 10 10l7-3.5M10 10v7" />,
+  compras: <><path d="M2.5 3.5h2.2l1.8 9h9l1.5-6.5H5.4" /><circle cx="8" cy="16.2" r="1" /><circle cx="14.5" cy="16.2" r="1" /></>,
+  contas: <path d="M5 2.5h10v15l-2.5-1.5-2.5 1.5-2.5-1.5L5 17.5zM8 7h4M8 10.5h4" />,
+  escalas: <path d="M3.5 5h13v11.5h-13zM3.5 8.5h13M7 3v3.5M13 3v3.5" />,
+};
 const MENU: { tela: Tela; to: string; nome: string }[] = [
-  { tela: 'painel', to: '/', nome: 'Painel' }, { tela: 'contar', to: '/contar', nome: 'Contar' },
-  { tela: 'compras', to: '/compras', nome: 'Compras' }, { tela: 'contas', to: '/contas', nome: 'Contas' },
-  { tela: 'escalas', to: '/escalas', nome: 'Escalas' },
+  { tela: 'hoje', to: '/hoje', nome: 'Hoje' }, { tela: 'painel', to: '/painel', nome: 'Painel' },
+  { tela: 'contar', to: '/contar', nome: 'Estoque' }, { tela: 'compras', to: '/compras', nome: 'Compras' },
+  { tela: 'contas', to: '/contas', nome: 'Contas' }, { tela: 'escalas', to: '/escalas', nome: 'Escalas' },
 ];
+/** Contar, Perdas e Importar ficam dentro de Estoque. */
+const DO_ESTOQUE = ['/contar', '/perdas', '/importar'];
 
 function App() {
   const { pathname } = useLocation();
@@ -31,8 +43,8 @@ function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   /** Título da aba acompanha a tela, para achar a aba certa e para o leitor de tela. */
   useEffect(() => {
-    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Lançar perda', '/importar': 'Importar vendas' };
-    const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : extras[pathname] ?? MENU.find((m) => m.to === pathname)?.nome;
+    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Perdas', '/importar': 'Importar vendas' };
+    const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : extras[pathname] ?? (pathname === '/contar' ? 'Contar estoque' : MENU.find((m) => m.to === pathname)?.nome);
     document.title = nome ? `${nome} · Boteco Gestão` : 'Boteco Gestão';
   }, [pathname]);
   const telas = telasDo(perfil);
@@ -55,17 +67,22 @@ function App() {
             {PERFIS.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>
         </label>
-        <nav aria-label="Principal">{menu.map((m) => <NavLink key={m.to} to={m.to} end>{m.nome}</NavLink>)}</nav>
+        <nav className="menu" aria-label="Principal">{menu.map((m) => {
+          const ativo = m.tela === 'contar' ? DO_ESTOQUE.includes(pathname) : pathname === m.to || (m.tela === 'painel' && (pathname === '/casas' || pathname.startsWith('/insumo')));
+          return <NavLink key={m.to} to={m.to} end className={ativo ? 'active' : ''} aria-current={ativo ? 'page' : undefined}><svg aria-hidden="true" viewBox="0 0 20 20">{ICONE[m.tela]}</svg>{m.nome}</NavLink>;
+        })}</nav>
       </div></header>
       <main>
         {perfil.papel !== 'dono' && (
           <p className="aviso faixa">Vendo como <strong>{perfil.nome.charAt(0).toLowerCase() + perfil.nome.slice(1)}</strong>. Na versão real, cada pessoa entra com o próprio login e vê só isto.</p>
         )}
         <Routes>
-          <Route path="/" element={so('painel', <Painel />)} />
+          <Route path="/" element={<Navigate to={inicio} replace />} />
+          <Route path="/hoje" element={<Hoje />} />
+          <Route path="/painel" element={so('painel', <Painel />)} />
           <Route path="/casas" element={so('painel', <Casas />)} />
           <Route path="/insumo/:casa/:id" element={so('painel', <DetalheInsumo podePedir={pode(perfil, 'pedirRecontagem')} podeLancarPerda={pode(perfil, 'lancarPerda')} />)} />
-          <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} atalhos />)} />
+          <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} />)} />
           <Route path="/perdas" element={so('contar', <Perdas podeLancar={pode(perfil, 'lancarPerda')} />)} />
           <Route path="/importar" element={so('contar', <Importar podeImportar={pode(perfil, 'importarVendas')} verPainel={telas.includes('painel')} />)} />
           <Route path="/compras" element={so('compras', <Compras podeEditar={pode(perfil, 'lancarCompra')} />)} />

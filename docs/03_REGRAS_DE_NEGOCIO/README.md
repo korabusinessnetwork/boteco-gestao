@@ -25,6 +25,8 @@ Regras:
 - Nascem em rascunho. Ao receber, travam e passam a contar.
 - Receber sugere criar a conta a pagar, ligada à compra.
 - Lista de compras: insumos com saldo estimado abaixo do mínimo da casa.
+- Dois passos com nome do que aconteceu: **Pedido feito** marca que o pedido saiu para o fornecedor e ainda não conta no saldo. **Chegou** lança a entrada, conta no saldo e sugere a conta a pagar.
+- **Chegou** vale para qualquer item da lista, com ou sem pedido marcado antes. Mercadoria que chegou não espera um passo anterior.
 
 ## Transferência entre casas
 - A origem envia e pode cancelar até o recebimento.
@@ -61,6 +63,13 @@ Regras:
 - Um botão no painel monta a mensagem e abre o compartilhar do celular. Sem ele, copia o texto para colar no WhatsApp.
 - Conteúdo: falta total e por casa, com % da venda e se está acima da meta, maior item de cada casa, perdas com motivo, contas atrasadas e compras de R$ 1.000 ou mais.
 - Nada é enviado sozinho. Quem manda é a pessoa.
+
+## Tela Hoje
+- É a primeira tela de todos os perfis. Mostra só o que pede ação hoje, cada pendência com o número que explica e um link para a tela que resolve.
+- **Gerente**, só da casa dele: recontagem pedida pelo dono, contagem começada e ainda não fechada, pedidos feitos esperando chegar, itens abaixo do mínimo sem pedido, turnos a definir na escala e vendas da semana ainda não importadas.
+- **Dono**, nas 3 casas: contas atrasadas ou vencendo hoje, casas com falta acima da meta e recontagens pedidas que o gerente ainda não fez.
+- **Financeiro**: contas atrasadas ou vencendo hoje. Não vê equipe nem escala.
+- Sem pendência, a tela diz que está tudo em dia e mostra o atalho principal do perfil.
 
 ## Financeiro
 - Toda conta tem casa, categoria, competência e vencimento.

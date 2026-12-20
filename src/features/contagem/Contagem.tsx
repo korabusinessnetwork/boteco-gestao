@@ -5,8 +5,9 @@ import { DATA_FINAL, casa as dadosCasa, naCasa } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { AbasEstoque } from '../estoque/AbasEstoque';
 
-export function Contagem({ verPainel = true, atalhos = false }: { verPainel?: boolean; atalhos?: boolean }) {
+export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
   const semana = useSemana();
@@ -34,28 +35,25 @@ export function Contagem({ verPainel = true, atalhos = false }: { verPainel?: bo
     const falta = faltaDaCasa(casa, semana);
     return (
       <div className="estreito">
+        <AbasEstoque />
         <SeletorCasa />
         <header className="titulo" role="status">
           <h1>Contagem fechada</h1>
           <p>{falta ? `Agora faltam ${reaisRedondos(falta)} em estoque ${naCasa(casa)}.` : `Nada faltando ${naCasa(casa)}.`}</p>
         </header>
-        {verPainel && <Link className="botao como-link" to="/">Ver no painel</Link>}
+        {verPainel && <Link className="botao como-link" to="/painel">Ver no painel</Link>}
         <button type="button" className="botao claro" onClick={recomecar}>Fazer outra contagem</button>
       </div>
     );
   }
   return (
     <div className="estreito">
+      <AbasEstoque />
       <SeletorCasa />
       <header className="titulo">
         <h1>{recontagem ? 'Recontar estoque' : 'Contar estoque'}</h1>
         <p>{dadosCasa(casa).nome}, fim do dia {DATA_FINAL}</p>
       </header>
-      {atalhos && (
-        <nav className="atalhos" aria-label="Antes de contar">
-          <Link to="/perdas">Lançar perda</Link><Link to="/importar">Importar vendas</Link>
-        </nav>
-      )}
       {recontagem && <p className="aviso"><strong>O dono pediu recontagem.</strong> Conte de novo só {itens.length === 1 ? 'este item' : 'estes itens'}.</p>}
       <ul className="itens">
         {itens.map((i) => {

@@ -6,6 +6,7 @@ import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { arquivoExemplo, lerArquivoVendas, TAMANHO_MAXIMO, type Leitura } from '../../lib/importar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { AbasEstoque } from '../estoque/AbasEstoque';
 
 export function Importar({ podeImportar = true, verPainel = false }: { podeImportar?: boolean; verPainel?: boolean }) {
   const [casa] = useCasa();
@@ -39,13 +40,14 @@ export function Importar({ podeImportar = true, verPainel = false }: { podeImpor
 
   return (
     <div className="estreito">
+      <AbasEstoque />
       <SeletorCasa aoMudar={() => { setLeitura(null); setFeito(''); }} />
       <header className="titulo">
         <h1>{feito ? 'Vendas importadas' : 'Importar vendas da semana'}</h1>
         <p>{naCasa(casa).replace(/^n/, 'N')}, de {PERIODO}. O vendido pela ficha técnica sai deste arquivo: quantidade vendida de cada prato vezes o que ele usa de cada insumo.</p>
       </header>
       {feito && <p className="aviso" role="status">{feito}</p>}
-      {feito && verPainel && <Link className="botao como-link" to="/">Ver no painel</Link>}
+      {feito && verPainel && <Link className="botao como-link" to="/painel">Ver no painel</Link>}
       {!feito && importada && !leitura && <p className="aviso">A semana {daCasa(casa)} já veio de um arquivo. Importar de novo substitui.</p>}
 
       {podeImportar && !leitura && (

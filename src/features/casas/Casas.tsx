@@ -24,7 +24,7 @@ export function Casas() {
   ];
   return (
     <>
-      <Link className="voltar" to="/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" /></svg>Painel</Link>
+      <Link className="voltar" to="/painel"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" /></svg>Painel</Link>
       <header className="titulo">
         <h1>{casa(pior).nome} está pior: falta {pct(percentualDaVenda(pior, semana))} da venda</h1>
         <p>{maiorDaPior ? `${maiorDaPior.insumo.nome} responde por ${reaisRedondos(maiorDaPior.valor)} de ${reaisRedondos(faltaDaCasa(pior, semana))}. ` : ''}Meta: até {pct(META_FALTA)} da venda. Semana de {PERIODO}.</p>

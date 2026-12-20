@@ -11,6 +11,8 @@ Telas: https://claude.ai/artifact/F4iH2BKTH2cBrAJ1hR8KyT
 - Dono: celular e computador. Financeiro: computador.
 - Contraste mínimo AA. Cor nunca é o único sinal de alerta.
 - Cores e logo vêm de `tenants.tema`.
+- Menu: no celular fica fixo embaixo, ao alcance do polegar, com ícone e nome. No computador fica no topo.
+- Estoque é uma aba só, com três abas internas: Contar, Perdas e Importar vendas.
 
 ## Tokens que a interface consome
 | Token | Uso |

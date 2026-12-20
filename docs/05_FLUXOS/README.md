@@ -11,7 +11,7 @@ flowchart LR
 ```
 
 ## Contagem, gerente no celular
-1. Abre "Contar estoque". A lista vem por categoria.
+1. Abre Estoque, na aba Contar. A lista vem por categoria.
 2. Digita na embalagem do dia a dia. O sistema converte.
 3. Não mostrar o saldo esperado durante a contagem, para não induzir o número.
 4. Revisa os itens em branco e fecha. Depois disso, trava.

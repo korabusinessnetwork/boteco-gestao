@@ -1,0 +1,90 @@
+import { lerNumero, numero, percentualDaVenda, reais, type Semana } from './calculos';
+import { abaixoDoMinimo } from './compras';
+import { CASAS, casa as dadosCasa, daCasa, insumo as acharInsumo, insumosDa, META_FALTA, naCasa, PERIODO, type CasaId } from './dados';
+import type { Estado } from './estado';
+import { casaFixa, telasDo } from './permissoes';
+
+/** Uma coisa a resolver hoje: o que é, o número que explica e onde resolver. */
+export interface Pendencia { id: string; titulo: string; detalhe: string; link: string; acao: string }
+
+const lista = (nomes: string[]) => (nomes.length < 3 ? nomes.join(' e ') : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`);
+const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
+
+/** Pendências do gerente, só da casa dele. */
+function daCasaDoGerente(e: Estado, c: CasaId): Pendencia[] {
+  const p: Pendencia[] = [];
+  const recontar = e.recontagens.filter((r) => r.casa === c).map((r) => acharInsumo(c, r.insumo)!.nome);
+  if (recontar.length) {
+    p.push({ id: 'recontagem', titulo: `O dono pediu recontagem de ${plural(recontar.length, '1 item', `${recontar.length} itens`)}`,
+      detalhe: `${lista(recontar)}. Conte de novo e feche a contagem.`, link: '/contar', acao: 'Recontar' });
+  } else {
+    const digitado = e.contagem[c] ?? {};
+    const comecou = Object.values(digitado).some((v) => v !== '');
+    if (comecou && !e.fechadas.includes(c)) {
+      const faltam = insumosDa(c).filter((i) => lerNumero(digitado[i.id] ?? '') === null).length;
+      p.push({ id: 'contagem', titulo: 'Contagem começada e ainda não fechada',
+        detalhe: faltam ? `${plural(faltam, 'Falta 1 item', `Faltam ${faltam} itens`)} para fechar.` : 'Tudo contado, só falta fechar.', link: '/contar', acao: 'Continuar contagem' });
+    }
+  }
+  const pedidos = e.comprados.filter((k) => k.startsWith(`${c}/`)).map((k) => acharInsumo(c, k.split('/')[1])!);
+  if (pedidos.length) {
+    p.push({ id: 'pedidos', titulo: `${plural(pedidos.length, '1 pedido feito', `${pedidos.length} pedidos feitos`)}, esperando chegar`,
+      detalhe: `${lista(pedidos.map((i) => `${i.nome} (${i.fornecedor})`))}. Quando chegar, lance em Compras.`, link: '/compras', acao: 'Ver pedidos' });
+  }
+  const semPedido = abaixoDoMinimo(c, e.contados, e.entradas).filter((l) => !e.comprados.includes(`${c}/${l.insumo.id}`));
+  if (semPedido.length) {
+    p.push({ id: 'comprar', titulo: `${plural(semPedido.length, '1 item abaixo', `${semPedido.length} itens abaixo`)} do mínimo, sem pedido`,
+      detalhe: `${lista(semPedido.slice(0, 3).map((l) => l.insumo.nome))}${semPedido.length > 3 ? ' e outros' : ''}.`, link: '/compras', acao: 'Ver compras' });
+  }
+  const definir = e.escalas[c].flatMap((x) => x.turnos).filter((t) => t === 'definir').length;
+  if (definir) {
+    p.push({ id: 'escala', titulo: `${plural(definir, '1 turno', `${definir} turnos`)} a definir na escala`,
+      detalhe: 'Semana de 21 a 27 de dezembro.', link: '/escalas', acao: 'Abrir escala' });
+  }
+  if (!e.vendas[c]) {
+    p.push({ id: 'vendas', titulo: 'Vendas da semana ainda não importadas',
+      detalhe: `Sem o arquivo do Bitbar, o vendido de ${PERIODO} sai da estimativa da ficha técnica.`, link: '/importar', acao: 'Importar vendas' });
+  }
+  return p;
+}
+
+/** Contas atrasadas e que vencem hoje, numa pendência só. */
+function contas(e: Estado, hoje: string, c?: CasaId): Pendencia[] {
+  const abertas = e.contas.filter((x) => !x.paga && x.vencimento <= hoje && (!c || x.casa === c));
+  if (!abertas.length) return [];
+  const atrasadas = abertas.filter((x) => x.vencimento < hoje).length;
+  const venceHoje = abertas.length - atrasadas;
+  const partes = [atrasadas && `${atrasadas} ${plural(atrasadas, 'atrasada', 'atrasadas')}`, venceHoje && `${venceHoje} ${plural(venceHoje, 'vence', 'vencem')} hoje`].filter(Boolean);
+  return [{ id: 'contas', titulo: `${reais(abertas.reduce((t, x) => t + x.valor, 0))} em contas para pagar até hoje`,
+    detalhe: `${partes.join(' e ')}.`.replace(/^./, (l) => l.toUpperCase()), link: '/contas', acao: 'Ver contas' }];
+}
+
+/** Pendências do dono, nas 3 casas. */
+function doDono(e: Estado, s: Semana, hoje: string): Pendencia[] {
+  const acima = CASAS.map((c) => ({ c, pct: percentualDaVenda(c.id, s) })).filter((x) => x.pct > META_FALTA).sort((a, b) => b.pct - a.pct);
+  const p = contas(e, hoje);
+  if (acima.length) {
+    p.push({ id: 'meta', titulo: `${plural(acima.length, '1 casa', `${acima.length} casas`)} acima da meta de falta`,
+      detalhe: `${lista(acima.map((x) => `${x.c.nome}, ${numero(x.pct, 1)}%`))} da venda. A meta é até ${numero(META_FALTA)}%.`, link: '/casas', acao: 'Comparar casas' });
+  }
+  for (const c of CASAS) {
+    const itens = e.recontagens.filter((r) => r.casa === c.id).map((r) => acharInsumo(c.id, r.insumo)!.nome);
+    if (itens.length) {
+      p.push({ id: `recontagem-${c.id}`, titulo: `Recontagem pedida ${naCasa(c.id)}, esperando o gerente`,
+        detalhe: `${lista(itens)}. O painel muda quando o gerente ${daCasa(c.id)} fechar a recontagem.`,
+        link: `/insumo/${c.id}/${e.recontagens.find((r) => r.casa === c.id)!.insumo}`, acao: 'Ver insumo' });
+    }
+  }
+  return p;
+}
+
+/** O que cada perfil precisa resolver hoje, na ordem em que aparece na tela. */
+export function pendencias(e: Estado, s: Semana, hoje: string): Pendencia[] {
+  const c = casaFixa(e.perfil);
+  if (c) return [...daCasaDoGerente(e, c), ...contas(e, hoje, c)];
+  if (e.perfil.papel === 'dono') return doDono(e, s, hoje);
+  return telasDo(e.perfil).includes('contas') ? contas(e, hoje) : [];
+}
+
+/** Nome curto da casa do gerente, para o título da tela. */
+export const casaDoPerfil = (e: Estado) => { const c = casaFixa(e.perfil); return c ? dadosCasa(c).nome : null; };

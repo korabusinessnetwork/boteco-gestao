@@ -9,9 +9,9 @@ test('cinco perfis na demo: dono, um gerente por casa e financeiro', () => {
   expect(PERFIS.map((p) => p.nome)).toEqual(['Dono', 'Gerente da Pizzaria', 'Gerente do Boteco', 'Gerente do Adora Rest Café', 'Financeiro']);
 });
 test('cada um vê só as telas que pode', () => {
-  expect(telasDo(dono)).toEqual(['painel', 'contar', 'compras', 'contas', 'escalas']);
-  expect(telasDo(gerenteBoteco)).toEqual(['contar', 'compras', 'contas', 'escalas']);
-  expect(telasDo(financeiro)).toEqual(['painel', 'compras', 'contas']);
+  expect(telasDo(dono)).toEqual(['hoje', 'painel', 'contar', 'compras', 'contas', 'escalas']);
+  expect(telasDo(gerenteBoteco)).toEqual(['hoje', 'contar', 'compras', 'contas', 'escalas']);
+  expect(telasDo(financeiro)).toEqual(['hoje', 'painel', 'compras', 'contas']);
 });
 test('financeiro não acessa equipe nem lança compra', () => {
   expect(telasDo(financeiro)).not.toContain('escalas');
