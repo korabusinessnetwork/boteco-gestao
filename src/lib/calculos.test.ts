@@ -69,11 +69,11 @@ describe('painel', () => {
   });
 });
 
-test('contas filtradas por casa, abertas primeiro e por vencimento', () => {
+test('contas em aberto filtradas por casa e por vencimento', () => {
   expect(contasDa(CONTAS, 'cafe').map((x) => x.nome)).toEqual(['Laticínios Serrano', 'Torrefação Grão Fino', 'Padaria Fornalha']);
   expect(contasDa(CONTAS, 'todas')).toHaveLength(11);
   const paga = CONTAS.map((x) => (x.id === '9' ? { ...x, paga: true } : x));
-  expect(contasDa(paga, 'cafe').map((x) => x.nome)).toEqual(['Torrefação Grão Fino', 'Padaria Fornalha', 'Laticínios Serrano']);
+  expect(contasDa(paga, 'cafe').map((x) => x.nome)).toEqual(['Torrefação Grão Fino', 'Padaria Fornalha']);
 });
 test('cada casa tem a própria equipe', () => {
   expect(ESCALAS.pizzaria.map((p) => p.funcao)).toContain('Pizzaiolo');

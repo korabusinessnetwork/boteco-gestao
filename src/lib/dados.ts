@@ -153,8 +153,8 @@ export const HISTORICO: Record<CasaId, number[]> = {
   cafe: [1.6, 1.4, 1.5, 1.3, 1.2, 1.3, 1.1],
 };
 
-/** `fixa` liga a conta à conta fixa que a lançou. */
-export interface Conta { id: string; nome: string; casa: CasaId; vencimento: string; valor: number; paga: boolean; fixa?: string }
+/** `fixa` liga a conta à conta fixa que a lançou. `pagaEm` é o dia do pagamento. */
+export interface Conta { id: string; nome: string; casa: CasaId; vencimento: string; valor: number; paga: boolean; pagaEm?: string; fixa?: string }
 const conta = (id: string, casaId: CasaId, nome: string, vencimento: string, valor: number): Conta =>
   ({ id, casa: casaId, nome, vencimento, valor, paga: false });
 export const CONTAS: Conta[] = [
@@ -169,6 +169,12 @@ export const CONTAS: Conta[] = [
   conta('9', 'cafe', 'Laticínios Serrano', '2026-12-17', 396),
   conta('10', 'cafe', 'Torrefação Grão Fino', '2026-12-20', 1200),
   conta('11', 'cafe', 'Padaria Fornalha', '2026-12-26', 1980),
+  // Já pagas, para a lista de contas pagas.
+  { ...conta('12', 'pizzaria', 'Aluguel', '2026-11-22', 6500), paga: true, pagaEm: '2026-11-21', fixa: 'f1' },
+  { ...conta('13', 'boteco', 'Açougue Brasa Viva', '2026-11-28', 2100), paga: true, pagaEm: '2026-11-27' },
+  { ...conta('14', 'pizzaria', 'Gás Pampa', '2026-12-04', 460), paga: true, pagaEm: '2026-12-04' },
+  { ...conta('15', 'cafe', 'Torrefação Grão Fino', '2026-12-06', 1150), paga: true, pagaEm: '2026-12-05' },
+  { ...conta('16', 'boteco', 'Chope Sul', '2026-12-12', 4800), paga: true, pagaEm: '2026-12-12' },
 ];
 
 /** Conta que se repete todo mês no mesmo dia. `lancadaAte` é o primeiro dia do último mês já lançado. */

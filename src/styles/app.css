@@ -286,3 +286,14 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .atencao > section { border-top: 4px solid var(--cor-marca); }
 .casas-lista li, .casas-lista li.pior { border-top: 4px solid var(--cor-marca); }
 section > .seletor { margin: 4px 0 12px; }
+
+/* Contas pagas: filtro por mês ou período. */
+.pagas { margin-top: 32px; }
+.filtro-pagas { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 12px; }
+.filtro-pagas label { display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 600; }
+.filtro-pagas select, .filtro-pagas input { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); color: var(--cor-texto); font: 400 16px Barlow, system-ui, sans-serif; }
+.filtro-pagas select { min-width: 220px; }
+.filtro-pagas input[aria-invalid='true'] { border: 3px solid var(--cor-texto); }
+.pagas .nota { margin-top: 0; }
+.pagas .erro { margin-bottom: 8px; }
+.pagas .paga strong, .pagas .paga b { text-decoration: none; color: var(--cor-texto); } .pagas .paga strong { font-weight: 600; } .pagas .paga b { font-weight: 700; }

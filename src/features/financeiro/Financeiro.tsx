@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { contasDa, diaMes, reais, resumoContas } from '../../lib/calculos';
-import { lancarFixas, lerConta, novaFixa, quandoVence, type ContaLida } from '../../lib/contas';
+import { lancarFixas, lerConta, limitesDoMes, mesesPagos, nomeDoMes, novaFixa, pagasDa, pagasEntre, quandoVence, type ContaLida } from '../../lib/contas';
 import { CASAS, HOJE, casa, type CasaId, type Conta } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
@@ -27,9 +27,19 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
   const [erroEdicao, setErroEdicao] = useState('');
   const [aviso, setAviso] = useState<Aviso>(null);
   const [confirmar, dialogo] = useConfirmar();
+  /** Filtro das pagas: um mês ("2026-12") ou "periodo", com de e até. */
+  const [mesPago, setMesPago] = useState(HOJE.slice(0, 7));
+  const [de, setDe] = useState(`${HOJE.slice(0, 7)}-01`);
+  const [ate, setAte] = useState(HOJE);
   const lista = contasDa(contas, filtro);
   const r = resumoContas(lista, HOJE);
   const fixasVistas = fixas.filter((f) => filtro === 'todas' || f.casa === filtro);
+  const meses = mesesPagos(contas, HOJE);
+  const periodoInvertido = mesPago === 'periodo' && de > ate;
+  const [ini, fim] = mesPago === 'periodo' ? [de, ate] : limitesDoMes(mesPago);
+  const pagas = periodoInvertido ? [] : pagasEntre(pagasDa(contas, filtro), ini, fim);
+  const totalPago = pagas.reduce((t, c) => t + c.valor, 0);
+  const quandoFiltro = mesPago === 'periodo' ? `de ${diaMes(de)} a ${diaMes(ate)}` : `em ${nomeDoMes(mesPago)}`;
   const ondeCasa = (c: CasaId) => (filtro === 'todas' ? `, ${casa(c).nome}` : '');
 
   // Cada mês, a conta das fixas é lançada uma vez só.
@@ -98,7 +108,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
   }
 
   function alternarPaga(c: Conta) {
-    const virar = () => mudarContas((l) => l.map((x) => (x.id === c.id ? { ...x, paga: !x.paga } : x)));
+    const virar = () => mudarContas((l) => l.map((x) => (x.id === c.id ? { ...x, paga: !x.paga, pagaEm: x.paga ? undefined : HOJE } : x)));
     if (c.paga) return confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.nome}, ${reais(c.valor)} volta para a lista de contas a pagar.`, acao: 'Desfazer pagamento', aoConfirmar: virar });
     confirmar({ titulo: `Marcar como paga a conta de ${reais(c.valor)}?`, texto: `${c.nome}${ondeCasa(c.casa)}, vence ${diaMes(c.vencimento)}.`, acao: 'Marcar paga', aoConfirmar: virar });
   }
@@ -185,6 +195,38 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
           );
         })}
       </ul>
+      <section className="pagas" aria-labelledby="titulo-pagas">
+        <h2 id="titulo-pagas">Contas pagas</h2>
+        <div className="filtro-pagas">
+          <label>Mês
+            <select value={mesPago} onChange={(e) => setMesPago(e.target.value)}>
+              {meses.map((m) => <option key={m} value={m}>{nomeDoMes(m).replace(/^./, (l) => l.toUpperCase())}</option>)}
+              <option value="periodo">Escolher período</option>
+            </select>
+          </label>
+          {mesPago === 'periodo' && (
+            <>
+              <label>De<input type="date" value={de} max={HOJE} onChange={(e) => setDe(e.target.value)} aria-invalid={periodoInvertido} aria-describedby={periodoInvertido ? 'erro-periodo' : undefined} /></label>
+              <label>Até<input type="date" value={ate} max={HOJE} onChange={(e) => setAte(e.target.value)} aria-invalid={periodoInvertido} aria-describedby={periodoInvertido ? 'erro-periodo' : undefined} /></label>
+            </>
+          )}
+        </div>
+        {periodoInvertido ? <p id="erro-periodo" className="erro" role="alert">A data de início vem depois da data final. Troque uma das duas.</p> : (
+          <p className="nota" role="status">{pagas.length ? `${reais(totalPago)} pagos ${quandoFiltro}, ${pagas.length === 1 ? '1 conta' : `${pagas.length} contas`}.` : `Nenhuma conta paga ${quandoFiltro}.`}</p>
+        )}
+        {pagas.length > 0 && (
+          <ul className="contas">
+            {pagas.map((c) => (
+              <li key={c.id} className="paga">
+                <div><strong>{c.nome}</strong><span>{[filtro === 'todas' && casa(c.casa).nome, c.fixa && 'Conta fixa'].filter(Boolean).join(', ')}</span></div>
+                <span>Paga em {diaMes(c.pagaEm!)}</span>
+                <b>{reais(c.valor)}</b>
+                <button type="button" className="botao claro" aria-label={`Desfazer pagamento: ${c.nome}`} onClick={() => alternarPaga(c)}>Desfazer</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {fixasVistas.length > 0 && (
         <section className="fixas">
           <h2>Contas fixas</h2>

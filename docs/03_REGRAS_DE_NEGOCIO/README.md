@@ -100,6 +100,7 @@ Regras:
 - Apagar a conta fixa para os próximos meses. A conta do mês que já foi lançada continua na lista.
 - Conta em aberto pode ser editada (nome, vencimento e valor) ou apagada, com Desfazer logo depois. Conta paga não muda: primeiro desfaz o pagamento.
 - Quem lança conta também edita e apaga: dono e financeiro nas 3 casas, gerente só na casa dele.
+- Conta marcada como paga sai da lista a pagar e vai para **Contas pagas**, com a data do pagamento. A lista de pagas filtra por mês (começa no mês atual) ou por um período de/até, mostra o total pago no filtro e respeita a casa escolhida. Desfazer o pagamento devolve a conta para a lista a pagar.
 
 ## Equipe
 - Turno de até 16 horas, podendo virar a madrugada.

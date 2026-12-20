@@ -57,3 +57,16 @@ export function lancarFixas(fixas: ContaFixa[], hoje: string, id: () => string):
 
 /** "Todo dia 31, ou no último dia do mês" para quem cadastrou dia que nem todo mês tem. */
 export const quandoVence = (dia: number) => (dia > 28 ? `Todo dia ${dia}, ou no último dia do mês` : `Todo dia ${dia}`);
+
+/** Contas pagas da casa (ou de todas), da mais recente para a mais antiga. */
+export const pagasDa = (contas: Conta[], filtro: CasaId | 'todas') =>
+  contas.filter((c) => c.paga && (filtro === 'todas' || c.casa === filtro))
+    .sort((a, b) => (b.pagaEm ?? '').localeCompare(a.pagaEm ?? ''));
+/** Meses com pagamento, do mais recente, sempre com o mês de hoje. Formato "2026-12". */
+export const mesesPagos = (contas: Conta[], hoje: string) =>
+  [...new Set([hoje.slice(0, 7), ...contas.filter((c) => c.pagaEm).map((c) => c.pagaEm!.slice(0, 7))])].sort().reverse();
+/** Primeiro e último dia do mês "2026-12". */
+export const limitesDoMes = (mes: string): [string, string] => [`${mes}-01`, vencimentoNoMes(31, `${mes}-01`)];
+export const pagasEntre = (lista: Conta[], de: string, ate: string) => lista.filter((c) => c.pagaEm && c.pagaEm >= de && c.pagaEm <= ate);
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+export const nomeDoMes = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1]} de ${mes.slice(0, 4)}`;

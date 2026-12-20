@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { lancarFixas, lerConta, novaFixa, quandoVence, vencimentoNoMes } from './contas';
-import { FIXAS } from './dados';
+import { lancarFixas, lerConta, limitesDoMes, mesesPagos, nomeDoMes, novaFixa, pagasDa, pagasEntre, quandoVence, vencimentoNoMes } from './contas';
+import { CONTAS, FIXAS } from './dados';
 
 const seq = () => { let n = 0; return () => `id${++n}`; };
 const base = { nome: 'Internet', casa: 'boteco', vencimento: '2026-12-25', valor: '120,50' };
@@ -37,4 +37,16 @@ test('cada mês lança uma vez só, e a conta apagada não volta', () => {
   const jan = lancarFixas(FIXAS, '2027-01-03', seq());
   expect(jan.novas).toEqual([{ id: 'id1', casa: 'pizzaria', nome: 'Aluguel', valor: 6500, vencimento: '2027-01-22', paga: false, fixa: 'f1' }]);
   expect(lancarFixas(jan.fixas, '2027-01-20', seq()).novas).toEqual([]);
+});
+
+test('contas pagas filtram por casa, mês e período', () => {
+  const todas = pagasDa(CONTAS, 'todas');
+  expect(todas.map((c) => c.pagaEm)).toEqual(['2026-12-12', '2026-12-05', '2026-12-04', '2026-11-27', '2026-11-21']);
+  expect(pagasDa(CONTAS, 'boteco').map((c) => c.id)).toEqual(['16', '13']);
+  expect(mesesPagos(CONTAS, '2026-12-19')).toEqual(['2026-12', '2026-11']);
+  expect(mesesPagos([], '2027-01-05')).toEqual(['2027-01']);
+  expect(limitesDoMes('2027-02')).toEqual(['2027-02-01', '2027-02-28']);
+  expect(pagasEntre(todas, ...limitesDoMes('2026-12')).length).toBe(3);
+  expect(pagasEntre(todas, '2026-11-25', '2026-12-04').map((c) => c.id)).toEqual(['14', '13']);
+  expect(nomeDoMes('2026-12')).toBe('dezembro de 2026');
 });
