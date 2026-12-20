@@ -1,5 +1,5 @@
 :root {
-  --cor-marca: #8c3b1f; --cor-marca-escura: #6e2e18; --cor-sobre-marca: #fff; --cor-fundo: #faf6ef; --cor-superficie: #f0e7d9;
+  --cor-marca: #4a4f57; --cor-marca-escura: #363a40; --cor-sobre-marca: #fff; --cor-fundo: #faf6ef; --cor-superficie: #f0e7d9;
   --cor-texto: #211a14; --cor-apoio: #6b5d50; --cor-linha: #e3d7c5; --cor-campo: #8f7e6c; --cor-desligado: #e8decf; --cor-bloco: #ebe0cf;
   --titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
