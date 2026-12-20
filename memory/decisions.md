@@ -41,5 +41,6 @@ Início de feature, revisão de código e entrada de pessoa nova no projeto.
 | 2026-12-19 | Sem CPF e salário na primeira versão | Matheus |
 | 2026-12-19 | Funcionário não tem login | Matheus |
 | 2026-12-19 | Telas dizem "está faltando", nunca "sumiu" | Matheus |
-| 2026-12-19 | Paleta branca, preta e cinza | Matheus |
+| 2026-12-19 | Paleta branca, preta e cinza (trocada em 20/12) | Matheus |
 | 2026-12-19 | MVP mais enxuto: resultado por casa sai das primeiras telas (corte proposto, confirmar) | Matheus pediu enxugar |
+| 2026-12-20 | Paleta Chope e madeira: creme, terracota e marrom | Matheus |

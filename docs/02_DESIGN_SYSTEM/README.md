@@ -1,6 +1,8 @@
 # 02 Design System
 
-Paleta neutra: branco `#FFFFFF`, preto `#111111`, cinzas `#5C5C5C` (texto), `#E2E2E2` (linha) e `#F0F0F0` (superfície). Preto marca a ação principal e o ponto de atenção.
+Paleta Chope e madeira (escolhida em 20/12/2026): fundo creme `#FAF6EF`, superfície `#F0E7D9`, texto `#211A14`, texto de apoio `#6B5D50`, linha `#E3D7C5`, borda de campo `#8F7E6C`. Terracota `#8C3B1F` marca a ação principal, o menu ativo e o ponto de atenção, com texto branco por cima (hover `#6E2E18`). Todas as combinações passam AA. Os valores ficam como tokens em `src/styles/app.css` e serão o tema padrão do tenant.
+
+Comparativo das 3 paletas: https://claude.ai/artifact/9YjTp3e5PENh6Mc6WPuMvg
 
 Tipografia: Barlow Condensed 700 em títulos, Barlow no resto.
 
