@@ -1,5 +1,7 @@
 /* Ficha técnica: busca no topo, resumo de 4 números e insumos recolhidos numa barra. */
-.fichas { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 20px; }
+.fichas { width: 100%; }
+/* No celular a tabela da ficha usa a largura toda, sem o limite de 520px da coluna. */
+@media (max-width: 700px) { .estreito.fichas { max-width: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .busca { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 8px; background: var(--cor-superficie); }

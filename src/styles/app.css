@@ -82,7 +82,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .formulario input, .formulario select { width: 100%; min-width: 0; height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 16px; font-weight: 400; }
 .erro { grid-column: 1 / -1; font-weight: 700; }
 .contas { border-top: 1px solid var(--cor-linha); }
-.contas li { display: grid; grid-template-columns: 2fr 1fr 1fr 132px; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
+.contas li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 110px 132px; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
 .contas div { display: flex; flex-direction: column; line-height: 1.35; } .contas strong { font-weight: 600; font-size: 17px; } .contas div span { font-size: 15px; color: var(--cor-apoio); }
 .contas b { text-align: right; } .contas .urgente { font-weight: 700; } .contas .botao { padding: 0 10px; min-height: 44px; }
 .paga strong, .paga b, .paga > span { color: var(--cor-apoio); font-weight: 400; } .paga strong, .paga b { text-decoration: line-through; }
@@ -98,7 +98,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .entrada input:not([type]) { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 18px; }
 .entrada .marcar { flex-direction: row; align-items: center; gap: 10px; font-weight: 400; } .marcar input { width: 22px; height: 22px; accent-color: var(--cor-marca); flex: none; }
 .acoes { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
-.contas .entrada-feita { grid-template-columns: 2fr 1fr 1fr; }
+.contas .entrada-feita { grid-template-columns: minmax(0, 1fr) 150px 110px; }
 .rolagem { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: var(--cor-campo) var(--cor-superficie); }
 .escala { min-width: 880px; border-collapse: separate; border-spacing: 0; }
 .escala th:not(:first-child), .escala td { text-align: center; padding: 9px 4px; }
@@ -188,20 +188,32 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .previa { display: flex; flex-direction: column; gap: 14px; } .previa .acoes { grid-template-columns: 1fr 2fr; }
 .erro-lista { display: flex; flex-direction: column; gap: 10px; } .erro-lista ul { list-style: disc; padding-left: 20px; }
 .dica-rolagem { display: none; }
+/* Tablet: a semana inteira cabe sem arrastar. */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .escala { min-width: 0; width: 100%; }
+  .escala th:not(:first-child), .escala td { padding: 8px 2px; }
+  .escala tbody th, .escala thead th:first-child { padding-right: 8px; }
+  .turno { padding: 0 2px; font-size: 13.5px; }
+}
 
 /* Tablet e celular: menu ganha a linha inteira, sem quebrar pela metade. */
 @media (max-width: 1023px) {
   .ver-como { order: 0; }
   .menu { width: 100%; }
-  .dica-rolagem { display: inline; }
 }
+@media (max-width: 700px) { .dica-rolagem { display: inline; } }
 
 /* Computador: as telas estreitas usam a largura que sobra. */
+/* Tablet e computador: toda tela de coluna usa a mesma largura. */
+@media (min-width: 701px) {
+  .estreito { max-width: 760px; }
+}
 @media (min-width: 1024px) {
+  .estreito:not(.largo):not(.detalhe) { align-self: center; }
   .estreito.largo { max-width: none; }
   .largo .compras { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); column-gap: 48px; border-top: 0; }
   .largo .compras > li { border-top: 1px solid var(--cor-linha); border-bottom: 0; }
-  .estreito.detalhe { max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px 48px; align-items: start; }
+  .estreito.detalhe { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px 48px; align-items: start; }
   .detalhe > .voltar, .detalhe > .titulo { grid-column: 1 / -1; }
 }
 
@@ -214,8 +226,8 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
   .menu a, .abas a, .seletor button, .voltar, .turno { min-height: 48px; }
 }
 
-/* Celular: menu fixo embaixo, ao alcance do polegar. */
-@media (max-width: 700px) {
+/* Celular e tablet em pé: menu fixo embaixo, ao alcance do polegar. */
+@media (max-width: 900px) {
   :root { --altura-menu: calc(62px + env(safe-area-inset-bottom)); }
   body { padding-bottom: var(--altura-menu); }
   html { scroll-padding-bottom: calc(var(--altura-menu) + 16px); }
@@ -230,6 +242,14 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
   /* Teclado aberto: o menu sairia junto e cobriria o campo. */
   body:has(main input:focus, main select:focus, main textarea:focus) nav.menu { display: none; }
   body:has(main input:focus, main select:focus, main textarea:focus) .rodape.fixo { bottom: 0; }
+}
+/* Tablet em pé: marca e seletor na mesma linha, o menu já está embaixo. */
+@media (min-width: 701px) and (max-width: 900px) {
+  nav.menu a { font-size: 13px; }
+  .topo > div { flex-wrap: nowrap; justify-content: space-between; }
+}
+/* Celular. */
+@media (max-width: 700px) {
   .topo > div, main, footer { padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right)); }
   .topo > div { gap: 6px; } .ver-como select { width: 132px; } 
   main { padding-block: 24px 32px; gap: 22px; } h1 { font-size: 36px; }
@@ -242,16 +262,24 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 }
 
 /* Celular bem estreito: os 7 itens do menu cabem sem encostar. */
-@media (max-width: 360px) { nav.menu a { font-size: 11px; letter-spacing: -0.2px; } }
+@media (max-width: 360px) {
+  nav.menu a { font-size: 11px; letter-spacing: -0.2px; }
+  /* "Boteco 1538" alargou o seletor de casa: no 320 ele passava 7px da tela. */
+  .seletor button { flex: 1 1 auto; padding: 0 5px; font-size: 14px; }
+}
 /* Celular deitado: o menu volta para o topo e não come a tela. */
-@media (max-width: 700px) and (max-height: 500px) {
+@media (max-width: 900px) and (max-height: 500px) {
+  :root { --altura-menu: 0px; }
   body { padding-bottom: 0; }
+  .topo > div { flex-wrap: wrap; justify-content: normal; }
   nav.menu { position: static; height: auto; width: 100%; padding: 0; border-top: 0; }
   nav.menu a { min-height: 48px; }
 }
 
 /* Painel do dono: o que precisa de atenção, por casa. */
-.atencao { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.atencao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+/* Computador: uma coluna por casa. No tablet em pé ficam uma embaixo da outra, sem cartão sozinho. */
+@media (min-width: 1024px) { .atencao { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }
 .atencao > section { padding: 16px 18px 6px; border-radius: 8px; background: var(--cor-superficie); }
 .atencao h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 8px; font: 700 22px/1.2 var(--titulo); }
 .atencao h3 span { font: 600 14px/1.3 Barlow, system-ui, sans-serif; color: var(--cor-apoio); white-space: nowrap; }
@@ -275,7 +303,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .formulario .marcar { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
 .contas li.editando { display: block; padding: 12px 0; }
 .contas li.editando .formulario { background: var(--cor-superficie); }
-.contas li > div > .link, .perdas li div > .link { align-self: flex-start; min-height: 32px; padding: 0; font-size: 15px; }
+.contas li > div > .link, .perdas li div > .link { align-self: flex-start; min-height: 44px; margin-block: -6px; padding: 0; font-size: 15px; }
 .edicao-rodape { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; }
 .link.perigo { color: var(--cor-marca); }
 .fixas { margin-top: 32px; }
@@ -321,8 +349,7 @@ section > .seletor { margin: 4px 0 12px; }
 /* Tela grande (1440 a 1920): o conteúdo usa a largura, sem ilha no canto. */
 @media (min-width: 1440px) {
   .topo > div, main, footer { max-width: 1440px; padding-inline: 48px; }
-  .estreito { max-width: 760px; }
-  .estreito.detalhe { max-width: 1200px; grid-template-columns: minmax(0, 1fr) 420px; }
+  .estreito.detalhe { grid-template-columns: minmax(0, 1fr) 420px; }
 }
 @media (min-width: 1800px) {
   .topo > div, main, footer { max-width: 1600px; }
@@ -331,4 +358,4 @@ section > .seletor { margin: 4px 0 12px; }
 /* Página curta: o rodapé fica no pé da tela, não no meio. */
 #root { min-height: 100dvh; display: flex; flex-direction: column; }
 #root > main, #root > footer { width: 100%; } #root > main { flex: 1 0 auto; }
-@media (max-width: 700px) { #root { min-height: calc(100dvh - var(--altura-menu)); } }
+@media (max-width: 900px) { #root { min-height: calc(100dvh - var(--altura-menu)); } }

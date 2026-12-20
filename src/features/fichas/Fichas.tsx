@@ -41,7 +41,7 @@ export function Fichas() {
   }
 
   return (
-    <div className="fichas">
+    <div className="estreito fichas">
       <header className="titulo">
         <h1>Ficha técnica</h1>
         <p>Custo de cada prato pelo último preço de compra, com o CMV contra o alvo da casa.</p>

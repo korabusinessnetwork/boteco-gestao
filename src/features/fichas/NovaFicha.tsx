@@ -77,7 +77,7 @@ export function NovaFicha({ casaInicial, soCasa, existentes, alvoDa, entradas, a
   }
 
   return (
-    <div className="fichas" style={temaDa(casa)}>
+    <div className="estreito fichas" style={temaDa(casa)}>
       <header className="titulo">
         <h1>Criar ficha nova</h1>
         <p>Quantidade de cada insumo por receita, em grama, ml ou unidade. O custo sai do último preço de compra.</p>
