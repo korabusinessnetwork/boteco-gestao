@@ -55,7 +55,7 @@ Regras:
 - `ticket médio = venda da semana / comandas fechadas`. As comandas vêm do PDV junto com as vendas.
 - A casa pior é a de maior falta em % da venda, não em reais, para não punir a casa que vende mais.
 
-## Tendência e meta de itens faltantes
+## Tendência e meta de falta de itens no estoque
 - Gráfico das últimas 8 semanas por casa, em % da venda, todas na mesma escala.
 - A meta é por cliente, em `tenants.config` (`meta_falta_pct`). Na demo, 1% da venda.
 - A última semana sai da contagem fechada. As anteriores vêm do histórico de contagens.

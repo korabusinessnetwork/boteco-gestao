@@ -13,7 +13,7 @@ test('dono vê contas até hoje e casas acima da meta', () => {
   const t = textos(como('dono'));
   expect(ids(como('dono'))).toEqual(['contas', 'meta', 'tarefas']);
   expect(t).toMatch(/em contas para pagar até hoje\. 2 atrasadas/);
-  expect(t).toContain('3 casas com itens faltantes acima da meta');
+  expect(t).toContain('3 casas com falta de itens no estoque acima da meta');
   expect(t).toContain('Boteco, 1,9%');
   expect(t).not.toMatch(/sumi|—/);
 });
