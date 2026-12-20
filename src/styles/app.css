@@ -286,7 +286,9 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .atencao > section { padding-top: 0; overflow: hidden; }
 .atencao h3 { margin: 0 -18px 8px; padding: 14px 18px; background: var(--cor-marca); color: var(--cor-sobre-marca); }
 .atencao h3 span { color: var(--cor-sobre-marca); }
-.casas-lista li, .casas-lista li.pior { border-top: 4px solid var(--cor-marca); }
+.casas-lista li, .casas-lista li.pior { padding-top: 0; overflow: hidden; }
+.casas-lista li > h2 { margin: 0 -16px 8px; padding: 12px 16px; background: var(--cor-marca); color: var(--cor-sobre-marca); }
+.tema-casa > .seletor { margin-bottom: 16px; }
 section > .seletor { margin: 4px 0 12px; }
 
 /* Contas pagas: filtro por mês ou período. */
