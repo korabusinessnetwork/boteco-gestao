@@ -77,7 +77,7 @@ function doDono(e: Estado, s: Semana, hoje: string): Pendencia[] {
   const acima = CASAS.map((c) => ({ c, pct: percentualDaVenda(c.id, s) })).filter((x) => x.pct > META_FALTA).sort((a, b) => b.pct - a.pct);
   const p = contas(e, hoje);
   if (acima.length) {
-    p.push({ id: 'meta', titulo: `${plural(acima.length, '1 casa', `${acima.length} casas`)} acima da meta de falta`,
+    p.push({ id: 'meta', titulo: `${plural(acima.length, '1 casa', `${acima.length} casas`)} com itens faltantes acima da meta`,
       detalhe: `${lista(acima.map((x) => `${x.c.nome}, ${numero(x.pct, 1)}%`))} da venda. A meta é até ${numero(META_FALTA)}%.`, link: '/casas', acao: 'Comparar casas' });
   }
   const pedidas = e.tarefas.filter((t) => t.pediu === 'dono' && atrasada(t, hoje)).sort((a, b) => a.prazo.localeCompare(b.prazo));

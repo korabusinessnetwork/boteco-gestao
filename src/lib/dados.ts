@@ -143,7 +143,7 @@ export const PERDAS: Perda[] = [
 /** Comandas fechadas na semana, para o ticket médio. Vem do Bitbar junto com as vendas. */
 export const COMANDAS: Record<CasaId, number> = { pizzaria: 640, boteco: 1180, cafe: 1010 };
 
-/** Meta de falta, em % da venda da semana. Na versão real vem de tenants.config. */
+/** Meta de itens faltantes, em % da venda da semana. Na versão real vem de tenants.config. */
 export const META_FALTA = 1;
 /** Falta em % da venda nas 7 semanas antes desta, da mais antiga para a mais recente. */
 export const SEMANAS = ['25/10', '01/11', '08/11', '15/11', '22/11', '29/11', '06/12', '13/12'];
