@@ -3,6 +3,7 @@ import { abaixoDoMinimo } from './compras';
 import { CASAS, casa as dadosCasa, daCasa, insumo as acharInsumo, insumosDa, META_FALTA, naCasa, PERIODO, type CasaId } from './dados';
 import type { Estado } from './estado';
 import { casaFixa, telasDo } from './permissoes';
+import { atrasada, nomeDoResponsavel, type Tarefa } from './tarefas';
 
 /** Uma coisa a resolver hoje: o que é, o número que explica e onde resolver. */
 export interface Pendencia { id: string; titulo: string; detalhe: string; link: string; acao: string }
@@ -10,8 +11,18 @@ export interface Pendencia { id: string; titulo: string; detalhe: string; link: 
 const lista = (nomes: string[]) => (nomes.length < 3 ? nomes.join(' e ') : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`);
 const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
 
+/** Tarefas atrasadas (e, para o gerente, as que vencem hoje) numa pendência só. */
+function tarefasPendentes(tarefas: Tarefa[], hoje: string, comCasa: boolean): Pendencia {
+  const atrasadas = tarefas.filter((t) => atrasada(t, hoje)).length;
+  const deHoje = tarefas.length - atrasadas;
+  const partes = [atrasadas && `${atrasadas} ${plural(atrasadas, 'atrasada', 'atrasadas')}`, deHoje && `${deHoje} para hoje`].filter(Boolean);
+  const nomes = tarefas.slice(0, 2).map((t) => `${t.titulo} (${comCasa ? nomeDoResponsavel(t).split(',')[0] : dadosCasa(t.casa).nome})`);
+  return { id: 'tarefas', titulo: `${plural(tarefas.length, '1 tarefa', `${tarefas.length} tarefas`)} ${comCasa ? 'da casa' : 'que você pediu'}: ${partes.join(' e ')}`,
+    detalhe: `${lista(nomes)}${tarefas.length > 2 ? ' e outras' : ''}.`, link: '/tarefas', acao: 'Ver tarefas' };
+}
+
 /** Pendências do gerente, só da casa dele. */
-function daCasaDoGerente(e: Estado, c: CasaId): Pendencia[] {
+function daCasaDoGerente(e: Estado, c: CasaId, hoje: string): Pendencia[] {
   const p: Pendencia[] = [];
   const recontar = e.recontagens.filter((r) => r.casa === c).map((r) => acharInsumo(c, r.insumo)!.nome);
   if (recontar.length) {
@@ -41,6 +52,8 @@ function daCasaDoGerente(e: Estado, c: CasaId): Pendencia[] {
     p.push({ id: 'escala', titulo: `${plural(definir, '1 turno', `${definir} turnos`)} a definir na escala`,
       detalhe: 'Semana de 21 a 27 de dezembro.', link: '/escalas', acao: 'Abrir escala' });
   }
+  const tarefas = e.tarefas.filter((t) => t.casa === c && !t.feita && t.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo));
+  if (tarefas.length) p.push(tarefasPendentes(tarefas, hoje, true));
   if (!e.vendas[c]) {
     p.push({ id: 'vendas', titulo: 'Vendas da semana ainda não importadas',
       detalhe: `Sem o arquivo do Bitbar, o vendido de ${PERIODO} sai da estimativa da ficha técnica.`, link: '/importar', acao: 'Importar vendas' });
@@ -67,6 +80,8 @@ function doDono(e: Estado, s: Semana, hoje: string): Pendencia[] {
     p.push({ id: 'meta', titulo: `${plural(acima.length, '1 casa', `${acima.length} casas`)} acima da meta de falta`,
       detalhe: `${lista(acima.map((x) => `${x.c.nome}, ${numero(x.pct, 1)}%`))} da venda. A meta é até ${numero(META_FALTA)}%.`, link: '/casas', acao: 'Comparar casas' });
   }
+  const pedidas = e.tarefas.filter((t) => t.pediu === 'dono' && atrasada(t, hoje)).sort((a, b) => a.prazo.localeCompare(b.prazo));
+  if (pedidas.length) p.push(tarefasPendentes(pedidas, hoje, false));
   for (const c of CASAS) {
     const itens = e.recontagens.filter((r) => r.casa === c.id).map((r) => acharInsumo(c.id, r.insumo)!.nome);
     if (itens.length) {
@@ -81,7 +96,7 @@ function doDono(e: Estado, s: Semana, hoje: string): Pendencia[] {
 /** O que cada perfil precisa resolver hoje, na ordem em que aparece na tela. */
 export function pendencias(e: Estado, s: Semana, hoje: string): Pendencia[] {
   const c = casaFixa(e.perfil);
-  if (c) return [...daCasaDoGerente(e, c), ...contas(e, hoje, c)];
+  if (c) return [...daCasaDoGerente(e, c, hoje), ...contas(e, hoje, c)];
   if (e.perfil.papel === 'dono') return doDono(e, s, hoje);
   return telasDo(e.perfil).includes('contas') ? contas(e, hoje) : [];
 }

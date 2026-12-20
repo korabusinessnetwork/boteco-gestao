@@ -11,7 +11,7 @@ const textos = (e: Estado) => pendencias(e, semanaInicial(), HOJE).map((p) => `$
 
 test('dono vê contas até hoje e casas acima da meta', () => {
   const t = textos(como('dono'));
-  expect(ids(como('dono'))).toEqual(['contas', 'meta']);
+  expect(ids(como('dono'))).toEqual(['contas', 'meta', 'tarefas']);
   expect(t).toMatch(/em contas para pagar até hoje\. 2 atrasadas/);
   expect(t).toContain('acima da meta de falta');
   expect(t).toContain('Boteco, 1,9%');
@@ -54,4 +54,16 @@ test('vendas importadas e contas pagas saem da lista', () => {
   expect(ids(como('financeiro'))).toEqual(['contas']);
   expect(ids(como('financeiro', { contas: pagas }))).toEqual([]);
   expect(ids(como('gerente-boteco', { vendas: { boteco: {} } }))).not.toContain('vendas');
+});
+
+test('tarefas: o gerente vê as atrasadas e as de hoje da casa, o dono as atrasadas que pediu', () => {
+  const g = pendencias(como('gerente-boteco'), semanaInicial(), HOJE).find((p) => p.id === 'tarefas')!;
+  expect(g.titulo).toBe('2 tarefas da casa: 1 atrasada e 1 para hoje');
+  expect(g.detalhe).toContain('Limpar a chopeira e conferir a pressão do barril (Gerente do Boteco)');
+  const d = pendencias(como('dono'), semanaInicial(), HOJE).find((p) => p.id === 'tarefas')!;
+  expect(d.titulo).toBe('2 tarefas que você pediu: 2 atrasadas');
+  expect(d.detalhe).toContain('(Adora Rest Café)');
+  const feitas = estadoInicial().tarefas.map((t) => ({ ...t, feita: true }));
+  expect(ids(como('dono', { tarefas: feitas }))).not.toContain('tarefas');
+  expect(ids(como('financeiro'))).not.toContain('tarefas');
 });

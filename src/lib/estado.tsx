@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type Dispatch, type ReactNode, typ
 import { contadosIniciais, type Semana, type VendasImportadas } from './calculos';
 import type { Entrada } from './compras';
 import { casaFixa, PERFIS, type Perfil } from './permissoes';
+import { TAREFAS, type Tarefa } from './tarefas';
 import { CONTAS, ESCALAS, PERDAS, type CasaId, type Conta, type Perda } from './dados';
 
 type Quantidades = Record<string, string>;
@@ -24,6 +25,8 @@ export const estadoInicial = () => ({
   perdas: PERDAS as Perda[],
   /** Vendas vindas de arquivo do PDV, por casa e código do produto. */
   vendas: {} as VendasImportadas,
+  /** Tarefas delegadas para a equipe de cada casa. */
+  tarefas: TAREFAS as Tarefa[],
 });
 export type Estado = ReturnType<typeof estadoInicial>;
 const Ctx = createContext<[Estado, Dispatch<SetStateAction<Estado>>] | null>(null);

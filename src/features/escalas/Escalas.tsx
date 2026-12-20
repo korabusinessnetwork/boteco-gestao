@@ -3,6 +3,7 @@ import { horas } from '../../lib/calculos';
 import { DIAS, casa as dadosCasa, daCasa, type Turno } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { SeletorCasa } from '../../shared/SeletorCasa';
+import { AbasEquipe } from '../tarefas/AbasEquipe';
 
 const PROXIMO: Record<Turno, Turno> = { dia: 'noite', noite: 'folga', folga: 'dia', definir: 'dia', fechado: 'fechado' };
 
@@ -29,6 +30,7 @@ export function Escalas() {
   }
   return (
     <>
+      <AbasEquipe />
       <SeletorCasa aoMudar={() => setAviso('')} />
       <div className="cabeca">
         <header className="titulo"><h1>Escala {daCasa(casa)}</h1>

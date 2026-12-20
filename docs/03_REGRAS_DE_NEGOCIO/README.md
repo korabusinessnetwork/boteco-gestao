@@ -71,6 +71,14 @@ Regras:
 - **Financeiro**: contas atrasadas ou vencendo hoje. Não vê equipe nem escala.
 - Sem pendência, a tela diz que está tudo em dia e mostra o atalho principal do perfil.
 
+## Tarefas para delegar
+- Fica no menu **Equipe**, ao lado da Escala. Cada tarefa tem casa, o que fazer, quem faz, quem pediu e prazo.
+- Quem faz é o gerente da casa ou alguém da equipe da casa. Quem não tem login (garçom, cozinha) recebe a tarefa pelo gerente, que marca como feita.
+- O dono cria tarefa em qualquer casa. O gerente cria só na casa dele. O financeiro não vê tarefas, porque elas citam a equipe.
+- Prazo não pode ficar antes de hoje. O texto vai de 3 a 120 letras.
+- Feita pode ser desfeita, para corrigir um toque errado. Ninguém apaga tarefa de outra pessoa: o dono apaga qualquer uma, o gerente só as que ele criou.
+- Atrasada é a tarefa aberta com prazo antes de hoje. Na tela Hoje, o gerente vê as atrasadas e as que vencem hoje da casa dele, e o dono vê as atrasadas que ele pediu.
+
 ## Financeiro
 - Toda conta tem casa, categoria, competência e vencimento.
 - Resultado da casa = vendas do período - CMV real - demais despesas por competência.
@@ -90,3 +98,4 @@ Regras:
 | Transferências | Edita | Edita | Lê |
 | Contas a pagar e fornecedores | Edita | Edita | Edita |
 | Equipe e escalas | Edita | Edita | Sem acesso |
+| Tarefas | Todas as casas | As da casa dele | Sem acesso |

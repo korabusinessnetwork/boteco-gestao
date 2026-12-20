@@ -137,3 +137,33 @@ test('mesmo arquivo e mesmo dia do PDV não duplicam vendas', async () => {
   await bloqueia(U.gerA, `insert into vendas_itens (tenant_id,casa_id,importacao_id,data,codigo_pdv,nome_pdv,quantidade,valor_total)
     values ('${T1}','${A}','${id(701)}','2026-12-05','10','x',1,1)`, /unique/);
 });
+test('tarefas: gerente só na casa dele, financeiro não vê, funcionário da mesma casa', async () => {
+  const [fa] = await linhas(U.dono, `select id from funcionarios where casa_id='${A}'`);
+  const [fb] = await linhas(U.dono, `select id from funcionarios where casa_id='${B}'`);
+  const nova = (u, casa, resp, t = 'Limpar a chopeira') => linhas(u,
+    `insert into tarefas (tenant_id,casa_id,titulo,prazo,responsavel_funcionario_id) values ('${T1}','${casa}','${t}','2026-12-22','${resp}') returning id`);
+  const [t1] = await nova(U.gerA, A, fa.id);
+  await linhas(U.dono, `insert into tarefas (tenant_id,casa_id,titulo,prazo,responsavel_membro_id) values ('${T1}','${B}','Trocar a borracha','2026-12-22','${id(903)}')`);
+  await bloqueia(U.gerA, `insert into tarefas (tenant_id,casa_id,titulo,prazo,responsavel_funcionario_id) values ('${T1}','${B}','Fora da casa','2026-12-22','${fb.id}')`);
+  await bloqueia(U.gerA, `insert into tarefas (tenant_id,casa_id,titulo,prazo,responsavel_funcionario_id,criado_por) values ('${T1}','${A}','Em nome de outro','2026-12-22','${fa.id}','${U.dono}')`);
+  await assert.rejects(() => nova(U.dono, A, fb.id), /foreign key/);
+  await assert.rejects(() => linhas(U.dono, `insert into tarefas (tenant_id,casa_id,titulo,prazo) values ('${T1}','${A}','Sem ninguém','2026-12-22')`), /check/);
+  await assert.rejects(() => nova(U.dono, A, fa.id, 'ok'), /check/);
+  assert.equal((await linhas(U.gerA, 'select 1 from tarefas')).length, 1);
+  assert.equal((await linhas(U.dono, 'select 1 from tarefas')).length, 2);
+  assert.equal((await linhas(U.fin, 'select 1 from tarefas')).length, 0);
+  assert.equal((await linhas(U.inativo, 'select 1 from tarefas')).length, 0);
+  // Feita só pela função, e pode ser desfeita.
+  await bloqueia(U.gerA, `update tarefas set concluida_em=now() where id='${t1.id}'`);
+  await bloqueia(U.gerB, `select marcar_tarefa('${t1.id}', true)`);
+  await bloqueia(U.fin, `select marcar_tarefa('${t1.id}', true)`);
+  await linhas(U.gerA, `select marcar_tarefa('${t1.id}', true)`);
+  assert.equal(await afeta(U.gerA, `update tarefas set titulo='Mudou depois de feita' where id='${t1.id}'`), 0);
+  await linhas(U.gerA, `select marcar_tarefa('${t1.id}', false)`);
+  const [aberta] = await linhas(U.dono, `select concluida_em from tarefas where id='${t1.id}'`);
+  assert.equal(aberta.concluida_em, null);
+  // Apagar: o gerente só as que criou, o dono qualquer uma.
+  assert.equal(await afeta(U.gerB, `delete from tarefas`), 0);
+  assert.equal(await afeta(U.gerA, `delete from tarefas where id='${t1.id}'`), 1);
+  assert.equal(await afeta(U.dono, `delete from tarefas`), 1);
+});

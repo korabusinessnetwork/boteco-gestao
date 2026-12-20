@@ -13,6 +13,7 @@ Telas: https://claude.ai/artifact/F4iH2BKTH2cBrAJ1hR8KyT
 - Cores e logo vêm de `tenants.tema`.
 - Menu: no celular fica fixo embaixo, ao alcance do polegar, com ícone e nome. No computador fica no topo.
 - Estoque é uma aba só, com três abas internas: Contar, Perdas e Importar vendas.
+- Equipe é uma aba só, com duas abas internas: Escala e Tarefas.
 
 ## Tokens que a interface consome
 | Token | Uso |

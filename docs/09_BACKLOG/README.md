@@ -36,7 +36,7 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
 - [ ] Checklist de `docs/11_SEGURANCA/`
 
 ## Próximas, pedidas pelo Matheus (20/12/2026)
-- [ ] **Tarefas para delegar**, no jeito de um Notion simples: uma aba onde o dono ou o gerente cria a tarefa, escolhe quem faz, a casa e o prazo, e a pessoa marca como feita. Tarefa atrasada aparece na tela Hoje de quem precisa fazer e de quem pediu.
+- [x] **Tarefas para delegar**, no jeito de um Notion simples: uma aba onde o dono ou o gerente cria a tarefa, escolhe quem faz, a casa e o prazo, e a pessoa marca como feita. Tarefa atrasada aparece na tela Hoje de quem precisa fazer e de quem pediu.
 - [ ] **Dashboard do admin central**: uma visão das 3 casas juntas, só com o que precisa de atenção. Levantamento inicial do que entra:
   - Estoque: falta em R$ e em % da venda contra a meta, os itens que mais pesam, itens abaixo do mínimo que podem acabar antes da próxima entrega, recontagens pedidas e casa que não contou na semana.
   - Perdas: total com motivo por casa e o motivo que mais aparece.

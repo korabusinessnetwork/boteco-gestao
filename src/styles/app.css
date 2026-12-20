@@ -116,6 +116,19 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .abas a { display: flex; align-items: center; min-height: 48px; padding: 0 14px; margin-bottom: -1.5px; border-bottom: 3px solid transparent; font-weight: 600; color: var(--cor-apoio); text-decoration: none; white-space: nowrap; }
 .abas a:hover { color: var(--cor-texto); }
 .abas a.active { border-bottom-color: var(--cor-marca); color: var(--cor-texto); }
+/* Tarefas: o que fazer, quem faz e o prazo, com a ação ao lado. */
+.tarefas { border-top: 1px solid var(--cor-linha); }
+.tarefas li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--cor-linha); }
+.tarefas li > div:first-child { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; min-width: 0; }
+.tarefas strong { font-size: 18px; font-weight: 600; } .tarefas span { font-size: 15px; color: var(--cor-apoio); }
+.tarefas .urgente, .tarefas .hoje { color: var(--cor-texto); font-weight: 700; }
+.tarefas.feitas strong { font-weight: 400; color: var(--cor-apoio); text-decoration: line-through; }
+.tarefa-acoes { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; }
+.tarefa-acoes .botao { min-width: 96px; padding: 0 14px; }
+.link { min-height: 44px; padding: 0 8px; border: 0; background: none; font-size: 15px; color: var(--cor-apoio); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--cor-texto); }
+.aviso.com-acao { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.aviso.com-acao .botao { min-height: 44px; flex-shrink: 0; }
 /* Hoje: cada pendência é um link inteiro para a tela que resolve. */
 .pendencias { border-top: 1px solid var(--cor-linha); }
 .pendencias a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--cor-linha); text-decoration: none; }
@@ -160,7 +173,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 
 /* Perdas. */
 .entrada select { width: 100%; height: 48px; padding: 0 10px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 17px; font-weight: 400; }
-.entrada input[name='qtd'], .entrada input[name='observacao'] { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 18px; font-weight: 400; }
+.entrada input[name='qtd'], .entrada input[name='observacao'], .entrada input[name='titulo'], .entrada input[type='date'] { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 18px; font-weight: 400; width: 100%; min-width: 0; }
 .perdas { border-top: 1px solid var(--cor-linha); }
 .perdas li { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
 .perdas li div { display: flex; flex-direction: column; line-height: 1.35; } .perdas strong { font-weight: 600; } .perdas span { font-size: 15px; color: var(--cor-apoio); }

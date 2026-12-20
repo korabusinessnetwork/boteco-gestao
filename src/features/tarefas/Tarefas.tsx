@@ -1,0 +1,115 @@
+import { useState, type FormEvent } from 'react';
+import { diaMes } from '../../lib/calculos';
+import { somarDias } from '../../lib/compras';
+import { casa as dadosCasa, daCasa, HOJE } from '../../lib/dados';
+import { useCasa, useEstado } from '../../lib/estado';
+import { atrasada, lerTarefa, nomeDeQuemPediu, nomeDoResponsavel, ordenar, podeApagar, responsaveis, type Tarefa } from '../../lib/tarefas';
+import { focarTitulo } from '../../shared/foco';
+import { SeletorCasa } from '../../shared/SeletorCasa';
+import { AbasEquipe } from './AbasEquipe';
+
+const quando = (t: Tarefa) =>
+  t.feita ? 'Feita' : t.prazo < HOJE ? `Atrasada, era para ${diaMes(t.prazo)}` : t.prazo === HOJE ? 'Para hoje' : `Até ${diaMes(t.prazo)}`;
+
+export function Tarefas() {
+  const [casa] = useCasa();
+  const [estado, setEstado] = useEstado();
+  const [aberto, setAberto] = useState(false);
+  const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState<{ texto: string; desfazer?: string } | null>(null);
+  const lista = ordenar(estado.tarefas.filter((t) => t.casa === casa));
+  const abertas = lista.filter((t) => !t.feita);
+  const feitas = lista.filter((t) => t.feita);
+  const atrasadas = abertas.filter((t) => atrasada(t, HOJE)).length;
+  const deHoje = abertas.filter((t) => t.prazo === HOJE).length;
+  const perfil = estado.perfil.id;
+
+  const marcar = (id: string, feita: boolean) => setEstado((s) => ({ ...s, tarefas: s.tarefas.map((t) => (t.id === id ? { ...t, feita } : t)) }));
+  function concluir(t: Tarefa) {
+    marcar(t.id, true);
+    setAviso({ texto: `Feita: ${t.titulo}.`, desfazer: t.id });
+  }
+  function apagar(t: Tarefa) {
+    setEstado((s) => ({ ...s, tarefas: s.tarefas.filter((x) => x.id !== t.id) }));
+    setAviso({ texto: `Tarefa apagada: ${t.titulo}.` });
+  }
+  function criar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const r = lerTarefa(casa, f, perfil, HOJE, () => crypto.randomUUID());
+    if (typeof r === 'string') {
+      const campo = r.startsWith('Escolha quem') ? 'responsavel' : r.includes('prazo') ? 'prazo' : 'titulo';
+      (e.currentTarget.elements.namedItem(campo) as HTMLElement).focus();
+      return setErro(r);
+    }
+    setEstado((s) => ({ ...s, tarefas: [...s.tarefas, r] }));
+    setErro(''); setAberto(false);
+    setAviso({ texto: `Tarefa criada para ${nomeDoResponsavel(r)}, até ${diaMes(r.prazo)}.` });
+    focarTitulo();
+  }
+
+  const resumo = [atrasadas && `${atrasadas} ${atrasadas === 1 ? 'atrasada' : 'atrasadas'}`, deHoje && `${deHoje} para hoje`].filter(Boolean).join(' e ');
+  return (
+    <div className="estreito">
+      <AbasEquipe />
+      <SeletorCasa aoMudar={() => { setAberto(false); setErro(''); setAviso(null); }} />
+      <div className="cabeca">
+        <header className="titulo">
+          <h1>{abertas.length ? `${abertas.length} ${abertas.length === 1 ? 'tarefa aberta' : 'tarefas abertas'}` : 'Nenhuma tarefa aberta'}</h1>
+          <p>{dadosCasa(casa).nome}. {resumo ? `${resumo.charAt(0).toUpperCase()}${resumo.slice(1)}.` : 'Nada atrasado.'}</p>
+        </header>
+        <button type="button" className={aberto ? 'botao claro' : 'botao'} aria-expanded={aberto} onClick={() => { setAberto(!aberto); setErro(''); }}>{aberto ? 'Cancelar' : 'Nova tarefa'}</button>
+      </div>
+      {aberto && (
+        <form className="entrada" onSubmit={criar} noValidate>
+          <label>O que precisa ser feito<input name="titulo" autoFocus maxLength={120} autoComplete="off" placeholder="Ex.: Limpar a chopeira" aria-describedby={erro ? 'erro-tarefa' : undefined} /></label>
+          <label>Quem faz
+            <select name="responsavel" defaultValue="" aria-describedby={erro ? 'erro-tarefa' : undefined}>
+              <option value="" disabled>Escolha</option>
+              {responsaveis(casa).map((r) => <option key={r.valor} value={r.valor}>{r.nome}</option>)}
+            </select>
+          </label>
+          <label>Prazo<input name="prazo" type="date" min={HOJE} defaultValue={somarDias(HOJE, 1)} aria-describedby={erro ? 'erro-tarefa' : undefined} /></label>
+          {erro && <p id="erro-tarefa" className="erro" role="alert">{erro}</p>}
+          <button className="botao">Salvar tarefa</button>
+        </form>
+      )}
+      {aviso && (
+        <p className="aviso com-acao" role="status">{aviso.texto}
+          {aviso.desfazer && <button type="button" className="botao claro" onClick={() => { marcar(aviso.desfazer!, false); setAviso(null); }}>Desfazer</button>}
+        </p>
+      )}
+      {abertas.length === 0 && !aberto && <p className="nota">Toque em Nova tarefa para pedir algo a alguém {daCasa(casa)}.</p>}
+      {abertas.length > 0 && (
+        <ul className="tarefas">
+          {abertas.map((t) => (
+            <li key={t.id}>
+              <div>
+                <strong>{t.titulo}</strong>
+                <span>{nomeDoResponsavel(t)}. Pedida pelo {nomeDeQuemPediu(t.pediu)}.</span>
+                <span className={atrasada(t, HOJE) ? 'urgente' : t.prazo === HOJE ? 'hoje' : ''}>{quando(t)}</span>
+              </div>
+              <div className="tarefa-acoes">
+                <button type="button" className="botao claro" aria-label={`Marcar como feita: ${t.titulo}`} onClick={() => concluir(t)}>Feita</button>
+                {podeApagar(t, perfil) && <button type="button" className="link" aria-label={`Apagar: ${t.titulo}`} onClick={() => apagar(t)}>Apagar</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {feitas.length > 0 && (
+        <section>
+          <h2>Feitas</h2>
+          <ul className="tarefas feitas">
+            {feitas.map((t) => (
+              <li key={t.id}>
+                <div><strong>{t.titulo}</strong><span>{nomeDoResponsavel(t)}. Prazo era {diaMes(t.prazo)}.</span></div>
+                <div className="tarefa-acoes"><button type="button" className="botao claro" aria-label={`Desfazer: ${t.titulo}`} onClick={() => marcar(t.id, false)}>Desfazer</button></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

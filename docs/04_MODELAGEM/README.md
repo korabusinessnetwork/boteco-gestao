@@ -23,9 +23,11 @@ erDiagram
   casas ||--o{ contas_pagar : deve
   casas ||--o{ funcionarios : emprega
   funcionarios ||--o{ turnos : trabalha
+  casas ||--o{ tarefas : delega
+  funcionarios ||--o{ tarefas : faz
 ```
 
 - **Catálogo é do grupo.** O mesmo insumo nas 3 casas é o que permite comparar.
 - **Código do PDV é por casa** (`produto_pdv`), porque cada casa pode ter cadastro diferente.
-- **Funções:** `consumo_periodo` calcula o desperdício, `confirmar_transferencia` recebe mercadoria.
+- **Funções:** `consumo_periodo` calcula o desperdício, `confirmar_transferencia` recebe mercadoria, `marcar_tarefa` marca e desfaz tarefa feita.
 - **Novo cliente:** `tenants` e o primeiro dono são criados pelo servidor, nunca pelo navegador.
