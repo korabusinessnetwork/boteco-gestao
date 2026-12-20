@@ -29,8 +29,12 @@ export function Tarefas() {
 
   const marcar = (id: string, feita: boolean) => setEstado((s) => ({ ...s, tarefas: s.tarefas.map((t) => (t.id === id ? { ...t, feita } : t)) }));
   function concluir(t: Tarefa) {
-    marcar(t.id, true);
-    setAviso({ texto: `Feita: ${t.titulo}.`, desfazer: t.id });
+    confirmar({
+      titulo: 'Marcar a tarefa como feita?',
+      texto: `${t.titulo}, de ${nomeDoResponsavel(t)}, prazo ${diaMes(t.prazo)}.`,
+      acao: 'Marcar feita',
+      aoConfirmar: () => { marcar(t.id, true); setAviso({ texto: `Feita: ${t.titulo}.`, desfazer: t.id }); focarTitulo(); },
+    });
   }
   function apagar(t: Tarefa) {
     confirmar({
