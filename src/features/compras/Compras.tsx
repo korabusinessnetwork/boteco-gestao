@@ -36,7 +36,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
     setErro('');
     confirmar({
       titulo: `Confirmar chegada de ${i.nome.toLowerCase()}?`,
-      texto: `${emEmbalagens(i, entrada.embalagens)}, nota de ${reais(entrada.valor)}. ${entrada.comConta ? `Cria conta a pagar para ${i.fornecedor}, vencendo ${diaMes(somarDias(HOJE, 7))}.` : 'Sem conta a pagar.'}`,
+      texto: `${emEmbalagens(i, entrada.embalagens)}, nota de ${reais(entrada.valor)}. ${entrada.comConta ? `Cria conta a pagar para ${i.fornecedor}, que vence em ${diaMes(somarDias(HOJE, 7))}.` : 'Sem conta a pagar.'}`,
       acao: 'Confirmar chegada',
       aoConfirmar: () => receber(i, entrada),
     });
@@ -84,7 +84,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
                   <form className="entrada" onSubmit={(e) => lancar(e, i)} noValidate>
                     <label>Chegou ({i.compra.fator === 1 ? i.unidade : minuscula(i.compra.embalagem)})<input name="qtd" inputMode="decimal" defaultValue={s.embalagens} autoFocus aria-describedby={erro ? 'erro-entrada' : undefined} /></label>
                     <label>Valor da nota<input name="valor" inputMode="decimal" defaultValue={numero(s.valor)} aria-describedby={erro ? 'erro-entrada' : undefined} /></label>
-                    <label className="marcar"><input type="checkbox" name="conta" defaultChecked />Criar conta a pagar para {i.fornecedor}, vencendo {diaMes(somarDias(HOJE, 7))}</label>
+                    <label className="marcar"><input type="checkbox" name="conta" defaultChecked />Criar conta a pagar para {i.fornecedor}, que vence em {diaMes(somarDias(HOJE, 7))}</label>
                     {erro && <p id="erro-entrada" className="erro" role="alert">{erro}</p>}
                     <div className="acoes">
                       <button type="button" className="botao claro" onClick={() => { setAberto(null); setErro(''); }}>Cancelar</button>

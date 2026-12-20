@@ -198,8 +198,8 @@ const pessoa = (nome: string, funcao: string, s: string): Pessoa => ({ nome, fun
 export const ESCALAS: Record<CasaId, Pessoa[]> = {
   pizzaria: [pessoa('Rafael', 'Pizzaiolo', 'xnnnxnn'), pessoa('Tiago', 'Auxiliar de forno', 'xnnfxnn'),
     pessoa('Júlia', 'Atendente', 'xnfnxnn'), pessoa('Paulo', 'Motoboy', 'xnnnxn?'), pessoa('Vini', 'Motoboy', 'xfnnxnn')],
-  boteco: [pessoa('Carla', 'Garçom', 'ddfdxdd'), pessoa('Diego', 'Garçom', 'nnnfxnn'), pessoa('Marcos', 'Garçom', 'fnnnxnn'),
-    pessoa('Elisa', 'Barman', 'nnnnxnf'), pessoa('Ana', 'Cozinha', 'fdddxdd'), pessoa('Bruno', 'Cozinha', 'nfnnxnn'),
+  boteco: [pessoa('Carla', 'Garçonete', 'ddfdxdd'), pessoa('Diego', 'Garçom', 'nnnfxnn'), pessoa('Marcos', 'Garçom', 'fnnnxnn'),
+    pessoa('Elisa', 'Bartender', 'nnnnxnf'), pessoa('Ana', 'Cozinha', 'fdddxdd'), pessoa('Bruno', 'Cozinha', 'nfnnxnn'),
     pessoa('Sônia', 'Caixa', 'dfddxn?')],
   cafe: [pessoa('Lia', 'Barista', 'dddfxdd'), pessoa('Otávio', 'Barista', 'nnfnxnn'), pessoa('Bia', 'Atendente', 'fdddxdd'),
     pessoa('Nina', 'Confeitaria', 'ddfdxdf')],

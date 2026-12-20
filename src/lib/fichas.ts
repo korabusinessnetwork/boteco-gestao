@@ -67,7 +67,7 @@ export function lerAlvo(texto: string): number | string {
 }
 
 const FormFicha = z.object({
-  nome: z.string().trim().min(3, 'Dê um nome ao prato, como ele sai no PDV.').max(60, 'O nome passa de 60 letras.'),
+  nome: z.string().trim().min(3, 'Dê um nome ao prato, como ele sai no PDV.').max(60, 'O nome passa de 60 caracteres.'),
   preco: z.string().trim().min(1, 'Informe o preço de venda, como 39,90.'),
   porcoes: z.string().trim().min(1, 'Informe quantas porções a receita rende.'),
   linhas: z.array(z.object({ insumo: z.string(), qtd: z.string() })),

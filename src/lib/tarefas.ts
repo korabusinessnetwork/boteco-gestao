@@ -28,7 +28,7 @@ export const ordenar = (lista: Tarefa[]) =>
 export function lerTarefa(casa: CasaId, dados: Record<string, string>, pediu: string, hoje: string, novoId: () => string): Tarefa | string {
   const validos = responsaveis(casa).map((r) => r.valor);
   const Formulario = z.object({
-    titulo: z.string().trim().min(3, 'Escreva o que precisa ser feito, como "Limpar a chopeira".').max(120, 'O texto passa de 120 letras. Resuma.'),
+    titulo: z.string().trim().min(3, 'Escreva o que precisa ser feito, como "Limpar a chopeira".').max(120, 'O texto passa de 120 caracteres. Resuma.'),
     responsavel: z.string().refine((v) => validos.includes(v), 'Escolha quem faz.'),
     prazo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Escolha o prazo.').refine((v) => v >= hoje, 'O prazo não pode ficar antes de hoje.'),
   });

@@ -72,7 +72,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
     const conta: Conta = { id: novoId(), nome: c.nome, valor: c.valor, casa: c.casa, vencimento: c.vencimento, paga: false };
     confirmar({
       titulo: `Salvar conta de ${reais(c.valor)}?`,
-      texto: `${c.nome}${ondeCasa(c.casa)}, vence ${diaMes(c.vencimento)}.`,
+      texto: `${c.nome}${ondeCasa(c.casa)}, vence em ${diaMes(c.vencimento)}.`,
       acao: 'Salvar conta',
       aoConfirmar: () => { mudarContas((l) => [...l, conta]); setAberto(false); setAviso(null); focarTitulo(); },
     });
@@ -85,7 +85,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
     setErroEdicao('');
     confirmar({
       titulo: `Salvar as mudanças em ${antes.nome}?`,
-      texto: `Fica ${c.nome}, ${reais(c.valor)}, vence ${diaMes(c.vencimento)}.`,
+      texto: `Fica ${c.nome}, ${reais(c.valor)}, vence em ${diaMes(c.vencimento)}.`,
       acao: 'Salvar mudanças',
       aoConfirmar: () => {
         mudarContas((l) => l.map((x) => (x.id === antes.id ? { ...x, nome: c.nome, valor: c.valor, vencimento: c.vencimento } : x)));
@@ -97,7 +97,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
   function apagar(c: Conta) {
     confirmar({
       titulo: `Apagar a conta de ${reais(c.valor)}?`,
-      texto: `${c.nome}${ondeCasa(c.casa)}, vence ${diaMes(c.vencimento)}.${c.fixa ? ' A conta fixa continua lançando os próximos meses.' : ''}`,
+      texto: `${c.nome}${ondeCasa(c.casa)}, vence em ${diaMes(c.vencimento)}.${c.fixa ? ' A conta fixa continua lançando os próximos meses.' : ''}`,
       acao: 'Apagar conta',
       aoConfirmar: () => {
         mudarContas((l) => l.filter((x) => x.id !== c.id));
@@ -110,7 +110,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
   function alternarPaga(c: Conta) {
     const virar = () => mudarContas((l) => l.map((x) => (x.id === c.id ? { ...x, paga: !x.paga, pagaEm: x.paga ? undefined : HOJE } : x)));
     if (c.paga) return confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.nome}, ${reais(c.valor)} volta para a lista de contas a pagar.`, acao: 'Desfazer pagamento', aoConfirmar: virar });
-    confirmar({ titulo: `Marcar como paga a conta de ${reais(c.valor)}?`, texto: `${c.nome}${ondeCasa(c.casa)}, vence ${diaMes(c.vencimento)}.`, acao: 'Marcar paga', aoConfirmar: virar });
+    confirmar({ titulo: `Marcar como paga a conta de ${reais(c.valor)}?`, texto: `${c.nome}${ondeCasa(c.casa)}, vence em ${diaMes(c.vencimento)}.`, acao: 'Marcar paga', aoConfirmar: virar });
   }
 
   function pararFixa(id: string) {
@@ -162,7 +162,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       )}
       <ul className="contas">
         {lista.map((c) => {
-          const quando = c.paga ? 'Paga' : c.vencimento < HOJE ? `${diaMes(c.vencimento)}, atrasada` : c.vencimento === HOJE ? 'Vence hoje' : `Vence ${diaMes(c.vencimento)}`;
+          const quando = c.paga ? 'Paga' : c.vencimento < HOJE ? `${diaMes(c.vencimento)}, atrasada` : c.vencimento === HOJE ? 'Vence hoje' : `Vence em ${diaMes(c.vencimento)}`;
           if (editando === c.id) {
             return (
               <li key={c.id} className="editando" style={temaDa(c.casa)}>

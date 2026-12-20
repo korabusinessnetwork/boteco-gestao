@@ -12,7 +12,7 @@ test('lê a tarefa válida, sem espaço sobrando e ainda aberta', () => {
 
 test('previne o erro: texto curto, prazo no passado e pessoa de outra casa', () => {
   expect(lerTarefa('boteco', { ...ok, titulo: 'ok' }, 'dono', HOJE, id)).toMatch(/^Escreva o que precisa ser feito/);
-  expect(lerTarefa('boteco', { ...ok, titulo: 'x'.repeat(121) }, 'dono', HOJE, id)).toBe('O texto passa de 120 letras. Resuma.');
+  expect(lerTarefa('boteco', { ...ok, titulo: 'x'.repeat(121) }, 'dono', HOJE, id)).toBe('O texto passa de 120 caracteres. Resuma.');
   expect(lerTarefa('boteco', { ...ok, prazo: '2026-12-18' }, 'dono', HOJE, id)).toBe('O prazo não pode ficar antes de hoje.');
   expect(lerTarefa('boteco', { ...ok, prazo: HOJE }, 'dono', HOJE, id)).not.toBeTypeOf('string');
   expect(lerTarefa('boteco', { ...ok, prazo: '' }, 'dono', HOJE, id)).toBe('Escolha o prazo.');

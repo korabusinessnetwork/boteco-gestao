@@ -4,7 +4,7 @@ import { CASAS, type CasaId, type Conta, type ContaFixa } from './dados';
 
 const ids = CASAS.map((c) => c.id) as [CasaId, ...CasaId[]];
 const Formulario = z.object({
-  nome: z.string().trim().min(2, 'Escreva o fornecedor ou o nome da conta.').max(60, 'O nome passa de 60 letras.'),
+  nome: z.string().trim().min(2, 'Escreva o fornecedor ou o nome da conta.').max(60, 'O nome passa de 60 caracteres.'),
   casa: z.enum(ids, { message: 'Escolha a casa.' }),
   vencimento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Escolha o dia do vencimento.'),
   valor: z.string(),

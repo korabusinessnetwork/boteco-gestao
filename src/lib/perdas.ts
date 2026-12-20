@@ -9,7 +9,7 @@ const Formulario = z.object({
   item: z.string().regex(/^(insumo|prato):[\w-]+$/, 'Escolha o que se perdeu.'),
   qtd: z.string().trim().min(1, 'Informe quanto se perdeu, como 1 ou 0,5.'),
   motivo: z.enum(Object.keys(MOTIVOS) as [Motivo, ...Motivo[]], { message: 'Escolha o motivo.' }),
-  observacao: z.string().trim().max(140, 'A observação passa de 140 letras.'),
+  observacao: z.string().trim().max(140, 'A observação passa de 140 caracteres.'),
 });
 
 /**
