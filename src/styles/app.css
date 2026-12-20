@@ -60,7 +60,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .tabela thead th { font-size: 14px; font-weight: 600; color: var(--cor-apoio); } .tabela tbody th { font-weight: 600; }
 .tabela th:first-child { text-align: left; padding-left: 0; white-space: normal; } .tabela tr > :last-child { padding-right: 0; }
 .tabela tfoot th, .tabela tfoot td { font-weight: 700; border-bottom: 0; }
-.faltas tbody a { display: inline-block; padding: 12px 0; margin: -12px 0; } .faltas small { display: block; font-size: 14px; font-weight: 400; color: var(--cor-apoio); }
+.faltas tbody a { display: inline-block; padding: 12px 0; margin: -12px 0; } .faltas small { display: block; font-size: 14px; font-weight: 600; color: var(--cor-marca); }
 
 .conta > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-size: 17px; font-variant-numeric: tabular-nums; }
 .conta > .soma { font-weight: 700; border-bottom-width: 2px; border-bottom-color: var(--cor-texto); }
@@ -315,3 +315,18 @@ section > .seletor { margin: 4px 0 12px; }
 @media (max-width: 480px) { .transferencias li:not(.editando) { flex-wrap: wrap; } .transferencias li > .botao { width: 100%; } }
 @media (max-width: 420px) { .abas a { padding: 0 9px; font-size: 15px; } }
 @media (max-width: 380px) { .abas a { padding: 0 6px; font-size: 14.5px; } }
+
+/* Tela grande (1440 a 1920): o conteúdo usa a largura, sem ilha no canto. */
+@media (min-width: 1440px) {
+  .topo > div, main, footer { max-width: 1440px; padding-inline: 48px; }
+  .estreito { max-width: 760px; }
+  .estreito.detalhe { max-width: 1200px; grid-template-columns: minmax(0, 1fr) 420px; }
+}
+@media (min-width: 1800px) {
+  .topo > div, main, footer { max-width: 1600px; }
+  .estreito { max-width: 840px; }
+}
+/* Página curta: o rodapé fica no pé da tela, não no meio. */
+#root { min-height: 100dvh; display: flex; flex-direction: column; }
+#root > main, #root > footer { width: 100%; } #root > main { flex: 1 0 auto; }
+@media (max-width: 700px) { #root { min-height: calc(100dvh - var(--altura-menu)); } }

@@ -91,7 +91,7 @@ export function Painel() {
             <thead><tr><th scope="col">Insumo</th><th scope="col">Quantidade</th><th scope="col">Valor</th></tr></thead>
             <tbody>
               {linhas.map(({ insumo: i, qtd, valor }) => (
-                <tr key={i.casa + i.id}>
+                <tr key={i.casa + i.id} style={temaDa(i.casa)}>
                   <th scope="row"><Link to={`/insumo/${i.casa}/${i.id}`}>{i.nome}{verCasa === 'todas' && <small>{casa(i.casa).nome}</small>}</Link></th>
                   <td>{numero(qtd)} {i.unidade}</td>
                   <td><strong>{reaisRedondos(valor)}</strong></td>

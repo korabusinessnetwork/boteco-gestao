@@ -165,7 +165,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
           const quando = c.paga ? 'Paga' : c.vencimento < HOJE ? `${diaMes(c.vencimento)}, atrasada` : c.vencimento === HOJE ? 'Vence hoje' : `Vence ${diaMes(c.vencimento)}`;
           if (editando === c.id) {
             return (
-              <li key={c.id} className="editando">
+              <li key={c.id} className="editando" style={temaDa(c.casa)}>
                 <form className="formulario" onSubmit={(e) => salvarEdicao(e, c)} noValidate aria-label={`Editar ${c.nome}`}>
                   <label>Fornecedor ou conta<input name="nome" autoFocus maxLength={60} defaultValue={c.nome} aria-describedby={erroEdicao ? 'erro-edicao' : undefined} /></label>
                   <input type="hidden" name="casa" value={c.casa} />
@@ -182,7 +182,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
             );
           }
           return (
-            <li key={c.id} className={c.paga ? 'paga' : ''}>
+            <li key={c.id} className={c.paga ? 'paga' : ''} style={temaDa(c.casa)}>
               <div>
                 <strong>{c.nome}</strong>
                 <span>{[filtro === 'todas' && casa(c.casa).nome, c.fixa && 'Conta fixa'].filter(Boolean).join(', ')}</span>
@@ -217,7 +217,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
         {pagas.length > 0 && (
           <ul className="contas">
             {pagas.map((c) => (
-              <li key={c.id} className="paga">
+              <li key={c.id} className="paga" style={temaDa(c.casa)}>
                 <div><strong>{c.nome}</strong><span>{[filtro === 'todas' && casa(c.casa).nome, c.fixa && 'Conta fixa'].filter(Boolean).join(', ')}</span></div>
                 <span>Paga em {diaMes(c.pagaEm!)}</span>
                 <b>{reais(c.valor)}</b>
@@ -233,7 +233,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
           <p className="nota">Entram sozinhas todo mês. Para mudar o valor dos próximos meses, pare a conta fixa e cadastre de novo.</p>
           <ul>
             {fixasVistas.map((f) => (
-              <li key={f.id}>
+              <li key={f.id} style={temaDa(f.casa)}>
                 <div><strong>{f.nome}</strong><span>{quandoVence(f.dia)}{ondeCasa(f.casa)}</span></div>
                 <b>{reais(f.valor)}</b>
                 <button type="button" className="link" aria-label={`Parar a conta fixa ${f.nome}`} onClick={() => pararFixa(f.id)}>Parar</button>
