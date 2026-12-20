@@ -1,6 +1,6 @@
 # Boteco Gestão
 
-Plataforma web para um dono administrar 3 restaurantes: estoque e compras, financeiro, painel consolidado e escalas.
+Sistema web para o dono cuidar de 3 restaurantes: estoque e compras, contas a pagar, painel das casas e escalas.
 
 **Status:** demonstração no ar em https://boteco-gestao.matheusbonato3561.workers.dev, com dados fictícios e sem banco. Próximo passo em `docs/09_BACKLOG/README.md`.
 

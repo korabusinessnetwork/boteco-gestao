@@ -34,7 +34,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
       <div className="estreito">
         <SeletorCasa />
         <header className="titulo" role="status">
-          <h1>Contagem fechada. Tudo certo.</h1>
+          <h1>Contagem fechada</h1>
           <p>{falta ? `Agora faltam ${reaisRedondos(falta)} em estoque ${naCasa(casa)}.` : `Nada faltando ${naCasa(casa)}.`}</p>
         </header>
         {verPainel && <Link className="botao como-link" to="/">Ver no painel</Link>}

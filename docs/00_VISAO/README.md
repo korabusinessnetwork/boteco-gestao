@@ -1,6 +1,6 @@
 # 00 Visão
 
-**Para** o dono de 3 restaurantes **que** perde em estoque sem saber onde, o **Boteco Gestão** mostra quanto está faltando, de qual insumo, em qual casa e quanto custou.
+O dono de 3 restaurantes perde dinheiro em estoque e não sabe onde. O Boteco Gestão mostra quanto está faltando, de qual insumo, em qual casa e quanto custou.
 
 ## Métrica principal
 Valor de estoque sem explicação por semana, em reais, por casa. O objetivo é cair a cada contagem.

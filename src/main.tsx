@@ -62,7 +62,7 @@ function App() {
           <Route path="*" element={<header className="titulo"><h1>Página não encontrada</h1><p><Link to={inicio}>Voltar ao início</Link></p></header>} />
         </Routes>
       </main>
-      <footer>Demonstração com dados fictícios. Nada é salvo: ao recarregar, tudo volta ao início.</footer>
+      <footer>Demonstração com dados fictícios. Nada fica salvo, ao recarregar a página tudo volta ao início.</footer>
     </>
   );
 }
