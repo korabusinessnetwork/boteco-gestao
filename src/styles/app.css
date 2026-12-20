@@ -1,6 +1,6 @@
 :root {
-  --cor-marca: #4a4f57; --cor-marca-escura: #363a40; --cor-sobre-marca: #fff; --cor-fundo: #faf6ef; --cor-superficie: #f0e7d9;
-  --cor-texto: #211a14; --cor-apoio: #6b5d50; --cor-linha: #e3d7c5; --cor-campo: #8f7e6c; --cor-desligado: #e8decf; --cor-bloco: #ebe0cf;
+  --cor-marca: #4a4f57; --cor-marca-escura: #363a40; --cor-sobre-marca: #fff; --cor-fundo: #ffffff; --cor-superficie: #f2f2f3;
+  --cor-texto: #18181b; --cor-apoio: #5b5b62; --cor-linha: #e2e2e5; --cor-campo: #85858d; --cor-desligado: #e6e6e8; --cor-bloco: #ececee;
   --titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 * { box-sizing: border-box; }
@@ -264,8 +264,8 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .atencao .nota { margin: 0 0 10px; }
 
 /* Pop-up de confirmação antes de lançar ou apagar. */
-.confirmar { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 12px; background: var(--cor-fundo); color: var(--cor-texto); box-shadow: 0 12px 40px rgb(33 26 20 / 0.28); }
-.confirmar::backdrop { background: rgb(33 26 20 / 0.45); }
+.confirmar { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 12px; background: var(--cor-fundo); color: var(--cor-texto); box-shadow: 0 12px 40px rgb(24 24 27 / 0.28); }
+.confirmar::backdrop { background: rgb(24 24 27 / 0.45); }
 .confirmar > div { display: flex; flex-direction: column; gap: 12px; padding: 22px 20px 20px; }
 .confirmar h2 { margin: 0; font-size: 26px; line-height: 1.15; }
 .confirmar p { font-size: 16px; line-height: 1.45; color: var(--cor-apoio); }
