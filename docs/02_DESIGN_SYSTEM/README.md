@@ -12,6 +12,7 @@ Telas: https://claude.ai/artifact/F4iH2BKTH2cBrAJ1hR8KyT
 - Gerente: celular primeiro, alvo de toque de no mínimo 48 px, teclado numérico em quantidade.
 - Dono: celular e computador. Financeiro: computador.
 - Contraste mínimo AA. Cor nunca é o único sinal de alerta.
+- Lançar, apagar e ações do gênero abrem um pop-up de confirmação (`src/shared/Confirmar.tsx`): título com o que vai acontecer, o número que muda, e os botões Cancelar e a ação. O foco começa em Cancelar e Esc fecha.
 - Cores e logo vêm de `tenants.tema`.
 - Menu: no celular fica fixo embaixo, ao alcance do polegar, com ícone e nome. No computador fica no topo.
 - Estoque é uma aba só, com três abas internas: Contar, Perdas e Importar vendas.

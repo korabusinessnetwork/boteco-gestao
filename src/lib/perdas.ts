@@ -23,7 +23,7 @@ export function lerPerda(casa: CasaId, dados: Record<string, string>, dia: strin
   const n = lerNumero(f.data.qtd);
   if (!n) return 'Informe quanto se perdeu, como 1 ou 0,5.';
   const [tipo, id] = f.data.item.split(':');
-  const base = { casa, motivo: f.data.motivo, dia };
+  const base = { casa, motivo: f.data.motivo, dia, lote: novoId() };
   if (tipo === 'insumo') {
     const i = acharInsumo(casa, id);
     if (!i) return 'Escolha o que se perdeu.';

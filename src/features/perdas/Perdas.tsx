@@ -4,8 +4,18 @@ import { custoBase, diaMes, faltaDaCasa, numero, reaisRedondos } from '../../lib
 import { daCasa, HOJE, insumo as acharInsumo, insumosDa, MOTIVOS, naCasa, PERIODO, PRODUTOS } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { lerPerda } from '../../lib/perdas';
+import type { Perda } from '../../lib/dados';
+import { useConfirmar } from '../../shared/Confirmar';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 import { AbasEstoque } from '../estoque/AbasEstoque';
+
+/** "Chope pilsen, 18 L" para insumo; para prato, o que o gerente lançou ("2 × Pizza calabresa"). */
+function descrever(linhas: Perda[]) {
+  const p = linhas[0];
+  if (linhas.length > 1) return p.observacao.split('. ')[0];
+  const i = acharInsumo(p.casa, p.insumo)!;
+  return `${i.nome}, ${numero(p.qtd)} ${i.unidade}`;
+}
 
 export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
   const [casa] = useCasa();
@@ -14,9 +24,12 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
   const [busca] = useSearchParams();
   const [item, setItem] = useState(busca.get('item') ?? '');
   const [erro, setErro] = useState('');
-  const [aviso, setAviso] = useState('');
+  const [aviso, setAviso] = useState<{ texto: string; desfazer?: () => void } | null>(null);
+  const [confirmar, dialogo] = useConfirmar();
   const form = useRef<HTMLFormElement>(null);
   const daSemana = [...estado.perdas.filter((p) => p.casa === casa)].reverse();
+  /** Um item da lista por lançamento: prato devolvido junta as linhas da ficha. */
+  const lotes = [...new Set(daSemana.map((p) => p.lote))].map((lote) => daSemana.filter((p) => p.lote === lote));
   /** Valor de cada linha já em reais inteiros, para a lista e o total somarem igual. */
   const valor = (insumoId: string, qtd: number) => { const i = acharInsumo(casa, insumoId); return i ? Math.round(qtd * custoBase(i)) * 100 : 0; };
   const total = daSemana.reduce((t, p) => t + valor(p.insumo, p.qtd), 0);
@@ -32,21 +45,49 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
     if (typeof r === 'string') {
       const campo = !f.item ? 'item' : r.startsWith('Escolha o motivo') ? 'motivo' : r.includes('observação') ? 'observacao' : 'qtd';
       (e.currentTarget.elements.namedItem(campo) as HTMLElement).focus();
-      setAviso('');
+      setAviso(null);
       return setErro(r);
     }
-    const depois = { ...semana, perdas: [...semana.perdas, ...r] };
-    setEstado((s) => ({ ...s, perdas: [...s.perdas, ...r] }));
-    const v = r.reduce((t, p) => t + valor(p.insumo, p.qtd), 0);
     setErro('');
-    setAviso(`Perda de ${reaisRedondos(v)} lançada. A falta sem explicação ${daCasa(casa)} agora é ${reaisRedondos(faltaDaCasa(casa, depois))}.`);
-    form.current?.reset(); setItem('');
+    const v = r.reduce((t, p) => t + valor(p.insumo, p.qtd), 0);
+    const antes = faltaDaCasa(casa, semana);
+    const depois = faltaDaCasa(casa, { ...semana, perdas: [...semana.perdas, ...r] });
+    confirmar({
+      titulo: `Lançar perda de ${reaisRedondos(v)} ${naCasa(casa)}?`,
+      texto: `${descrever(r)}, ${MOTIVOS[r[0].motivo].toLowerCase()}. A falta sem explicação vai de ${reaisRedondos(antes)} para ${reaisRedondos(depois)}.`,
+      acao: 'Lançar perda',
+      aoConfirmar: () => {
+        setEstado((s) => ({ ...s, perdas: [...s.perdas, ...r] }));
+        setAviso({ texto: `Perda de ${reaisRedondos(v)} lançada. A falta sem explicação ${daCasa(casa)} agora é ${reaisRedondos(depois)}.`, desfazer: () => tirar(r[0].lote) });
+        form.current?.reset(); setItem('');
+      },
+    });
+  }
+
+  /** Tira o lançamento inteiro e mostra a falta nova. */
+  function tirar(lote: string) {
+    setEstado((s) => {
+      const perdas = s.perdas.filter((p) => p.lote !== lote);
+      setAviso({ texto: `Perda apagada. A falta sem explicação ${daCasa(casa)} voltou para ${reaisRedondos(faltaDaCasa(casa, { ...semana, perdas }))}.` });
+      return { ...s, perdas };
+    });
+  }
+
+  function apagar(linhas: Perda[]) {
+    const v = linhas.reduce((t, p) => t + valor(p.insumo, p.qtd), 0);
+    const depois = faltaDaCasa(casa, { ...semana, perdas: semana.perdas.filter((p) => p.lote !== linhas[0].lote) });
+    confirmar({
+      titulo: `Apagar a perda de ${reaisRedondos(v)}?`,
+      texto: `${descrever(linhas)}. A falta sem explicação ${daCasa(casa)} volta para ${reaisRedondos(depois)}.`,
+      acao: 'Apagar perda',
+      aoConfirmar: () => tirar(linhas[0].lote),
+    });
   }
 
   return (
     <div className="estreito">
       <AbasEstoque />
-      <SeletorCasa aoMudar={() => { setErro(''); setAviso(''); setItem(''); }} />
+      <SeletorCasa aoMudar={() => { setErro(''); setAviso(null); setItem(''); }} />
       <header className="titulo">
         <h1>Lançar perda</h1>
         <p>{naCasa(casa).replace(/^n/, 'N')}, semana de {PERIODO}. A perda lançada sai da falta sem explicação.</p>
@@ -72,19 +113,24 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
           <button className="botao">Lançar perda</button>
         </form>
       ) : <p className="aviso">Você vê as perdas, mas só o dono e o gerente lançam.</p>}
-      {aviso && <p className="aviso" role="status">{aviso}</p>}
+      {aviso && (
+        <p className="aviso com-acao" role="status">{aviso.texto}
+          {aviso.desfazer && <button type="button" className="botao claro" onClick={aviso.desfazer}>Desfazer</button>}
+        </p>
+      )}
       <p className="nota">Esta semana já foi contada. Lançar aqui muda a falta de {PERIODO}.</p>
       <section>
         <h2>Perdas da semana</h2>
         {daSemana.length === 0 ? <p className="nota">Nenhuma perda lançada {naCasa(casa)} nesta semana.</p> : (
           <ul className="perdas">
-            {daSemana.map((p) => {
-              const i = acharInsumo(casa, p.insumo)!;
+            {lotes.map((linhas) => {
+              const p = linhas[0];
               return (
-                <li key={p.id}>
-                  <div><strong>{i.nome}, {numero(p.qtd)} {i.unidade}</strong>
-                    <span>{MOTIVOS[p.motivo]}, {diaMes(p.dia)}{p.observacao ? `. ${p.observacao}` : ''}</span></div>
-                  <b>{reaisRedondos(valor(p.insumo, p.qtd))}</b>
+                <li key={p.lote}>
+                  <div><strong>{descrever(linhas)}</strong>
+                    <span>{MOTIVOS[p.motivo]}, {diaMes(p.dia)}{linhas.length > 1 ? `, ${linhas.length} insumos da ficha` : p.observacao ? `. ${p.observacao}` : ''}</span>
+                    {podeLancar && <button type="button" className="link" aria-label={`Apagar perda: ${descrever(linhas)}`} onClick={() => apagar(linhas)}>Apagar</button>}</div>
+                  <b>{reaisRedondos(linhas.reduce((t, x) => t + valor(x.insumo, x.qtd), 0))}</b>
                 </li>
               );
             })}
@@ -92,6 +138,7 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
           </ul>
         )}
       </section>
+      {dialogo}
     </div>
   );
 }

@@ -130,11 +130,12 @@ export type Motivo = keyof typeof MOTIVOS;
  * Perda lançada pelo gerente, sempre por insumo e na unidade base, como a tabela perdas.
  * Prato devolvido vira perda de cada insumo da ficha técnica, com o prato na observação.
  */
-export interface Perda { id: string; casa: CasaId; insumo: string; qtd: number; motivo: Motivo; observacao: string; dia: string }
+/** `lote` junta as linhas de um mesmo lançamento: prato devolvido vira uma por insumo e sai inteiro ao apagar. */
+export interface Perda { id: string; lote: string; casa: CasaId; insumo: string; qtd: number; motivo: Motivo; observacao: string; dia: string }
 export const PERDAS: Perda[] = [
-  { id: 'p1', casa: 'pizzaria', insumo: 'refri', qtd: 2, motivo: 'quebra', observacao: 'Garrafas estouraram no estoque', dia: '2026-12-16' },
-  { id: 'p2', casa: 'boteco', insumo: 'cerveja', qtd: 2, motivo: 'quebra', observacao: '', dia: '2026-12-17' },
-  { id: 'p3', casa: 'cafe', insumo: 'paodequeijo', qtd: 1, motivo: 'vencido', observacao: '', dia: '2026-12-18' },
+  { id: 'p1', lote: 'p1', casa: 'pizzaria', insumo: 'refri', qtd: 2, motivo: 'quebra', observacao: 'Garrafas estouraram no estoque', dia: '2026-12-16' },
+  { id: 'p2', lote: 'p2', casa: 'boteco', insumo: 'cerveja', qtd: 2, motivo: 'quebra', observacao: '', dia: '2026-12-17' },
+  { id: 'p3', lote: 'p3', casa: 'cafe', insumo: 'paodequeijo', qtd: 1, motivo: 'vencido', observacao: '', dia: '2026-12-18' },
 ];
 
 /** Comandas fechadas na semana, para o ticket médio. Vem do Bitbar junto com as vendas. */
@@ -150,13 +151,14 @@ export const HISTORICO: Record<CasaId, number[]> = {
   cafe: [1.6, 1.4, 1.5, 1.3, 1.2, 1.3, 1.1],
 };
 
-export interface Conta { id: string; nome: string; casa: CasaId; vencimento: string; valor: number; paga: boolean }
+/** `fixa` liga a conta à conta fixa que a lançou. */
+export interface Conta { id: string; nome: string; casa: CasaId; vencimento: string; valor: number; paga: boolean; fixa?: string }
 const conta = (id: string, casaId: CasaId, nome: string, vencimento: string, valor: number): Conta =>
   ({ id, casa: casaId, nome, vencimento, valor, paga: false });
 export const CONTAS: Conta[] = [
   conta('1', 'pizzaria', 'Gás Pampa', '2026-12-18', 480),
   conta('2', 'pizzaria', 'Laticínios Serrano', '2026-12-21', 3496),
-  conta('3', 'pizzaria', 'Aluguel', '2026-12-22', 6500),
+  { ...conta('3', 'pizzaria', 'Aluguel', '2026-12-22', 6500), fixa: 'f1' },
   conta('4', 'pizzaria', 'Embalagens Ponto Certo', '2026-12-23', 720),
   conta('5', 'boteco', 'Chope Sul', '2026-12-19', 5040),
   conta('6', 'boteco', 'Açougue Brasa Viva', '2026-12-21', 2250),
@@ -166,6 +168,10 @@ export const CONTAS: Conta[] = [
   conta('10', 'cafe', 'Torrefação Grão Fino', '2026-12-20', 1200),
   conta('11', 'cafe', 'Padaria Fornalha', '2026-12-26', 1980),
 ];
+
+/** Conta que se repete todo mês no mesmo dia. `lancadaAte` é o primeiro dia do último mês já lançado. */
+export interface ContaFixa { id: string; casa: CasaId; nome: string; valor: number; dia: number; lancadaAte: string }
+export const FIXAS: ContaFixa[] = [{ id: 'f1', casa: 'pizzaria', nome: 'Aluguel', valor: 6500, dia: 22, lancadaAte: '2026-12-01' }];
 
 export interface Pessoa { nome: string; funcao: string; turnos: Turno[] }
 export const DIAS = ['Seg 21', 'Ter 22', 'Qua 23', 'Qui 24', 'Sex 25', 'Sáb 26', 'Dom 27'];

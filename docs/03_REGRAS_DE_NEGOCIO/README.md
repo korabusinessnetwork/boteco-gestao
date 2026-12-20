@@ -39,6 +39,7 @@ Regras:
 - Prato devolvido ou perdido vira uma perda por insumo da ficha técnica, com o prato e a quantidade na observação.
 - Perda com motivo sai da conta "sem explicação" e aparece separada, como perda explicada.
 - Lançar perda com data dentro de um período já contado muda o resultado desse período. A tela avisa.
+- Perda lançada por engano pode ser desfeita logo depois de lançar ou apagada na lista da semana, por quem pode lançar. Prato devolvido sai inteiro, com todas as linhas da ficha. Apagar volta a perda para a falta sem explicação, e a tela mostra a falta nova.
 
 ## Vendas do PDV
 - O mesmo arquivo não entra duas vezes. O mesmo item no mesmo dia também não.
@@ -94,6 +95,10 @@ Regras:
 - Resultado da casa = vendas do período - CMV real - demais despesas por competência.
 - **CMV real substitui a categoria `insumos` no resultado.** Somar os dois contaria a mercadoria duas vezes.
 - O resultado é gerencial. Não é contabilidade nem apuração de imposto.
+- **Conta fixa mensal** (aluguel, energia, internet): nome, casa, dia do vencimento e valor. Cada mês o sistema lança sozinho a conta daquele mês, uma vez só. Ao cadastrar, a primeira conta é a do próximo vencimento: deste mês se o dia ainda não passou, senão do mês seguinte. Dia 29, 30 ou 31 em mês mais curto vence no último dia do mês.
+- Apagar a conta fixa para os próximos meses. A conta do mês que já foi lançada continua na lista.
+- Conta em aberto pode ser editada (nome, vencimento e valor) ou apagada, com Desfazer logo depois. Conta paga não muda: primeiro desfaz o pagamento.
+- Quem lança conta também edita e apaga: dono e financeiro nas 3 casas, gerente só na casa dele.
 
 ## Equipe
 - Turno de até 16 horas, podendo virar a madrugada.

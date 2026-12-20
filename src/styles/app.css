@@ -260,3 +260,23 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .atencao a strong { font-size: 17px; font-weight: 600; } .atencao a:hover strong { text-decoration: underline; }
 .atencao a span { font-size: 15px; color: var(--cor-apoio); }
 .atencao .nota { margin: 0 0 10px; }
+
+/* Pop-up de confirmação antes de lançar ou apagar. */
+.confirmar { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 12px; background: var(--cor-fundo); color: var(--cor-texto); box-shadow: 0 12px 40px rgb(33 26 20 / 0.28); }
+.confirmar::backdrop { background: rgb(33 26 20 / 0.45); }
+.confirmar > div { display: flex; flex-direction: column; gap: 12px; padding: 22px 20px 20px; }
+.confirmar h2 { margin: 0; font-size: 26px; line-height: 1.15; }
+.confirmar p { font-size: 16px; line-height: 1.45; color: var(--cor-apoio); }
+.confirmar .acoes { margin-top: 6px; }
+
+/* Contas: editar na linha, conta fixa. */
+.formulario .marcar { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
+.contas li.editando { display: block; padding: 12px 0; }
+.contas li.editando .formulario { background: var(--cor-superficie); }
+.contas li > div > .link, .perdas li div > .link { align-self: flex-start; min-height: 32px; padding: 0; font-size: 15px; }
+.edicao-rodape { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; }
+.link.perigo { color: var(--cor-marca); }
+.fixas { margin-top: 32px; }
+.fixas ul { margin-top: 12px; border-top: 1px solid var(--cor-linha); }
+.fixas li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums; }
+.fixas li div { display: flex; flex-direction: column; line-height: 1.35; } .fixas strong { font-weight: 600; font-size: 17px; } .fixas li span { font-size: 15px; color: var(--cor-apoio); }

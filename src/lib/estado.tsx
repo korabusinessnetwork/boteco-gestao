@@ -3,7 +3,7 @@ import { contadosIniciais, type Semana, type VendasImportadas } from './calculos
 import type { Entrada } from './compras';
 import { casaFixa, PERFIS, type Perfil } from './permissoes';
 import { TAREFAS, type Tarefa } from './tarefas';
-import { CONTAS, ESCALAS, PERDAS, type CasaId, type Conta, type Perda } from './dados';
+import { CONTAS, ESCALAS, FIXAS, PERDAS, type CasaId, type Conta, type ContaFixa, type Perda } from './dados';
 
 type Quantidades = Record<string, string>;
 export const estadoInicial = () => ({
@@ -12,6 +12,8 @@ export const estadoInicial = () => ({
   casa: 'boteco' as CasaId,
   contados: contadosIniciais(),
   contas: CONTAS as Conta[],
+  /** Contas fixas mensais: cada uma lança a conta do mês uma vez só. */
+  fixas: FIXAS as ContaFixa[],
   escalas: ESCALAS,
   recontagens: [] as { casa: CasaId; insumo: string }[],
   contagem: {} as Partial<Record<CasaId, Quantidades>>,

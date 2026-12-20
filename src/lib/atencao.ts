@@ -36,8 +36,10 @@ export function atencaoDa(e: Estado, s: Semana, hoje: string, c: CasaId): Alerta
 
   const perdas = perdasDaCasa(c, s);
   if (perdas > 0) {
+    // Conta por lançamento: prato devolvido tem uma linha por insumo, mas é uma perda só.
+    const lotes = new Map(s.perdas.filter((x) => x.casa === c).map((p) => [p.lote, p.motivo]));
     const vezes = new Map<Motivo, number>();
-    for (const p of s.perdas.filter((x) => x.casa === c)) vezes.set(p.motivo, (vezes.get(p.motivo) ?? 0) + 1);
+    for (const m of lotes.values()) vezes.set(m, (vezes.get(m) ?? 0) + 1);
     const [motivo] = [...vezes].sort((x, y) => y[1] - x[1])[0];
     a.push({ id: 'perdas', area: 'Perdas', titulo: `${reaisRedondos(perdas)} em perdas lançadas com motivo`,
       detalhe: `${vezes.size > 1 ? 'Motivo que mais aparece' : 'Motivo'}: ${MOTIVOS[motivo].toLowerCase()}.`, link: '/perdas' });

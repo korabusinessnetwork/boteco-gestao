@@ -167,3 +167,49 @@ test('tarefas: gerente só na casa dele, financeiro não vê, funcionário da me
   assert.equal(await afeta(U.gerA, `delete from tarefas where id='${t1.id}'`), 1);
   assert.equal(await afeta(U.dono, `delete from tarefas`), 1);
 });
+
+test('contas fixas: lança o mês uma vez, respeita casa e dia curto, conta paga não muda', async () => {
+  const fixa = (u, casa, dia, nome = 'Aluguel') => linhas(u, `insert into contas_fixas (tenant_id,casa_id,descricao,categoria,valor,dia_vencimento,criada_em)
+    values ('${T1}','${casa}','${nome}','aluguel',6500,${dia},'2026-12-01') returning id`);
+  const [f] = await fixa(U.gerA, A, 31);
+  await fixa(U.fin, B, 10, 'Internet');
+  await bloqueia(U.gerA, `insert into contas_fixas (tenant_id,casa_id,descricao,categoria,valor,dia_vencimento) values ('${T1}','${B}','Fora','outros',10,5)`);
+  await assert.rejects(() => fixa(U.dono, C, 32), /check/);
+  // O gerente só lança a da casa dele. O dono lança o resto. Rodar de novo não duplica.
+  assert.deepEqual(await linhas(U.gerA, `select lancar_contas_fixas('2027-02-10') as n`), [{ n: 1 }]);
+  assert.deepEqual(await linhas(U.dono, `select lancar_contas_fixas('2027-02-10') as n`), [{ n: 1 }]);
+  assert.deepEqual(await linhas(U.dono, `select lancar_contas_fixas('2027-02-28') as n`), [{ n: 0 }]);
+  const [fev] = await linhas(U.dono, `select vencimento::text v, competencia::text c from contas_pagar where conta_fixa_id='${f.id}'`);
+  assert.deepEqual(fev, { v: '2027-02-28', c: '2027-02-01' });
+  // Fixa cadastrada depois do dia não lança conta já vencida naquele mês.
+  await linhas(U.dono, `insert into contas_fixas (tenant_id,casa_id,descricao,categoria,valor,dia_vencimento,criada_em)
+    values ('${T1}','${C}','Gás','energia_agua_gas',300,5,'2027-03-20')`);
+  await linhas(U.dono, `select lancar_contas_fixas('2027-03-01')`);
+  assert.equal((await linhas(U.dono, `select 1 from contas_pagar where descricao='Gás'`)).length, 0);
+  await linhas(U.dono, `select lancar_contas_fixas('2027-04-01')`);
+  assert.equal((await linhas(U.dono, `select 1 from contas_pagar where descricao='Gás'`)).length, 1);
+  // Conta em aberto edita e apaga. Paga, não: só desfaz o pagamento.
+  const [c] = await linhas(U.gerA, `select id from contas_pagar where conta_fixa_id='${f.id}'`);
+  assert.equal(await afeta(U.gerA, `update contas_pagar set valor=7000 where id='${c.id}'`), 1);
+  await linhas(U.gerA, `update contas_pagar set pago_em='2027-02-27' where id='${c.id}'`);
+  await bloqueia(U.gerA, `update contas_pagar set valor=1 where id='${c.id}'`, /CONTA_PAGA/);
+  await bloqueia(U.dono, `delete from contas_pagar where id='${c.id}'`, /CONTA_PAGA/);
+  assert.equal(await afeta(U.gerA, `update contas_pagar set pago_em=null where id='${c.id}'`), 1);
+  // Apagar a fixa para os próximos meses e deixa a conta lançada.
+  assert.equal(await afeta(U.gerA, `delete from contas_fixas where id='${f.id}'`), 1);
+  assert.equal((await linhas(U.dono, `select conta_fixa_id from contas_pagar where id='${c.id}'`))[0].conta_fixa_id, null);
+  assert.equal(await afeta(U.gerA, `delete from contas_pagar where id='${c.id}'`), 1);
+  // Conta apagada não volta quando o mês roda de novo.
+  const [luz] = await linhas(U.dono, `select id from contas_pagar where descricao='Internet'`);
+  assert.equal(await afeta(U.dono, `delete from contas_pagar where id='${luz.id}'`), 1);
+  assert.deepEqual(await linhas(U.dono, `select lancar_contas_fixas('2027-02-15') as n`), [{ n: 0 }]);
+});
+
+test('perda apagada sai com o lançamento inteiro, só por dono e gerente da casa', async () => {
+  const L = id(801);
+  await linhas(U.gerA, `insert into perdas (tenant_id,casa_id,insumo_id,data,quantidade,motivo,lancamento) values
+    ('${T1}','${A}','${CHOPP}','2026-12-09',300,'erro_producao','${L}'),('${T1}','${A}','${CARNE}','2026-12-09',200,'erro_producao','${L}')`);
+  assert.equal(await afeta(U.fin, `delete from perdas where lancamento='${L}'`), 0);
+  assert.equal(await afeta(U.gerB, `delete from perdas where lancamento='${L}'`), 0);
+  assert.equal(await afeta(U.gerA, `delete from perdas where lancamento='${L}'`), 2);
+});

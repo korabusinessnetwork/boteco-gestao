@@ -9,6 +9,7 @@ O gerente conta estoque em pé, no celular, no fim do expediente. Ele precisa ba
 - Quantidade exibida na embalagem do dia a dia (caixa, barril, kg), gravada na unidade base (g, ml, un).
 - Carregando, vazio, erro e sucesso previstos em toda tela.
 - Prevenir o erro vale mais que avisar do erro.
+- Todo botão que lança, apaga ou faz algo do gênero pede confirmação num pop-up antes de agir, para ninguém errar o toque (pedido do Matheus, 20/12/2026). Use o componente `Confirmar` de `src/shared/`.
 
 ## Fonte de verdade
 
@@ -37,7 +38,7 @@ Pedido do Matheus: toda tarefa de construção neste repo roda com dois agentes 
 - Logo no começo, ele abre um segundo agente em paralelo com uma tarefa que não mexe nos mesmos arquivos: revisar o que muda, rodar testes e prints, pesquisar ou auditar textos e acessibilidade.
 - O segundo agente só lê e devolve um relatório com arquivo:linha. O principal decide o que aplica.
 - Tarefa pequena, de um arquivo só, dispensa a dupla.
-- Push continua só com o ok do Matheus, porque cada push na `main` publica o site.
+- Push: o Matheus liberou push direto na `main` das edições (20/12/2026), depois de testes e build passarem. Cada push publica o site, então confira a publicação.
 
 ## Custo
 
