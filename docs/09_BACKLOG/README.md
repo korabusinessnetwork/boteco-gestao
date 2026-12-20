@@ -3,8 +3,8 @@
 A primeira versão tem os 4 módulos, entregues nesta ordem.
 
 ## Antes de codar (com o dono)
-- [ ] Qual PDV cada casa usa
-- [ ] Um arquivo real de vendas **por item** de cada casa
+- [x] Qual PDV cada casa usa: Bitbar nas 3 (ADR-005)
+- [ ] Um arquivo real de vendas **por item** de cada casa, exportado do Bitbar, com o número de comandas
 - [ ] Os 20 insumos que mais custam
 - [ ] Validar os itens "assumido, revisar" de `respostas-intake.md`
 
