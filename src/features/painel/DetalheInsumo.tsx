@@ -36,7 +36,7 @@ export function DetalheInsumo({ podePedir = true }: { podePedir?: boolean }) {
         {falta > 0 && insumo.dica && <p className="aviso"><strong>Onde olhar primeiro.</strong> {insumo.dica}</p>}
         {falta > 0 && podePedir && (
           <>
-            <button type="button" className="botao" disabled={pedida} onClick={pedir}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
+            <button type="button" className="botao" aria-disabled={pedida} onClick={pedida ? undefined : pedir}>{pedida ? 'Recontagem pedida' : 'Pedir recontagem'}</button>
             {pedida && <p className="nota" role="status">O pedido aparece para o gerente {daCasa(insumo.casa)} na tela Contar.</p>}
           </>
         )}

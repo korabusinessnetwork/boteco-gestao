@@ -14,14 +14,17 @@ h1 { font-size: 44px; line-height: 1.06; text-wrap: balance; } h2 { font-size: 2
 a { color: inherit; text-underline-offset: 3px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; } button:disabled { cursor: default; }
-:focus-visible { outline: 3px solid var(--cor-campo); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--cor-marca); outline-offset: 2px; }
+h1:focus { outline: none; }
+/* O rodapé fixo da contagem não pode cobrir o campo em foco. */
+html:has(.rodape.fixo) { scroll-padding-bottom: 150px; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 .topo { border-bottom: 1px solid var(--cor-linha); }
 .topo > div, main, footer { max-width: 1200px; margin: 0 auto; padding-inline: max(32px, env(safe-area-inset-left)) max(32px, env(safe-area-inset-right)); }
 .topo > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding-block: 12px; }
 .marca { display: inline-flex; align-items: center; min-height: 48px; font-size: 26px; text-decoration: none; }
-.ver-como { margin-left: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 14px; color: var(--cor-apoio); }
+.ver-como { order: 1; margin-left: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 14px; color: var(--cor-apoio); }
 .ver-como select { height: 44px; padding: 0 10px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); color: var(--cor-texto); font-size: 15px; font-weight: 600; }
 .faixa { font-size: 15px; }
 nav { display: flex; gap: 4px; }
@@ -38,8 +41,8 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 .cabeca { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
 
 .botao { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--cor-marca); border-radius: 6px; background: var(--cor-marca); color: var(--cor-sobre-marca); font-weight: 700; }
-.botao:hover:not(:disabled) { background: #333; } .botao.claro { background: var(--cor-fundo); color: var(--cor-marca); } .botao.claro:hover { background: var(--cor-superficie); }
-.botao:disabled { background: #e8e8e8; border-color: #e8e8e8; color: var(--cor-apoio); }
+.botao:hover:not(:disabled):not([aria-disabled='true']) { background: #333; } .botao.claro { background: var(--cor-fundo); color: var(--cor-marca); } .botao.claro:hover { background: var(--cor-superficie); }
+.botao:disabled, .botao[aria-disabled='true'] { background: #e8e8e8; border-color: #e8e8e8; color: var(--cor-apoio); cursor: default; }
 .como-link { display: grid; place-items: center; text-decoration: none; }
 .estreito > .botao, .lado > .botao, .rodape .botao { width: 100%; min-height: 54px; font-size: 18px; }
 .seletor { display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: var(--cor-superficie); align-self: flex-start; }
@@ -109,7 +112,7 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
 
 /* Tablet e celular: menu ganha a linha inteira, sem quebrar pela metade. */
 @media (max-width: 1023px) {
-  .marca { order: -2; } .ver-como { order: -1; margin-left: auto; }
+  .ver-como { order: 0; }
   nav { width: 100%; }
   .dica-rolagem { display: inline; }
 }
@@ -121,6 +124,11 @@ footer { padding-block: 20px max(32px, env(safe-area-inset-bottom)); font-size: 
   .largo .compras > li { border-top: 1px solid var(--cor-linha); border-bottom: 0; }
   .estreito.detalhe { max-width: 1000px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px 48px; align-items: start; }
   .detalhe > .voltar, .detalhe > .titulo { grid-column: 1 / -1; }
+}
+
+/* Tela baixa (celular deitado, zoom alto): o rodapé volta para o fluxo. */
+@media (max-height: 500px) {
+  .rodape.fixo { position: static; }
 }
 
 @media (pointer: coarse) {

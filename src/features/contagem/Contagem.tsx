@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
-import { faltaDaCasa, lerNumero, numero, reaisRedondos } from '../../lib/calculos';
+import { deveriaTer, faltaDaCasa, lerNumero, numero, reaisRedondos } from '../../lib/calculos';
 import { fecharContagem, itensParaContar } from '../../lib/contagem';
 import { DATA_FINAL, casa as dadosCasa, naCasa } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
+import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 
 export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
@@ -15,7 +16,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
     setEstado((s) => ({ ...s, contagem: { ...s.contagem, [casa]: { ...s.contagem[casa], [id]: v } } }));
   const faltam = itens.filter((i) => lerNumero(q[i.id] ?? '') === null).length;
 
-  const fechar = () => setEstado((s) => {
+  const fechar = () => (setEstado((s) => {
     const digitado = Object.fromEntries(itens.map((i) => [i.id, q[i.id] ?? '']));
     return {
       ...s,
@@ -25,8 +26,8 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
       recontagens: s.recontagens.filter((r) => r.casa !== casa),
       contagem: { ...s.contagem, [casa]: {} },
     };
-  });
-  const recomecar = () => setEstado((s) => ({ ...s, fechadas: s.fechadas.filter((c) => c !== casa) }));
+  }), focarTitulo());
+  const recomecar = () => (setEstado((s) => ({ ...s, fechadas: s.fechadas.filter((c) => c !== casa) })), focarTitulo());
 
   if (estado.fechadas.includes(casa)) {
     const falta = faltaDaCasa(casa, estado.contados);
@@ -54,7 +55,10 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
         {itens.map((i) => {
           const texto = q[i.id] ?? '';
           const n = lerNumero(texto);
-          const info = n !== null ? (n === 0 ? 'Acabou' : `${numero(n * i.contagem.fator)} ${i.unidade}`) : texto ? 'Digite só números' : 'Falta contar';
+          const base = n !== null ? n * i.contagem.fator : 0;
+          /** Prevenir o erro: número muito acima do esperado pede conferência, sem bloquear. */
+          const alto = base > 3 * Math.max(deveriaTer(i), i.minimo, 1);
+          const info = n !== null ? (n === 0 ? 'Acabou' : alto ? `Confira: ${numero(base)} ${i.unidade}?` : `${numero(base)} ${i.unidade}`) : texto ? 'Digite só números' : 'Falta contar';
           const somar = (p: number) => anotar(i.id, String(Math.max(0, Math.round(((n ?? 0) + p) * 100) / 100)).replace('.', ','));
           return (
             <li key={i.id}>

@@ -26,6 +26,11 @@ function App() {
   const navegar = useNavigate();
   const [{ perfil }, setEstado] = useEstado();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  /** Título da aba acompanha a tela, para achar a aba certa e para o leitor de tela. */
+  useEffect(() => {
+    const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : MENU.find((m) => m.to === pathname)?.nome;
+    document.title = nome ? `${nome} · Boteco Gestão` : 'Boteco Gestão';
+  }, [pathname]);
   const telas = telasDo(perfil);
   const menu = MENU.filter((m) => telas.includes(m.tela));
   const inicio = menu[0].to;
@@ -39,15 +44,15 @@ function App() {
   }
   return (
     <>
-      <div className="topo"><div>
+      <header className="topo"><div>
         <Link to={inicio} className="marca">Boteco Gestão</Link>
-        <nav aria-label="Principal">{menu.map((m) => <NavLink key={m.to} to={m.to} end>{m.nome}</NavLink>)}</nav>
         <label className="ver-como">Ver como
           <select value={perfil.id} onChange={(e) => trocarPerfil(e.target.value)}>
             {PERFIS.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>
         </label>
-      </div></div>
+        <nav aria-label="Principal">{menu.map((m) => <NavLink key={m.to} to={m.to} end>{m.nome}</NavLink>)}</nav>
+      </div></header>
       <main>
         {perfil.papel !== 'dono' && (
           <p className="aviso faixa">Vendo como <strong>{perfil.nome.charAt(0).toLowerCase() + perfil.nome.slice(1)}</strong>. Na versão real, cada pessoa entra com o próprio login e vê só isto.</p>

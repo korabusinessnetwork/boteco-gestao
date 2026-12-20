@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { diaMes, numero, reais } from '../../lib/calculos';
+import { diaMes, lerNumero, numero, reais } from '../../lib/calculos';
 import { abaixoDoMinimo, contaDaEntrada, lerEntrada, novaEntrada, somarDias, sugestao } from '../../lib/compras';
 import { casa as dadosCasa, HOJE, insumo as acharInsumo, naCasa, type Insumo } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
+import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -23,7 +24,11 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const lido = lerEntrada(String(f.get('qtd')), String(f.get('valor')));
-    if (typeof lido === 'string') return setErro(lido);
+    if (typeof lido === 'string') {
+      const campo = lerNumero(String(f.get('qtd'))) ? 'valor' : 'qtd';
+      (e.currentTarget.elements.namedItem(campo) as HTMLInputElement).focus();
+      return setErro(lido);
+    }
     const entrada = novaEntrada(i, lido.embalagens, lido.valor, f.get('conta') === 'on');
     setEstado((s) => ({
       ...s,
@@ -31,7 +36,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
       comprados: s.comprados.filter((k) => k !== chave(i)),
       contas: entrada.comConta ? [...s.contas, contaDaEntrada(entrada, HOJE, crypto.randomUUID())] : s.contas,
     }));
-    setAberto(null); setErro('');
+    setAberto(null); setErro(''); focarTitulo();
   }
 
   return (
@@ -58,10 +63,10 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
                   : <button type="button" className="botao claro" onClick={() => marcarComprado(i)}>Marcar comprado</button>)}
                 {podeEditar && aberto === i.id && (
                   <form className="entrada" onSubmit={(e) => lancar(e, i)} noValidate>
-                    <label>Chegou ({i.compra.fator === 1 ? i.unidade : minuscula(i.compra.embalagem)})<input name="qtd" inputMode="decimal" defaultValue={s.embalagens} autoFocus /></label>
-                    <label>Valor da nota<input name="valor" inputMode="decimal" defaultValue={numero(s.valor)} /></label>
+                    <label>Chegou ({i.compra.fator === 1 ? i.unidade : minuscula(i.compra.embalagem)})<input name="qtd" inputMode="decimal" defaultValue={s.embalagens} autoFocus aria-describedby={erro ? 'erro-entrada' : undefined} /></label>
+                    <label>Valor da nota<input name="valor" inputMode="decimal" defaultValue={numero(s.valor)} aria-describedby={erro ? 'erro-entrada' : undefined} /></label>
                     <label className="marcar"><input type="checkbox" name="conta" defaultChecked />Criar conta a pagar para {i.fornecedor}, vencendo {diaMes(somarDias(HOJE, 7))}</label>
-                    {erro && <p className="erro" role="alert">{erro}</p>}
+                    {erro && <p id="erro-entrada" className="erro" role="alert">{erro}</p>}
                     <div className="acoes">
                       <button type="button" className="botao claro" onClick={() => { setAberto(null); setErro(''); }}>Cancelar</button>
                       <button className="botao">Lançar entrada</button>

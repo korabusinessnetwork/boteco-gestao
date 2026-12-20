@@ -18,8 +18,9 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
     const f = new FormData(e.currentTarget);
     const nome = String(f.get('nome')).trim();
     const valor = lerNumero(String(f.get('valor')));
-    if (!nome) return setErro('Escreva o fornecedor ou o nome da conta.');
-    if (!valor) return setErro('Informe um valor maior que zero, como 350,00.');
+    const campo = (n: string) => (e.currentTarget.elements.namedItem(n) as HTMLInputElement).focus();
+    if (!nome) return (campo('nome'), setErro('Escreva o fornecedor ou o nome da conta.'));
+    if (!valor) return (campo('valor'), setErro('Informe um valor maior que zero, como 350,00.'));
     setEstado((s) => ({ ...s, contas: [...s.contas, { id: crypto.randomUUID(), nome, valor, casa: f.get('casa') as CasaId, vencimento: String(f.get('vencimento')), paga: false }] }));
     setErro(''); setAberto(false);
   }
@@ -42,14 +43,14 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       </div>
       {aberto && (
         <form className="formulario" onSubmit={lancar} noValidate>
-          <label>Fornecedor ou conta<input name="nome" autoFocus maxLength={60} placeholder="Ex.: Gelo Polar" /></label>
+          <label>Fornecedor ou conta<input name="nome" autoFocus maxLength={60} placeholder="Ex.: Gelo Polar" aria-describedby={erro ? 'erro-conta' : undefined} /></label>
           {soCasa ? <input type="hidden" name="casa" value={soCasa} /> : (
             <label>Casa<select name="casa" defaultValue={filtro === 'todas' ? undefined : filtro}>{CASAS.map((c) => <option key={c.id} value={c.id}>{c.curto}</option>)}</select></label>
           )}
           <label>Vencimento<input name="vencimento" type="date" defaultValue={HOJE} required /></label>
-          <label>Valor em reais<input name="valor" inputMode="decimal" placeholder="350,00" /></label>
+          <label>Valor em reais<input name="valor" inputMode="decimal" placeholder="350,00" aria-describedby={erro ? 'erro-conta' : undefined} /></label>
           <button className="botao">Salvar conta</button>
-          {erro && <p className="erro" role="alert">{erro}</p>}
+          {erro && <p id="erro-conta" className="erro" role="alert">{erro}</p>}
         </form>
       )}
       <ul className="contas">
