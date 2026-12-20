@@ -4,7 +4,8 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
 
 ## Antes de codar (com o dono)
 - [x] Qual PDV cada casa usa: Bitbar nas 3 (ADR-005)
-- [ ] Um arquivo real de vendas **por item** de cada casa, exportado do Bitbar, com o número de comandas
+- [ ] Um arquivo real de vendas **por item** de cada casa, exportado do Bitbar
+- [ ] Adiado por decisão do Matheus (20/12/2026): número de comandas no arquivo do Bitbar, para o ticket médio real. Até lá a demo usa comandas fictícias
 - [ ] Os 20 insumos que mais custam
 - [ ] Validar os itens "assumido, revisar" de `respostas-intake.md`
 
