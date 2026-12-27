@@ -31,5 +31,5 @@ Nenhum bug registrado. A demonstração não grava nada.
 |---|---|---|---|---|---|
 
 ## Limitações conhecidas
-- Nada impede o grupo de ficar sem dono ativo, caso ele se desative. Tratar na tela de usuários.
+- Nada impede o grupo de ficar sem dono ativo, caso ele se desative. A tela de Configurações já trava isso, porque o dono não aparece para edição. Falta o trigger no banco (ADR-006).
 - Lançar compra ou perda com data dentro de um período já contado muda o resultado daquele período. A tela deve avisar.

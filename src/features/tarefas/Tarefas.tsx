@@ -3,7 +3,7 @@ import { diaMes } from '../../lib/calculos';
 import { somarDias } from '../../lib/compras';
 import { casa as dadosCasa, daCasa, HOJE } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
-import { atrasada, lerTarefa, nomeDeQuemPediu, nomeDoResponsavel, ordenar, podeApagar, responsaveis, type Tarefa } from '../../lib/tarefas';
+import { atrasada, lerTarefa, pedidaPor, nomeDoResponsavel, ordenar, podeApagar, responsaveis, type Tarefa } from '../../lib/tarefas';
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
@@ -13,7 +13,8 @@ import { AbasEquipe } from './AbasEquipe';
 const quando = (t: Tarefa) =>
   t.feita ? 'Feita' : t.prazo < HOJE ? `Atrasada, era para ${diaMes(t.prazo)}` : t.prazo === HOJE ? 'Para hoje' : `Até ${diaMes(t.prazo)}`;
 
-export function Tarefas() {
+/** Sem a ação Criar tarefa, a pessoa vê e marca as tarefas, mas não cria. */
+export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
   const [confirmar, dialogo] = useConfirmar();
@@ -31,7 +32,7 @@ export function Tarefas() {
   function concluir(t: Tarefa) {
     confirmar({
       titulo: 'Marcar a tarefa como feita?',
-      texto: `${t.titulo}, de ${nomeDoResponsavel(t)}, prazo ${diaMes(t.prazo)}.`,
+      texto: `${t.titulo}, de ${nomeDoResponsavel(t, estado.escalas)}, prazo ${diaMes(t.prazo)}.`,
       acao: 'Marcar feita',
       aoConfirmar: () => { marcar(t.id, true); setAviso({ texto: `Feita: ${t.titulo}.`, desfazer: t.id }); focarTitulo(); },
     });
@@ -39,7 +40,7 @@ export function Tarefas() {
   function apagar(t: Tarefa) {
     confirmar({
       titulo: 'Apagar a tarefa?',
-      texto: `${t.titulo}, de ${nomeDoResponsavel(t)}, prazo ${diaMes(t.prazo)}. Não dá para recuperar.`,
+      texto: `${t.titulo}, de ${nomeDoResponsavel(t, estado.escalas)}, prazo ${diaMes(t.prazo)}. Não dá para recuperar.`,
       acao: 'Apagar tarefa',
       aoConfirmar: () => {
         setEstado((s) => ({ ...s, tarefas: s.tarefas.filter((x) => x.id !== t.id) }));
@@ -58,13 +59,13 @@ export function Tarefas() {
     }
     setErro('');
     confirmar({
-      titulo: `Criar tarefa para ${nomeDoResponsavel(r)}?`,
+      titulo: `Criar tarefa para ${nomeDoResponsavel(r, estado.escalas)}?`,
       texto: `${r.titulo}, até ${diaMes(r.prazo)}.`,
       acao: 'Criar tarefa',
       aoConfirmar: () => {
         setEstado((s) => ({ ...s, tarefas: [...s.tarefas, r] }));
         setAberto(false);
-        setAviso({ texto: `Tarefa criada para ${nomeDoResponsavel(r)}, até ${diaMes(r.prazo)}.` });
+        setAviso({ texto: `Tarefa criada para ${nomeDoResponsavel(r, estado.escalas)}, até ${diaMes(r.prazo)}.` });
         focarTitulo();
       },
     });
@@ -80,15 +81,15 @@ export function Tarefas() {
           <h1>{abertas.length ? `${abertas.length} ${abertas.length === 1 ? 'tarefa aberta' : 'tarefas abertas'}` : 'Nenhuma tarefa aberta'}</h1>
           <p>{dadosCasa(casa).nome}. {resumo ? `${resumo.charAt(0).toUpperCase()}${resumo.slice(1)}.` : 'Nada atrasado.'}</p>
         </header>
-        <button type="button" className={aberto ? 'botao claro' : 'botao'} aria-expanded={aberto} onClick={() => { setAberto(!aberto); setErro(''); }}>{aberto ? 'Cancelar' : 'Nova tarefa'}</button>
+        {podeCriar && <button type="button" className={aberto ? 'botao claro' : 'botao'} aria-expanded={aberto} onClick={() => { setAberto(!aberto); setErro(''); }}>{aberto ? 'Cancelar' : 'Nova tarefa'}</button>}
       </div>
-      {aberto && (
+      {aberto && podeCriar && (
         <form className="entrada" onSubmit={criar} noValidate>
           <label>O que precisa ser feito<input name="titulo" autoFocus maxLength={120} autoComplete="off" placeholder="Ex.: Limpar a chopeira" aria-describedby={erro ? 'erro-tarefa' : undefined} /></label>
           <label>Quem faz
             <select name="responsavel" defaultValue="" aria-describedby={erro ? 'erro-tarefa' : undefined}>
               <option value="" disabled>Escolha</option>
-              {responsaveis(casa).map((r) => <option key={r.valor} value={r.valor}>{r.nome}</option>)}
+              {responsaveis(casa, estado.escalas).map((r) => <option key={r.valor} value={r.valor}>{r.nome}</option>)}
             </select>
           </label>
           <label>Prazo<input name="prazo" type="date" min={HOJE} defaultValue={somarDias(HOJE, 1)} aria-describedby={erro ? 'erro-tarefa' : undefined} /></label>
@@ -101,14 +102,14 @@ export function Tarefas() {
           {aviso.desfazer && <button type="button" className="botao claro" onClick={() => { marcar(aviso.desfazer!, false); setAviso(null); }}>Desfazer</button>}
         </p>
       )}
-      {abertas.length === 0 && !aberto && <p className="nota">Toque em Nova tarefa para pedir algo a alguém {daCasa(casa)}.</p>}
+      {abertas.length === 0 && !aberto && podeCriar && <p className="nota">Toque em Nova tarefa para pedir algo a alguém {daCasa(casa)}.</p>}
       {abertas.length > 0 && (
         <ul className="tarefas">
           {abertas.map((t) => (
             <li key={t.id}>
               <div>
                 <strong>{t.titulo}</strong>
-                <span>{nomeDoResponsavel(t)}. Pedida pelo {nomeDeQuemPediu(t.pediu)}.</span>
+                <span>{nomeDoResponsavel(t, estado.escalas)}. Pedida {pedidaPor(t.pediu, estado.funcionarios)}.</span>
                 <span className={atrasada(t, HOJE) ? 'urgente' : t.prazo === HOJE ? 'hoje' : ''}>{quando(t)}</span>
               </div>
               <div className="tarefa-acoes">
@@ -125,7 +126,7 @@ export function Tarefas() {
           <ul className="tarefas feitas">
             {feitas.map((t) => (
               <li key={t.id}>
-                <div><strong>{t.titulo}</strong><span>{nomeDoResponsavel(t)}. Prazo era {diaMes(t.prazo)}.</span></div>
+                <div><strong>{t.titulo}</strong><span>{nomeDoResponsavel(t, estado.escalas)}. Prazo era {diaMes(t.prazo)}.</span></div>
                 <div className="tarefa-acoes"><button type="button" className="botao claro" aria-label={`Desfazer: ${t.titulo}`} onClick={() => marcar(t.id, false)}>Desfazer</button></div>
               </li>
             ))}

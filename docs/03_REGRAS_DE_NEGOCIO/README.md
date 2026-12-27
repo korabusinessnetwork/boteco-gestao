@@ -101,11 +101,13 @@ Regras:
 - **Gerente**, só da casa dele: recontagem pedida pelo dono, contagem começada e ainda não fechada, pedidos feitos esperando chegar, itens abaixo do mínimo sem pedido, turnos a definir na escala e vendas da semana ainda não importadas.
 - **Dono**, nas 3 casas: contas atrasadas ou vencendo hoje, casas com falta acima da meta e recontagens pedidas que o gerente ainda não fez.
 - **Financeiro**: contas atrasadas ou vencendo hoje. Não vê equipe nem escala.
+- **Outros cargos da casa** (sem Criar tarefa): as tarefas da própria pessoa que estão atrasadas ou vencem hoje. Em todos os cargos, a pendência só aparece para quem tem a permissão de resolvê-la.
+- Pendência que leva a uma tela fechada para o perfil não aparece.
 - Sem pendência, a tela diz que está tudo em dia e mostra o atalho principal do perfil.
 
 ## Tarefas para delegar
 - Fica no menu **Equipe**, ao lado da Escala. Cada tarefa tem casa, o que fazer, quem faz, quem pediu e prazo.
-- Quem faz é o gerente da casa ou alguém da equipe da casa. Quem não tem login (garçom, cozinha) recebe a tarefa pelo gerente, que marca como feita.
+- Quem faz é o gerente da casa ou alguém da equipe da casa. Quem tem login com a permissão Ver a equipe vê e marca as tarefas da casa. Quem não tem login recebe a tarefa pelo gerente, que marca como feita.
 - O dono cria tarefa em qualquer casa. O gerente cria só na casa dele. O financeiro não vê tarefas, porque elas citam a equipe.
 - Prazo não pode ficar antes de hoje. O texto vai de 3 a 120 letras.
 - Feita pode ser desfeita, para corrigir um toque errado. Ninguém apaga tarefa de outra pessoa: o dono apaga qualquer uma, o gerente só as que ele criou.
@@ -126,14 +128,60 @@ Regras:
 - Turno de até 16 horas, podendo virar a madrugada.
 - O sistema mostra horas previstas por pessoa. Não é controle de ponto.
 
+## Configurações (ADR-006)
+- Entra pela engrenagem do topo. Tem duas abas: **Pessoas** e **Cargos e permissões**.
+- **Pessoas**: todos das 3 casas, com nome, cargo, casa e se tem login.
+  - O dono edita qualquer pessoa.
+  - Quem tem a permissão **Criar login** (o gerente, por padrão) edita pessoas das 3 casas. Mas só dá cargos que não passam das permissões dele, e não muda o próprio cargo.
+  - Login é e-mail e senha provisória de 8 a 72 caracteres. A pessoa troca a senha no primeiro acesso. O e-mail não repete entre pessoas.
+  - A senha nunca fica em tabela do app: vai direto para o login (Supabase Auth), por uma função no servidor.
+  - Sem login, a pessoa não entra no app e recebe escala e tarefas pelo gerente.
+  - Salvar pede confirmação e diz o que muda.
+- **Cargos e permissões**: só o dono.
+  - Ele escolhe um cargo e liga ou desliga cada permissão num botão. Cada permissão tem uma frase que diz exatamente o que libera.
+  - A ação de uma área só aparece depois que a tela dela é ligada.
+  - Salvar mostra o que liga e o que desliga e quem é afetado. Vale na hora.
+  - O dono cria cargo novo, que começa só com Hoje. Ele apaga cargo que ninguém tem.
+  - Trocar de cargo com mudança não salva pergunta antes.
+- **O cargo aparece na escala** como a função da pessoa.
+- **Travas que não mudam**:
+  - o dono vê e faz tudo e não aparece para edição, então o grupo nunca fica sem quem cuide das configurações;
+  - Hoje é de todo mundo;
+  - o financeiro não vê a equipe;
+  - ação sem a tela dela não vale;
+  - o painel compara as 3 casas, então só vale com **Ver as 3 casas**.
+- Da equipe só entram nome, cargo, casa, turnos e o e-mail do login. CPF e salário continuam fora.
+
+## Cadeado do estoque
+- Item trancado não muda de quantidade até alguém destrancar (pedido do Matheus, 27/12/2026).
+- Quem tranca e destranca: dono e quem tem a permissão **Trancar e destrancar item** (o gerente, por padrão).
+- Na tela de contagem, item trancado sai da lista de contar e aparece em **Trancados**, com a quantidade que fica.
+- Fechar a contagem não muda item trancado.
+- Perda, chegada de compra e transferência (envio e chegada) de item trancado são recusadas com a mensagem "X está trancado. Peça a quem pode destrancar antes de mudar a quantidade."
+- Trancar e destrancar pedem confirmação.
+- No banco, o cadeado é garantido por trigger, não só pela tela.
+
 ## Permissões
-| | Dono | Gerente | Financeiro |
-|---|---|---|---|
-| Casas visíveis | Todas | As dele | Todas |
-| Usuários e catálogo | Edita | Lê catálogo | Lê catálogo |
-| Estoque, compras, vendas | Edita | Edita | Lê compras, contagens, perdas e vendas |
-| Transferências | Edita | Edita | Lê |
-| Fichas técnicas | Edita, muda o CMV alvo | Cria na casa dele | Lê |
-| Contas a pagar e fornecedores | Edita | Edita | Edita |
-| Equipe e escalas | Edita | Edita | Sem acesso |
-| Tarefas | Todas as casas | As da casa dele | Sem acesso |
+Cada cargo tem uma lista de permissões, ligadas pelo dono em Configurações > Cargos e permissões. A lista e a frase de cada uma estão em `src/lib/permissoes.ts` (`AREAS`).
+
+| Permissão | O que libera | Gerente | Financeiro | Caixa | Outros cargos da casa |
+|---|---|---|---|---|---|
+| Ver as 3 casas | Escolher a casa no topo. Sem ela, só a casa onde trabalha | Não | Sim | Não | Não |
+| Ver o painel | Falta em R$ e % da venda, comparação, detalhe do insumo | Não | Sim | Não | Não |
+| Pedir recontagem | Pedir ao gerente para contar de novo | Não | Não | Não | Não |
+| Ver fichas técnicas | Custo, CMV e preço sugerido | Sim | Sim | Não | Não |
+| Criar ficha | Cadastrar prato | Sim | Não | Não | Não |
+| Mudar o CMV alvo | Trocar a meta de custo da casa | Não | Não | Não | Não |
+| Contar o estoque | Contagem, perdas (ver) e transferências | Sim | Não | Sim | Não |
+| Lançar perda | Registrar quebra, vencimento ou descarte | Sim | Não | Não | Não |
+| Importar vendas | Subir o arquivo do PDV | Sim | Não | Não | Não |
+| Trancar e destrancar item | Cadeado do estoque | Sim | Não | Não | Não |
+| Ver compras | Abaixo do mínimo e pedidos | Sim | Sim | Não | Não |
+| Lançar compra | Pedido feito e chegada, com conta a pagar | Sim | Não | Não | Não |
+| Contas a pagar | Ver, lançar, editar, apagar, pagar | Sim | Sim | Não | Não |
+| Ver a equipe | Escala e tarefas, marcar tarefa feita | Sim | Nunca | Sim | Sim |
+| Mudar a escala | Trocar turnos | Sim | Nunca | Não | Não |
+| Criar tarefa | Pedir algo a alguém da casa | Sim | Nunca | Não | Não |
+| Criar login | Login e cargo de pessoas das 3 casas | Sim | Não | Não | Não |
+
+O dono tem todas, sempre. A pendência do Hoje só aparece para quem tem a permissão de resolvê-la.

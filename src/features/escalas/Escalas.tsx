@@ -8,7 +8,8 @@ import { AbasEquipe } from '../tarefas/AbasEquipe';
 
 const PROXIMO: Record<Turno, Turno> = { dia: 'noite', noite: 'folga', folga: 'dia', definir: 'dia', fechado: 'fechado' };
 
-export function Escalas() {
+/** Quem não pode mudar a escala só lê: o turno vira texto, sem botão. */
+export function Escalas({ podeEditar = true }: { podeEditar?: boolean }) {
   const [casa] = useCasa();
   const { horarios } = dadosCasa(casa);
   const ROTULO: Record<Turno, string> = { ...horarios, folga: 'Folga', fechado: 'Fechado', definir: 'Definir' };
@@ -48,6 +49,7 @@ export function Escalas() {
                 <th scope="row">{p.nome}<small>{p.funcao}</small></th>
                 {p.turnos.map((t, di) => (
                   <td key={di}>{t === 'fechado' ? <span className="turno fechado">Fechado</span>
+                    : !podeEditar ? <span className={`turno ${t}`}>{ROTULO[t]}</span>
                     : <button type="button" className={`turno ${t}`} aria-label={`${p.nome}, ${DIAS[di]}: ${ROTULO[t]}. Trocar`} onClick={() => trocar(pi, di)}>{ROTULO[t]}</button>}</td>
                 ))}
                 <td><strong>{horas(p)} h</strong></td>
@@ -56,7 +58,7 @@ export function Escalas() {
           </tbody>
         </table>
       </div>
-      <p className="nota">Toque num turno para trocar.<span className="dica-rolagem"> Arraste a tabela para o lado para ver a semana toda.</span></p>
+      <p className="nota">{podeEditar ? 'Toque num turno para trocar.' : 'Você vê a escala. Quem muda é quem tem a permissão Mudar a escala.'}<span className="dica-rolagem"> Arraste a tabela para o lado para ver a semana toda.</span></p>
     </div>
   );
 }

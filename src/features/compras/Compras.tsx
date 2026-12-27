@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { diaMes, lerNumero, numero, reais, unidadeDe } from '../../lib/calculos';
 import { abaixoDoMinimo, contaDaEntrada, lerEntrada, novaEntrada, somarDias, sugestao } from '../../lib/compras';
+import { avisoDeTrancado, estaTrancado } from '../../lib/cadeado';
 import { casa as dadosCasa, HOJE, insumo as acharInsumo, naCasa, type Insumo } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { useConfirmar } from '../../shared/Confirmar';
@@ -63,6 +64,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
           {lista.map(({ insumo: i, saldo }) => {
             const s = sugestao(i, saldo);
             const comprado = estado.comprados.includes(chave(i));
+            const trancado = estaTrancado(estado.trancados, casa, i.id);
             return (
               <li key={i.id}>
                 <div className="compra-topo">
@@ -77,9 +79,10 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
                       texto: `${emEmbalagens(i, s.embalagens)}, cerca de ${reais(s.valor)}, com ${i.fornecedor}.`,
                       acao: 'Pedido feito', aoConfirmar: () => marcarComprado(i),
                     })}>Pedido feito</button>}
-                    <button type="button" className="botao" onClick={() => { setAberto(i.id); setErro(''); }}>Chegou</button>
+                    <button type="button" className="botao" disabled={trancado} aria-describedby={trancado ? `trava-${i.id}` : undefined} onClick={() => { setAberto(i.id); setErro(''); }}>Chegou</button>
                   </div>
                 )}
+                {podeEditar && trancado && <p id={`trava-${i.id}`} className="nota">{avisoDeTrancado(i.nome)}</p>}
                 {podeEditar && aberto === i.id && (
                   <form className="entrada" onSubmit={(e) => lancar(e, i)} noValidate>
                     <label>Chegou ({i.compra.fator === 1 ? i.unidade : minuscula(i.compra.embalagem)})<input name="qtd" inputMode="decimal" defaultValue={s.embalagens} autoFocus aria-describedby={erro ? 'erro-entrada' : undefined} /></label>
