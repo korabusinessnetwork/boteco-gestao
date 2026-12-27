@@ -1,5 +1,5 @@
 -- Dados FICTÍCIOS para o projeto de testes. Nenhum dado real de cliente.
--- Roda uma vez, depois das migrations. Não cria login: o primeiro dono entra pelo passo a passo do docs/10.
+-- Roda uma vez, depois das migrations. Não cria login: o primeiro dono entra pelo passo a passo do ADR-006 ("Primeiro acesso").
 -- Ids fixos para dar para rodar de novo sem duplicar (on conflict do nothing).
 
 insert into public.tenants (id, nome, slug) values

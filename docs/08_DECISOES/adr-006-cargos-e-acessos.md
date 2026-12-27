@@ -49,3 +49,16 @@ Até aqui o app tinha 3 papéis fixos (dono, gerente por casa, financeiro), com 
 
 ## Andamento
 - 27/12/2026: feito na demo, com dados fictícios. O banco foi aplicado no projeto Supabase novo e vazio "boteco-gestao" (sa-east-1, plano gratuito), com dados fictícios. Fica Proposto até o Matheus aprovar as permissões padrão.
+- 27/12/2026: aplicado no projeto "boteco-gestao" (as 5 migrations, o seed fictício e a função `criar-login`, que exige login). Testado no banco real dentro de uma transação desfeita no fim:
+  - a garçonete vê a equipe da casa dela e não tranca item;
+  - o financeiro não vê a equipe;
+  - o gerente não lança perda de item trancado nem em outra casa;
+  - o gerente cria login em outra casa, mas não dá o cargo Financeiro;
+  - o gerente destranca o item;
+  - o último dono não se desativa.
+- Avisos do Supabase: 6 funções `security definer` que o app chama (`confirmar_transferencia`, `marcar_tarefa`, `pode_criar_login`, `registrar_membro`, `definir_cargo`, `desativar_membro`). É de propósito: cada uma confere a permissão por dentro.
+
+## Primeiro acesso (projeto novo)
+1. Em Authentication > Users, o Matheus cria o usuário do dono. A senha fica só com ele, nunca no repositório nem em mensagem.
+2. No SQL Editor: `select app.primeiro_dono('<id do grupo>', '<e-mail do dono>', '<nome>');`. Só funciona enquanto o grupo não tem dono.
+3. Em Edge Functions > Secrets, cria `APP_ORIGIN` com o endereço do app. Sem ele, o navegador não chama `criar-login`.
