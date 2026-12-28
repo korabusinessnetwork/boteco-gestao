@@ -2,16 +2,20 @@ import { Link } from 'react-router';
 import { DATA_FINAL, HOJE } from '../../lib/dados';
 import { useEstado, useSemana } from '../../lib/estado';
 import { casaDoPerfil, pendencias } from '../../lib/hoje';
+import { telasDo, type Tela } from '../../lib/permissoes';
 
-/** Atalho principal de cada perfil quando não há nada pendente. */
-const ATALHO = { dono: { to: '/painel', nome: 'Ver o painel' }, gerente: { to: '/contar', nome: 'Abrir o estoque' }, financeiro: { to: '/contas', nome: 'Ver as contas' } };
+/** Atalho quando não há nada pendente: a primeira destas telas que o cargo vê. */
+const ATALHOS: { tela: Tela; to: string; nome: string }[] = [
+  { tela: 'painel', to: '/painel', nome: 'Ver o painel' }, { tela: 'contar', to: '/contar', nome: 'Abrir o estoque' },
+  { tela: 'contas', to: '/contas', nome: 'Ver as contas' }, { tela: 'escalas', to: '/escalas', nome: 'Ver a escala' },
+];
 
 export function Hoje() {
   const [estado] = useEstado();
   const semana = useSemana();
   const lista = pendencias(estado, semana, HOJE);
   const casa = casaDoPerfil(estado);
-  const atalho = ATALHO[estado.perfil.papel];
+  const atalho = ATALHOS.find((a) => telasDo(estado.perfil).includes(a.tela));
   return (
     <div className="estreito">
       <header className="titulo">
@@ -29,7 +33,7 @@ export function Hoje() {
             </li>
           ))}
         </ul>
-      ) : <Link className="botao como-link" to={atalho.to}>{atalho.nome}</Link>}
+      ) : atalho && <Link className="botao como-link" to={atalho.to}>{atalho.nome}</Link>}
     </div>
   );
 }

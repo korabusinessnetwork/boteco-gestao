@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { diaMes, numero } from '../../lib/calculos';
 import { saldo } from '../../lib/compras';
+import { avisoDeTrancado, estaTrancado, primeiroTrancado } from '../../lib/cadeado';
 import { casa as dadosCasa, daCasa, HOJE, insumo as acharInsumo, naCasa, type CasaId, type Transferencia } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { aCaminho, destinosDe, diferenca, emComum, lerChegada, lerEnvio, minuscula, quantidade, recebidas } from '../../lib/transferencias';
@@ -46,6 +47,8 @@ export function Transferir() {
       setAviso('');
       return setErro(r.erro);
     }
+    const trancado = primeiroTrancado(estado.trancados, [{ casa, insumo: r.insumo }, { casa: r.destino, insumo: r.insumo }]);
+    if (trancado) { (e.currentTarget.elements.namedItem('insumo') as HTMLElement).focus(); setAviso(''); return setErro(avisoDeTrancado(trancado)); }
     setErro('');
     const antes = saldoDe(r.insumo, casa);
     const depois = saldoDe(r.insumo, casa, [...ts, r]);
@@ -82,6 +85,7 @@ export function Transferir() {
     const campo = e.currentTarget.elements.namedItem('chegou') as HTMLInputElement;
     const r = lerChegada(t, campo.value);
     if (typeof r !== 'number') { campo.focus(); return setErroChegada(r.erro); }
+    if (estaTrancado(estado.trancados, t.destino, t.insumo)) { campo.focus(); return setErroChegada(avisoDeTrancado(item(t).nome)); }
     setErroChegada('');
     const feito = { ...t, recebida: r, recebidaEm: HOJE };
     const d = diferenca(feito);

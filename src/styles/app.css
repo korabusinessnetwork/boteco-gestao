@@ -353,3 +353,17 @@ section > .seletor { margin: 4px 0 12px; }
 #root { min-height: 100dvh; display: flex; flex-direction: column; }
 #root > main, #root > footer { width: 100%; } #root > main { flex: 1 0 auto; }
 @media (max-width: 900px) { #root { min-height: calc(100dvh - var(--altura-menu)); } }
+
+/* Cadeado do estoque: itens trancados e o campo para trancar, abaixo da contagem. */
+.cadeado { margin-top: 20px; padding: 14px 16px; border-radius: 8px; background: var(--cor-superficie); }
+.cadeado h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 20px; }
+.cadeado h2 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.cadeado p { font-size: 15px; color: var(--cor-apoio); }
+.cadeado ul { list-style: none; margin: 0; padding: 0; }
+.cadeado li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cor-linha); }
+.cadeado li div { display: flex; flex-direction: column; min-width: 0; }
+.cadeado li span { font-size: 15px; color: var(--cor-apoio); }
+.cadeado li .botao, .cadeado .trancar .botao { width: auto; flex: none; padding: 0 16px; }
+.cadeado .trancar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 10px; }
+.cadeado .trancar label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 200px; font-size: 15px; font-weight: 600; }
+.cadeado select { height: 48px; padding: 0 10px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 17px; }

@@ -1,7 +1,8 @@
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { contadosIniciais, type Semana, type VendasImportadas } from './calculos';
 import type { Entrada } from './compras';
-import { casaFixa, PERFIS, type Perfil } from './permissoes';
+import { CARGOS, FUNCIONARIOS, type Funcionario } from './configuracoes';
+import { casaFixa, DONO, type Cargo, type Perfil } from './permissoes';
 import { TAREFAS, type Tarefa } from './tarefas';
 import type { Ficha } from './fichas';
 import { CONTAS, ESCALAS, FIXAS, PERDAS, TRANSFERENCIAS, type CasaId, type Conta, type ContaFixa, type Perda, type Transferencia } from './dados';
@@ -9,7 +10,13 @@ import { CONTAS, ESCALAS, FIXAS, PERDAS, TRANSFERENCIAS, type CasaId, type Conta
 type Quantidades = Record<string, string>;
 export const estadoInicial = () => ({
   /** Quem está usando, só para a demo. */
-  perfil: PERFIS[0] as Perfil,
+  perfil: DONO as Perfil,
+  /** Pessoas das 3 casas, com cargo e login, editadas em Configurações. */
+  funcionarios: FUNCIONARIOS as Funcionario[],
+  /** Cargos e as permissões de cada um. O dono liga e desliga em Configurações. */
+  cargos: CARGOS as Cargo[],
+  /** Itens trancados no estoque, "casa/insumo": ninguém muda a quantidade deles. */
+  trancados: ['boteco/chope'] as string[],
   casa: 'boteco' as CasaId,
   contados: contadosIniciais(),
   contas: CONTAS as Conta[],

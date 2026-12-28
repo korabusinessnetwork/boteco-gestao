@@ -4,6 +4,7 @@ import { custoBase, diaMes, faltaDaCasa, numero, reaisRedondos, unidadeDe } from
 import { daCasa, HOJE, insumo as acharInsumo, insumosDa, MOTIVOS, naCasa, PERIODO, PRODUTOS } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { lerPerda } from '../../lib/perdas';
+import { avisoDeTrancado, estaTrancado, primeiroTrancado } from '../../lib/cadeado';
 import type { Perda } from '../../lib/dados';
 import { useConfirmar } from '../../shared/Confirmar';
 import { SeletorCasa } from '../../shared/SeletorCasa';
@@ -49,6 +50,8 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
       setAviso(null);
       return setErro(r);
     }
+    const trancado = primeiroTrancado(estado.trancados, r);
+    if (trancado) { (e.currentTarget.elements.namedItem('item') as HTMLElement).focus(); setAviso(null); return setErro(avisoDeTrancado(trancado)); }
     setErro('');
     const v = r.reduce((t, p) => t + valor(p.insumo, p.qtd), 0);
     const antes = faltaDaCasa(casa, semana);
@@ -98,7 +101,7 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
           <label>O que se perdeu
             <select name="item" value={item} onChange={(e) => setItem(e.target.value)} aria-describedby={erro ? 'erro-perda' : undefined}>
               <option value="">Escolha</option>
-              <optgroup label="Insumo">{insumosDa(casa).map((i) => <option key={i.id} value={`insumo:${i.id}`}>{i.nome}</option>)}</optgroup>
+              <optgroup label="Insumo">{insumosDa(casa).map((i) => <option key={i.id} value={`insumo:${i.id}`} disabled={estaTrancado(estado.trancados, casa, i.id)}>{i.nome}{estaTrancado(estado.trancados, casa, i.id) ? ', trancado' : ''}</option>)}</optgroup>
               <optgroup label="Prato devolvido ou perdido">{PRODUTOS.filter((p) => p.casa === casa).map((p) => <option key={p.codigo} value={`prato:${p.codigo}`}>{p.nome}</option>)}</optgroup>
             </select>
           </label>

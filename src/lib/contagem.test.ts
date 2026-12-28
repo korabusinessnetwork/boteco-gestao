@@ -27,3 +27,10 @@ test('quantidade digitada na embalagem vira unidade base', () => {
 test('texto inválido não fecha nada', () => {
   expect(() => fecharContagem(c, 'boteco', { picanha: 'abc' })).toThrow();
 });
+
+test('item trancado fica como está ao fechar a contagem', () => {
+  const c = { boteco: { chope: 60, picanha: 10 } } as unknown as Parameters<typeof fecharContagem>[0];
+  const novo = fecharContagem(c, 'boteco', { chope: '0', picanha: '2' }, ['boteco/chope']);
+  expect(novo.boteco.chope).toBe(60);
+  expect(novo.boteco.picanha).toBe(2);
+});

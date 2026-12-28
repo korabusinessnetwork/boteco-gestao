@@ -2,7 +2,7 @@ import { lerNumero, numero, percentualDaVenda, reais, type Semana } from './calc
 import { abaixoDoMinimo } from './compras';
 import { CASAS, casa as dadosCasa, daCasa, insumo as acharInsumo, insumosDa, META_FALTA, naCasa, PERIODO, type CasaId } from './dados';
 import type { Estado } from './estado';
-import { casaFixa, telasDo } from './permissoes';
+import { casaFixa, pode, tem, type Permissao } from './permissoes';
 import { atrasada, nomeDoResponsavel, type Tarefa } from './tarefas';
 import { aCaminho, quantidade } from './transferencias';
 
@@ -13,11 +13,11 @@ const lista = (nomes: string[]) => (nomes.length < 3 ? nomes.join(' e ') : `${no
 const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
 
 /** Tarefas atrasadas (e, para o gerente, as que vencem hoje) numa pendência só. */
-function tarefasPendentes(tarefas: Tarefa[], hoje: string, comCasa: boolean): Pendencia {
+function tarefasPendentes(tarefas: Tarefa[], hoje: string, comCasa: boolean, escalas?: Estado['escalas']): Pendencia {
   const atrasadas = tarefas.filter((t) => atrasada(t, hoje)).length;
   const deHoje = tarefas.length - atrasadas;
   const partes = [atrasadas && `${atrasadas} ${plural(atrasadas, 'atrasada', 'atrasadas')}`, deHoje && `${deHoje} para hoje`].filter(Boolean);
-  const nomes = tarefas.slice(0, 2).map((t) => `${t.titulo} (${comCasa ? nomeDoResponsavel(t).split(',')[0] : dadosCasa(t.casa).nome})`);
+  const nomes = tarefas.slice(0, 2).map((t) => `${t.titulo} (${comCasa ? nomeDoResponsavel(t, escalas).split(',')[0] : dadosCasa(t.casa).nome})`);
   return { id: 'tarefas', titulo: `${plural(tarefas.length, '1 tarefa', `${tarefas.length} tarefas`)} ${comCasa ? 'da casa' : 'que você pediu'}: ${partes.join(' e ')}`,
     detalhe: `${lista(nomes)}${tarefas.length > 2 ? ' e outras' : ''}.`, link: '/tarefas', acao: 'Ver tarefas' };
 }
@@ -60,7 +60,7 @@ function daCasaDoGerente(e: Estado, c: CasaId, hoje: string): Pendencia[] {
       detalhe: 'Semana de 21 a 27 de dezembro.', link: '/escalas', acao: 'Abrir escala' });
   }
   const tarefas = e.tarefas.filter((t) => t.casa === c && !t.feita && t.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo));
-  if (tarefas.length) p.push(tarefasPendentes(tarefas, hoje, true));
+  if (tarefas.length) p.push(tarefasPendentes(tarefas, hoje, true, e.escalas));
   if (!e.vendas[c]) {
     p.push({ id: 'vendas', titulo: 'Vendas da semana ainda não importadas',
       detalhe: `Sem o arquivo do Bitbar, o vendido de ${PERIODO} sai da estimativa da ficha técnica.`, link: '/importar', acao: 'Importar vendas' });
@@ -103,9 +103,26 @@ function doDono(e: Estado, s: Semana, hoje: string): Pendencia[] {
 /** O que cada perfil precisa resolver hoje, na ordem em que aparece na tela. */
 export function pendencias(e: Estado, s: Semana, hoje: string): Pendencia[] {
   const c = casaFixa(e.perfil);
-  if (c) return [...daCasaDoGerente(e, c, hoje), ...contas(e, hoje, c)];
-  if (e.perfil.papel === 'dono') return doDono(e, s, hoje);
-  return telasDo(e.perfil).includes('contas') ? contas(e, hoje) : [];
+  const todas = e.perfil.dono ? doDono(e, s, hoje)
+    : c ? (pode(e.perfil, 'criarTarefa') ? [...daCasaDoGerente(e, c, hoje), ...contas(e, hoje, c)] : [...daPessoa(e, c, hoje), ...contas(e, hoje, c)])
+    : contas(e, hoje);
+  /** Pendência que pede uma permissão que o cargo não tem não aparece: as permissões de Configurações valem aqui também. */
+  return todas.filter((p) => { const x = PRECISA[p.id.replace(/-.*$/, '')]; return !x || tem(e.perfil, x); });
+}
+
+/** Permissão que cada pendência pede para ser resolvida. */
+const PRECISA: Record<string, Permissao> = {
+  recontagem: 'contar', contagem: 'contar', pedidos: 'lancarCompra', comprar: 'lancarCompra', transferencias: 'contar',
+  vendas: 'importarVendas', escala: 'editarEscala', tarefas: 'escalas', contas: 'contas', meta: 'painel',
+};
+
+/** Pessoa da equipe com acesso: as tarefas dela que estão atrasadas ou vencem hoje. */
+function daPessoa(e: Estado, c: CasaId, hoje: string): Pendencia[] {
+  const minhas = e.tarefas.filter((t) => t.casa === c && !t.feita && t.prazo <= hoje && t.responsavel === `pessoa:${e.perfil.nome}`);
+  if (!minhas.length) return [];
+  const atrasadas = minhas.filter((t) => atrasada(t, hoje)).length;
+  return [{ id: 'tarefas', titulo: `${plural(minhas.length, '1 tarefa sua', `${minhas.length} tarefas suas`)}${atrasadas ? `, ${plural(atrasadas, '1 atrasada', `${atrasadas} atrasadas`)}` : ' para hoje'}`,
+    detalhe: `${lista(minhas.slice(0, 2).map((t) => t.titulo))}${minhas.length > 2 ? ' e outras' : ''}.`, link: '/tarefas', acao: 'Ver tarefas' }];
 }
 
 /** Nome curto da casa do gerente, para o título da tela. */

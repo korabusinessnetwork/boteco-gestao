@@ -30,6 +30,13 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
 ## Fase 4: escalas
 - [ ] Escala semanal por casa, horas previstas e imagem para compartilhar
 
+## Pedida pelo Matheus (27/12/2026)
+- [x] **Configurações**: cargo e login de cada pessoa, e as permissões de cada cargo, ligadas pelo dono num botão, com a frase do que cada uma faz. Feito na demo (ADR-006)
+- [x] **Cadeado do estoque**: item trancado não muda de quantidade. Feito na demo
+- [ ] Banco: `cargos`, `itens_trancados`, políticas por permissão, trigger de dono ativo e função `criar-login` no servidor. Pronto e testado no branch `claude/busy-edison-einj0z`, fora da main até o OK do Matheus
+- [ ] Ligar o app ao banco: login real, Configurações e cadeado gravando no Supabase
+- [ ] Troca obrigatória da senha provisória no primeiro acesso
+
 ## Antes de entrar dado real
 - [ ] Transferência: travar no banco o que hoje a demo trava na tela. Uma função `enviar_transferencia` que grava cabeçalho e itens de uma vez, recusa mais que o saldo estimado da origem e só aceita item que as duas casas usam. A tela real manda sempre a quantidade que chegou, item por item
 - [ ] Decidir o ADR-004
@@ -47,4 +54,4 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
   - Decidido (20/12/2026): vira o Painel do dono.
 
 ## Depois
-Resultado por casa (vendas, CMV e despesas), comparativo financeiro das casas, copiar semana da escala. Integração por API, rateio de despesas, login de funcionário, planos e cadastro de novos clientes.
+Resultado por casa (vendas, CMV e despesas), comparativo financeiro das casas, copiar semana da escala. Integração por API, rateio de despesas, planos e cadastro de novos clientes.

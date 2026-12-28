@@ -22,6 +22,6 @@ Data: 2026-12-19. Conduzido com Matheus Bonato.
 2. O gerente vê tudo da própria casa, inclusive contas a pagar e o resultado.
 3. Só o dono edita o catálogo de insumos, produtos e fichas técnicas.
 4. O financeiro lê compras, contagens, perdas e vendas, edita contas a pagar e não vê equipe.
-5. Funcionário não tem login. O gerente compartilha a escala.
+5. ~~Funcionário não tem login.~~ Mudou em 27/12/2026: o Matheus pediu Configurações para definir cargos e acessos. A permissão é do cargo, ligada pelo dono. Dono e gerente criam login com e-mail e senha provisória para as 3 casas. Quem fica sem login recebe a escala pelo gerente, como antes (ADR-006).
 6. Despesa é sempre de uma casa. Rateio entre casas fica para depois.
 7. Identidade visual ainda não definida.

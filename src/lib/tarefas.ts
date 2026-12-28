@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { daCasa, ESCALAS, type CasaId } from './dados';
+import { daCasa, ESCALAS, type CasaId, type Pessoa } from './dados';
 
 /**
  * Tarefa delegada a alguém da casa. `responsavel` é "gerente" ou "pessoa:<nome>" da equipe.
@@ -8,13 +8,19 @@ import { daCasa, ESCALAS, type CasaId } from './dados';
 export interface Tarefa { id: string; casa: CasaId; titulo: string; responsavel: string; pediu: string; prazo: string; feita: boolean }
 
 /** Quem pode receber tarefa na casa: o gerente e a equipe da escala. */
-export const responsaveis = (casa: CasaId) => [
+/** Recebe a escala atual, para o cargo mudado em Configurações aparecer aqui também. */
+export const responsaveis = (casa: CasaId, escalas: Record<CasaId, Pessoa[]> = ESCALAS) => [
   { valor: 'gerente', nome: `Gerente ${daCasa(casa)}` },
-  ...ESCALAS[casa].map((p) => ({ valor: `pessoa:${p.nome}`, nome: `${p.nome}, ${p.funcao.toLowerCase()}` })),
+  ...escalas[casa].map((p) => ({ valor: `pessoa:${p.nome}`, nome: `${p.nome}, ${p.funcao.toLowerCase()}` })),
 ];
-export const nomeDoResponsavel = (t: Pick<Tarefa, 'casa' | 'responsavel'>) =>
-  responsaveis(t.casa).find((r) => r.valor === t.responsavel)?.nome ?? 'Pessoa que saiu da equipe';
-export const nomeDeQuemPediu = (pediu: string) => (pediu === 'dono' ? 'dono' : 'gerente');
+export const nomeDoResponsavel = (t: Pick<Tarefa, 'casa' | 'responsavel'>, escalas: Record<CasaId, Pessoa[]> = ESCALAS) =>
+  responsaveis(t.casa, escalas).find((r) => r.valor === t.responsavel)?.nome ?? 'Pessoa que saiu da equipe';
+/** "pelo dono", "pelo gerente" ou "por Sônia", quando quem pediu é outra pessoa com login. */
+export const pedidaPor = (pediu: string, pessoas: { id: string; nome: string }[] = []) => {
+  if (pediu === 'dono') return 'pelo dono';
+  const nome = pessoas.find((p) => p.id === pediu)?.nome;
+  return pediu.startsWith('gerente-') || !nome ? 'pelo gerente' : `por ${nome}`;
+};
 
 export const atrasada = (t: Tarefa, hoje: string) => !t.feita && t.prazo < hoje;
 /** Abertas primeiro, pelo prazo. Feitas no fim. */

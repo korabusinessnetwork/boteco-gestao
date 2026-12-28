@@ -1,7 +1,10 @@
 import { Link } from 'react-router';
 import { deveriaTer, faltaDaCasa, lerNumero, numero, reaisRedondos, unidadeDe } from '../../lib/calculos';
+import { minuscula } from '../../lib/transferencias';
 import { fecharContagem, itensParaContar } from '../../lib/contagem';
-import { DATA_FINAL, casa as dadosCasa, daCasa, naCasa } from '../../lib/dados';
+import { useState } from 'react';
+import { alternarTrava, estaTrancado } from '../../lib/cadeado';
+import { DATA_FINAL, casa as dadosCasa, daCasa, insumosDa, naCasa, type Insumo } from '../../lib/dados';
 import { useConfirmar } from '../../shared/Confirmar';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
@@ -9,14 +12,35 @@ import { SeletorCasa } from '../../shared/SeletorCasa';
 import { temaDa } from '../../shared/tema';
 import { AbasEstoque } from '../estoque/AbasEstoque';
 
-export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
+export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?: boolean; podeTrancar?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
   const [confirmar, dialogo] = useConfirmar();
   const semana = useSemana();
   const q = estado.contagem[casa] ?? {};
-  const itens = itensParaContar(casa, estado.recontagens);
-  const recontagem = itens.length < itensParaContar(casa, []).length;
+  const pedidos = itensParaContar(casa, estado.recontagens);
+  const recontagem = pedidos.length < itensParaContar(casa, []).length;
+  /** Item trancado não entra na contagem: fica com a quantidade que tem. */
+  const itens = pedidos.filter((i) => !estaTrancado(estado.trancados, casa, i.id));
+  const trancados = insumosDa(casa).filter((i) => estaTrancado(estado.trancados, casa, i.id));
+  const [paraTrancar, setParaTrancar] = useState('');
+  const [aviso, setAviso] = useState('');
+  function trava(i: Insumo) {
+    const trancar = !estaTrancado(estado.trancados, casa, i.id);
+    const tem = estado.contados[casa]?.[i.id] ?? 0;
+    confirmar({
+      titulo: `${trancar ? 'Trancar' : 'Destrancar'} ${minuscula(i.nome)} ${naCasa(casa)}?`,
+      texto: trancar
+        ? `Fica com ${numero(tem)} ${unidadeDe(i, tem)}. Ninguém muda a quantidade, nem na contagem, perda, compra ou transferência, até destrancar.`
+        : 'A quantidade volta a mudar na contagem, perda, compra e transferência.',
+      acao: trancar ? 'Trancar' : 'Destrancar',
+      aoConfirmar: () => {
+        setEstado((s) => ({ ...s, trancados: alternarTrava(s.trancados, casa, i.id), contagem: { ...s.contagem, [casa]: { ...s.contagem[casa], [i.id]: '' } } }));
+        setParaTrancar('');
+        setAviso(`${i.nome} ${trancar ? 'trancado' : 'destrancado'}.`);
+      },
+    });
+  }
   const anotar = (id: string, v: string) =>
     setEstado((s) => ({ ...s, contagem: { ...s.contagem, [casa]: { ...s.contagem[casa], [id]: v } } }));
   const faltam = itens.filter((i) => lerNumero(q[i.id] ?? '') === null).length;
@@ -25,7 +49,7 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
     const digitado = Object.fromEntries(itens.map((i) => [i.id, q[i.id] ?? '']));
     return {
       ...s,
-      contados: fecharContagem(s.contados, casa, digitado),
+      contados: fecharContagem(s.contados, casa, digitado, s.trancados),
       fechadas: [...s.fechadas, casa],
       atualizadas: s.atualizadas.includes(casa) ? s.atualizadas : [...s.atualizadas, casa],
       recontagens: s.recontagens.filter((r) => r.casa !== casa),
@@ -57,7 +81,9 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
         <h1>{recontagem ? 'Recontar estoque' : 'Contar estoque'}</h1>
         <p>{dadosCasa(casa).nome}, fim do dia {DATA_FINAL}</p>
       </header>
-      {recontagem && <p className="aviso"><strong>O dono pediu recontagem.</strong> Conte de novo só {itens.length === 1 ? 'este item' : 'estes itens'}.</p>}
+      {recontagem && <p className="aviso"><strong>O dono pediu recontagem.</strong> Conte de novo só {pedidos.length === 1 ? 'este item' : 'estes itens'}.</p>}
+      {aviso && <p className="aviso" role="status">{aviso}</p>}
+      {itens.length === 0 && <p className="aviso">Todos os itens para contar estão trancados. Destranque um para contar.</p>}
       <ul className="itens">
         {itens.map((i) => {
           const texto = q[i.id] ?? '';
@@ -79,9 +105,36 @@ export function Contagem({ verPainel = true }: { verPainel?: boolean }) {
           );
         })}
       </ul>
+      <section className="cadeado" aria-labelledby="titulo-cadeado">
+        <h2 id="titulo-cadeado"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Trancados</h2>
+        {trancados.length === 0 && <p>Nenhum item trancado {naCasa(casa)}.</p>}
+        <ul>
+          {trancados.map((i) => {
+            const tem = estado.contados[casa]?.[i.id] ?? 0;
+            return (
+              <li key={i.id}>
+                <div><strong>{i.nome}</strong><span>Fica com {numero(tem)} {unidadeDe(i, tem)}</span></div>
+                {podeTrancar && <button type="button" className="botao claro" onClick={() => trava(i)}>Destrancar</button>}
+              </li>
+            );
+          })}
+        </ul>
+        {podeTrancar && itens.length > 0 && (
+          <div className="trancar">
+            <label>Trancar um item
+              <select value={paraTrancar} onChange={(e) => setParaTrancar(e.target.value)}>
+                <option value="">Escolha o item</option>
+                {itens.map((i) => <option key={i.id} value={i.id}>{i.nome}</option>)}
+              </select>
+            </label>
+            <button type="button" className="botao claro" disabled={!paraTrancar} onClick={() => trava(itens.find((i) => i.id === paraTrancar)!)}>Trancar</button>
+          </div>
+        )}
+        {!podeTrancar && trancados.length > 0 && <p>Só quem tem a permissão Trancar e destrancar item muda.</p>}
+      </section>
       <div className={itens.length > 4 ? "rodape fixo" : "rodape"}>
         <p role="status">{faltam ? `${faltam === 1 ? 'Falta 1 item' : `Faltam ${faltam} itens`}. Se acabou, digite 0.` : 'Tudo contado. Depois de fechar, não dá para mudar.'}</p>
-        <button type="button" className="botao" disabled={faltam > 0} onClick={() => confirmar({
+        <button type="button" className="botao" disabled={faltam > 0 || itens.length === 0} onClick={() => confirmar({
           titulo: `Fechar a contagem ${daCasa(casa)}?`,
           texto: `${itens.length === 1 ? '1 item contado' : `${itens.length} itens contados`}. Depois de fechar, não dá para mudar.`,
           acao: 'Fechar contagem', aoConfirmar: fechar,

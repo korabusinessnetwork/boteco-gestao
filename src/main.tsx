@@ -8,6 +8,8 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import './styles/app.css';
 import { Casas } from './features/casas/Casas';
 import { Compras } from './features/compras/Compras';
+import { Cargos } from './features/configuracoes/Cargos';
+import { Pessoas } from './features/configuracoes/Pessoas';
 import { Contagem } from './features/contagem/Contagem';
 import { Escalas } from './features/escalas/Escalas';
 import { Fichas } from './features/fichas/Fichas';
@@ -21,7 +23,8 @@ import { Tarefas } from './features/tarefas/Tarefas';
 import { Transferir } from './features/transferencias/Transferir';
 import { ProvedorEstado, useEstado } from './lib/estado';
 import { casa as dadosCasa, type CasaId } from './lib/dados';
-import { casaFixa, PERFIS, pode, telasDo, type Tela } from './lib/permissoes';
+import { perfisDe } from './lib/configuracoes';
+import { casaFixa, pode as podeNo, rotuloDoPerfil, telasDo, type Acao, type Tela } from './lib/permissoes';
 
 /** Ícones do menu: traço simples, no tamanho do texto. */
 const ICONE: Record<Tela, React.ReactNode> = {
@@ -47,7 +50,11 @@ const DA_EQUIPE = ['/escalas', '/tarefas'];
 function App() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
-  const [{ perfil }, setEstado] = useEstado();
+  const [{ perfil, cargos, funcionarios }, setEstado] = useEstado();
+  const perfis = perfisDe(funcionarios, cargos);
+  const pode = (a: Acao) => podeNo(perfil, a);
+  /** Configurações: o dono vê tudo, quem cria login vê só Pessoas. */
+  const verConfig = perfil.dono || pode('criarLogin');
   /** Gerente vê o app inteiro, menu incluído, na cor da casa dele. */
   const [{ casa: casaEscolhida }] = useEstado();
   /** Tela de uma casa só (Estoque, Compras, Equipe, detalhe do insumo): o menu também fica na cor da casa. */
@@ -62,7 +69,7 @@ function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   /** Título da aba acompanha a tela, para achar a aba certa e para o leitor de tela. */
   useEffect(() => {
-    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Perdas', '/transferir': 'Transferir entre casas', '/importar': 'Importar vendas', '/escalas': 'Escala', '/tarefas': 'Tarefas', '/fichas': 'Ficha técnica' };
+    const extras: Record<string, string> = { '/casas': 'Comparar casas', '/perdas': 'Perdas', '/transferir': 'Transferir entre casas', '/importar': 'Importar vendas', '/escalas': 'Escala', '/tarefas': 'Tarefas', '/fichas': 'Ficha técnica', '/config': 'Pessoas', '/config/cargos': 'Cargos e permissões' };
     const nome = pathname.startsWith('/insumo') ? 'Detalhe do insumo' : extras[pathname] ?? (pathname === '/contar' ? 'Contar estoque' : MENU.find((m) => m.to === pathname)?.nome);
     document.title = nome ? `${nome} · Boteco Gestão` : 'Boteco Gestão';
   }, [pathname]);
@@ -73,7 +80,7 @@ function App() {
   const so = (tela: Tela, el: React.ReactNode) => (telas.includes(tela) ? el : <Navigate to={inicio} replace />);
 
   function trocarPerfil(id: string) {
-    const novo = PERFIS.find((p) => p.id === id)!;
+    const novo = perfis.find((p) => p.id === id)!;
     setEstado((s) => ({ ...s, perfil: novo }));
     navegar(MENU.find((m) => telasDo(novo).includes(m.tela))!.to);
   }
@@ -83,33 +90,41 @@ function App() {
         <Link to={inicio} className="marca">Boteco Gestão</Link>
         <label className="ver-como">Ver como
           <select value={perfil.id} onChange={(e) => trocarPerfil(e.target.value)}>
-            {PERFIS.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
+            {perfis.map((p) => <option key={p.id} value={p.id}>{rotuloDoPerfil(p)}</option>)}
           </select>
         </label>
+        {verConfig && (
+          <Link to="/config" title="Configurações" className={`config${pathname.startsWith('/config') ? ' ativo' : ''}`} aria-current={pathname.startsWith('/config') ? 'page' : undefined}>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+            <span>Configurações</span>
+          </Link>
+        )}
         <nav className="menu" aria-label="Principal">{menu.map((m) => {
           const ativo = m.tela === 'contar' ? DO_ESTOQUE.includes(pathname) : m.tela === 'escalas' ? DA_EQUIPE.includes(pathname) : pathname === m.to || (m.tela === 'painel' && (pathname === '/casas' || pathname.startsWith('/insumo')));
           return <NavLink key={m.to} to={m.to} end className={ativo ? 'active' : ''} aria-current={ativo ? 'page' : undefined}><svg aria-hidden="true" viewBox="0 0 20 20">{ICONE[m.tela]}</svg>{m.nome}</NavLink>;
         })}</nav>
       </div></header>
       <main>
-        {perfil.papel !== 'dono' && (
-          <p className="aviso faixa">Vendo como <strong>{perfil.nome.charAt(0).toLowerCase() + perfil.nome.slice(1)}</strong>. Na versão real, cada pessoa entra com o próprio login e vê só isto.</p>
+        {!perfil.dono && (
+          <p className="aviso faixa">Vendo como <strong>{rotuloDoPerfil(perfil)}</strong>. Na versão real, cada pessoa entra com o próprio login e vê só isto.</p>
         )}
         <Routes>
           <Route path="/" element={<Navigate to={inicio} replace />} />
           <Route path="/hoje" element={<Hoje />} />
           <Route path="/painel" element={so('painel', <Painel />)} />
           <Route path="/casas" element={so('painel', <Casas />)} />
-          <Route path="/insumo/:casa/:id" element={so('painel', <DetalheInsumo podePedir={pode(perfil, 'pedirRecontagem')} podeLancarPerda={pode(perfil, 'lancarPerda')} />)} />
+          <Route path="/insumo/:casa/:id" element={so('painel', <DetalheInsumo podePedir={pode('pedirRecontagem')} podeLancarPerda={pode('lancarPerda')} />)} />
           <Route path="/fichas" element={so('fichas', <Fichas />)} />
-          <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} />)} />
-          <Route path="/perdas" element={so('contar', <Perdas podeLancar={pode(perfil, 'lancarPerda')} />)} />
+          <Route path="/contar" element={so('contar', <Contagem verPainel={telas.includes('painel')} podeTrancar={pode('destrancarItem')} />)} />
+          <Route path="/perdas" element={so('contar', <Perdas podeLancar={pode('lancarPerda')} />)} />
           <Route path="/transferir" element={so('contar', <Transferir />)} />
-          <Route path="/importar" element={so('contar', <Importar podeImportar={pode(perfil, 'importarVendas')} verPainel={telas.includes('painel')} />)} />
-          <Route path="/compras" element={so('compras', <Compras podeEditar={pode(perfil, 'lancarCompra')} />)} />
+          <Route path="/importar" element={so('contar', <Importar podeImportar={pode('importarVendas')} verPainel={telas.includes('painel')} />)} />
+          <Route path="/compras" element={so('compras', <Compras podeEditar={pode('lancarCompra')} />)} />
           <Route path="/contas" element={so('contas', <Financeiro soCasa={casaFixa(perfil) ?? undefined} />)} />
-          <Route path="/escalas" element={so('escalas', <Escalas />)} />
-          <Route path="/tarefas" element={so('escalas', <Tarefas />)} />
+          <Route path="/escalas" element={so('escalas', <Escalas podeEditar={pode('editarEscala')} />)} />
+          <Route path="/tarefas" element={so('escalas', <Tarefas podeCriar={pode('criarTarefa')} />)} />
+          <Route path="/config" element={verConfig ? <Pessoas /> : <Navigate to={inicio} replace />} />
+          <Route path="/config/cargos" element={perfil.dono ? <Cargos /> : <Navigate to={inicio} replace />} />
           <Route path="*" element={<header className="titulo"><h1>Página não encontrada</h1><p><Link to={inicio}>Voltar ao início</Link></p></header>} />
         </Routes>
       </main>

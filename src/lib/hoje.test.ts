@@ -3,9 +3,10 @@ import { semanaInicial } from './calculos';
 import { HOJE } from './dados';
 import { estadoInicial, type Estado } from './estado';
 import { pendencias } from './hoje';
-import { PERFIS } from './permissoes';
+import { CARGOS, FUNCIONARIOS, perfilDe, perfisDe } from './configuracoes';
+import type { Perfil } from './permissoes';
 
-const como = (id: string, mudar: Partial<Estado> = {}): Estado => ({ ...estadoInicial(), perfil: PERFIS.find((p) => p.id === id)!, ...mudar });
+const como = (id: string, mudar: Partial<Estado> = {}): Estado => ({ ...estadoInicial(), perfil: perfisDe(FUNCIONARIOS, CARGOS).find((p: Perfil) => p.id === id)!, ...mudar });
 const ids = (e: Estado) => pendencias(e, semanaInicial(), HOJE).map((p) => p.id);
 const textos = (e: Estado) => pendencias(e, semanaInicial(), HOJE).map((p) => `${p.titulo}. ${p.detalhe}`).join('\n');
 
@@ -72,4 +73,21 @@ test('gerente do destino vê a transferência chegando; a origem não', () => {
   expect(textos(como('gerente-boteco'))).toContain('1 transferência chegando de outra casa. Refrigerante 2 L, 12 garrafas da Grammo Pizzaria. Confira o que chegou e confirme.');
   expect(ids(como('gerente-pizzaria'))).not.toContain('transferencias');
   expect(ids(como('gerente-boteco', { transferencias: [] }))).not.toContain('transferencias');
+});
+
+test('quem não cria tarefa vê só as tarefas dela, e permissão desligada some do Hoje', () => {
+  const tarefas = [{ id: 't1', casa: 'boteco' as const, titulo: 'Repor o caixa', responsavel: 'pessoa:Sônia', pediu: 'dono', prazo: HOJE, feita: false },
+    { id: 't2', casa: 'boteco' as const, titulo: 'Limpar a chopeira', responsavel: 'pessoa:Diego', pediu: 'dono', prazo: HOJE, feita: false }];
+  const e = como('boteco-sonia', { tarefas });
+  expect(textos(e)).toBe('1 tarefa sua para hoje. Repor o caixa.');
+  const sonia = FUNCIONARIOS.find((f) => f.id === 'boteco-sonia')!;
+  const semEquipe = CARGOS.map((c) => (c.id === 'caixa' ? { ...c, permissoes: [] } : c));
+  expect(ids({ ...e, perfil: perfilDe(sonia, semEquipe) })).toEqual([]);
+  // Gerente sem Contas não vê pendência de contas; sem Mudar a escala, não vê turno a definir.
+  const g = como('gerente-boteco');
+  const rodrigo = FUNCIONARIOS.find((f) => f.id === 'gerente-boteco')!;
+  const menos = CARGOS.map((c) => (c.id === 'gerente' ? { ...c, permissoes: c.permissoes.filter((x) => x !== 'contas' && x !== 'editarEscala') } : c));
+  expect(ids(g)).toEqual(expect.arrayContaining(['contas', 'escala']));
+  expect(ids({ ...g, perfil: perfilDe(rodrigo, menos) })).not.toEqual(expect.arrayContaining(['contas']));
+  expect(ids({ ...g, perfil: perfilDe(rodrigo, menos) })).not.toContain('escala');
 });
