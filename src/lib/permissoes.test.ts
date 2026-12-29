@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { CARGOS, FUNCIONARIOS, perfisDe } from './configuracoes';
-import { ajustar, casaFixa, DONO, mudaNa, podeNa, mudancas, PERMISSOES, pode, rotuloDoPerfil, telasDo, type Perfil } from './permissoes';
+import { ajustar, casaFixa, DONO, mudancas, PERMISSOES, pode, rotuloDoPerfil, telasDo, type Perfil } from './permissoes';
 
 const PERFIS = perfisDe(FUNCIONARIOS, CARGOS);
 const achar = (id: string) => PERFIS.find((p: Perfil) => p.id === id)!;
@@ -25,10 +25,6 @@ test('ações seguem o cargo', () => {
 });
 test('sem Ver as 3 casas, fica preso à casa dele; o gerente vê as 3', () => {
   expect([casaFixa(DONO), casaFixa(gerente), casaFixa(financeiro), casaFixa(caixa)]).toEqual([null, null, null, 'boteco']);
-});
-test('ver as 3 casas é só ver: quem tem casa muda só a dele', () => {
-  expect([podeNa(gerente, 'lancarPerda', 'boteco'), podeNa(gerente, 'lancarPerda', 'pizzaria')]).toEqual([true, false]);
-  expect([mudaNa(DONO, 'pizzaria'), mudaNa(financeiro, 'pizzaria'), mudaNa(caixa, 'pizzaria')]).toEqual([true, true, false]);
 });
 test('ajuste: ação sem a tela cai, painel pede as 3 casas, trava do cargo vale', () => {
   expect(ajustar(['lancarPerda', 'lancarCompra', 'compras'])).toEqual(['compras', 'lancarCompra']);

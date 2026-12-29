@@ -12,7 +12,7 @@ export interface InfoPermissao { id: Permissao; nome: string; descricao: string 
 /** Áreas da tela de cargos: a primeira permissão abre a área, as outras só valem com ela ligada. */
 export const AREAS: { nome: string; tela: Tela | null; permissoes: InfoPermissao[] }[] = [
   { nome: 'Casas', tela: null, permissoes: [
-    { id: 'todasAsCasas', nome: 'Ver as 3 casas', descricao: 'Escolhe a casa no topo de cada tela e vê os dados das 3. Quem tem casa definida só muda os dados da casa dele. Desligado, vê só a casa onde trabalha.' }] },
+    { id: 'todasAsCasas', nome: 'Ver as 3 casas', descricao: 'Escolhe a casa no topo de cada tela, vê e muda os dados das 3, dentro das outras permissões do cargo. Desligado, vê e muda só a casa onde trabalha.' }] },
   { nome: 'Painel', tela: 'painel', permissoes: [
     { id: 'painel', nome: 'Ver o painel', descricao: 'Falta em estoque das 3 casas em reais e em % da venda, comparação entre casas e o detalhe de cada insumo.' },
     { id: 'pedirRecontagem', nome: 'Pedir recontagem', descricao: 'No detalhe do insumo, pede ao gerente que conte o item de novo.' }] },
@@ -73,14 +73,6 @@ export const telasDo = (p: Perfil) => TELAS.map((t) => t.id).filter((t) => t ===
 export const pode = (p: Perfil, a: Acao) => tem(p, a);
 /** Sem "Ver as 3 casas", a pessoa fica presa à casa dela. */
 export const casaFixa = (p: Perfil): CasaId | null => (tem(p, 'todasAsCasas') ? null : p.casa);
-/** Ver as 3 casas é só ver: quem tem casa definida muda dados só da casa dele (Matheus, 29/12/2026).
- *  Quem não tem casa (dono, financeiro, gerente geral) muda nas 3. */
-export const mudaNa = (p: Perfil, c: CasaId | null) => p.dono || !p.casa || c === p.casa;
-/** Pode fazer a ação nessa casa: tem a permissão e a casa é dele. */
-export const podeNa = (p: Perfil, a: Acao, c: CasaId | null) => pode(p, a) && mudaNa(p, c);
-/** Aviso para quem olha outra casa: "Você vê as perdas da Grammo Pizzaria. Lançar, só no Boteco 1538." */
-export const soVerOutraCasa = (p: Perfil, c: CasaId, oQue: string, fazer: string) =>
-  (mudaNa(p, c) ? null : `Você vê ${oQue} d${dadosCasa(c).artigo} ${dadosCasa(c).nome}. ${fazer}, só n${dadosCasa(p.casa!).artigo} ${dadosCasa(p.casa!).nome}.`);
 
 /** O que muda, em frases curtas, para o pop-up de confirmação. */
 export function mudancas(antes: Permissao[], depois: Permissao[]) {

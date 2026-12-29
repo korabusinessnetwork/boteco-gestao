@@ -21,10 +21,10 @@ import { Painel } from './features/painel/Painel';
 import { Perdas } from './features/perdas/Perdas';
 import { Tarefas } from './features/tarefas/Tarefas';
 import { Transferir } from './features/transferencias/Transferir';
-import { ProvedorEstado, useCasa, useEstado } from './lib/estado';
+import { ProvedorEstado, useEstado } from './lib/estado';
 import { casa as dadosCasa, type CasaId } from './lib/dados';
 import { perfisDe } from './lib/configuracoes';
-import { casaFixa, podeNa, rotuloDoPerfil, telasDo, type Acao, type Tela } from './lib/permissoes';
+import { casaFixa, pode as podeNo, rotuloDoPerfil, telasDo, type Acao, type Tela } from './lib/permissoes';
 
 /** Ícones do menu: traço simples, no tamanho do texto. */
 const ICONE: Record<Tela, React.ReactNode> = {
@@ -52,9 +52,7 @@ function App() {
   const navegar = useNavigate();
   const [{ perfil, cargos, funcionarios }, setEstado] = useEstado();
   const perfis = perfisDe(funcionarios, cargos);
-  const [casaAtual] = useCasa();
-  /** Ação na casa que está na tela: quem vê as 3 casas mas tem casa definida só muda a dele. Criar login vale nas 3. */
-  const pode = (a: Acao) => podeNa(perfil, a, a === 'criarLogin' ? perfil.casa : casaAtual);
+  const pode = (a: Acao) => podeNo(perfil, a);
   /** Configurações: o dono vê tudo, quem cria login vê só Pessoas. */
   const verConfig = perfil.dono || pode('criarLogin');
   /** Gerente vê o app inteiro, menu incluído, na cor da casa dele. */
@@ -123,7 +121,7 @@ function App() {
           <Route path="/transferir" element={so('contar', <Transferir />)} />
           <Route path="/importar" element={so('contar', <Importar podeImportar={pode('importarVendas')} verPainel={telas.includes('painel')} />)} />
           <Route path="/compras" element={so('compras', <Compras podeEditar={pode('lancarCompra')} />)} />
-          <Route path="/contas" element={so('contas', <Financeiro soCasa={casaFixa(perfil) ?? undefined} mudaSo={perfil.dono ? undefined : perfil.casa ?? undefined} />)} />
+          <Route path="/contas" element={so('contas', <Financeiro soCasa={casaFixa(perfil) ?? undefined} />)} />
           <Route path="/escalas" element={so('escalas', <Escalas podeEditar={pode('editarEscala')} />)} />
           <Route path="/tarefas" element={so('escalas', <Tarefas podeCriar={pode('criarTarefa')} />)} />
           <Route path="/config" element={verConfig ? <Pessoas /> : <Navigate to={inicio} replace />} />

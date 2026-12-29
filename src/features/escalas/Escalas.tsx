@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { horas } from '../../lib/calculos';
-import { soVerOutraCasa } from '../../lib/permissoes';
 import { DIAS, casa as dadosCasa, daCasa, type Turno } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { SeletorCasa } from '../../shared/SeletorCasa';
@@ -59,7 +58,7 @@ export function Escalas({ podeEditar = true }: { podeEditar?: boolean }) {
           </tbody>
         </table>
       </div>
-      <p className="nota">{podeEditar ? 'Toque num turno para trocar.' : soVerOutraCasa(estado.perfil, casa, 'a escala', 'Mudar a escala') ?? 'Você vê a escala. Quem muda é quem tem a permissão Mudar a escala.'}<span className="dica-rolagem"> Arraste a tabela para o lado para ver a semana toda.</span></p>
+      <p className="nota">{podeEditar ? 'Toque num turno para trocar.' : 'Você vê a escala. Quem muda é quem tem a permissão Mudar a escala.'}<span className="dica-rolagem"> Arraste a tabela para o lado para ver a semana toda.</span></p>
     </div>
   );
 }

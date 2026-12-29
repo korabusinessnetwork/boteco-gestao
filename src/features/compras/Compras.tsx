@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { diaMes, lerNumero, numero, reais, unidadeDe } from '../../lib/calculos';
 import { abaixoDoMinimo, contaDaEntrada, lerEntrada, novaEntrada, somarDias, sugestao } from '../../lib/compras';
 import { avisoDeTrancado, estaTrancado } from '../../lib/cadeado';
-import { soVerOutraCasa } from '../../lib/permissoes';
 import { casa as dadosCasa, HOJE, insumo as acharInsumo, naCasa, type Insumo } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { useConfirmar } from '../../shared/Confirmar';
@@ -119,7 +118,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
           </ul>
         </section>
       )}
-      {!podeEditar && <p className="nota">{soVerOutraCasa(estado.perfil, casa, 'as compras', 'Marcar pedido e chegada') ?? 'Você vê as compras, mas só o dono e o gerente marcam pedido e chegada.'}</p>}
+      {!podeEditar && <p className="nota">Você vê as compras, mas só o dono e o gerente marcam pedido e chegada.</p>}
       {dialogo}
     </div>
   );

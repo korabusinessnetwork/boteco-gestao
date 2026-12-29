@@ -31,7 +31,7 @@ Regras:
 ## Transferência entre casas
 - A origem envia e pode cancelar até o recebimento.
 - Só o destino confirma, informando o que chegou. A diferença aparece para o dono.
-- Dono e gerente transferem. O gerente envia só da casa dele e confirma só o que chega nela. O financeiro só lê.
+- Dono e gerente transferem. Quem não vê as 3 casas envia só da casa dele e confirma só o que chega nela. O gerente, que vê as 3, faz nas 3. O financeiro só lê.
 - Só vai item que as duas casas usam. A quantidade é digitada na embalagem da contagem (barril, garrafa, quilo) e gravada na unidade base.
 - Não dá para enviar mais que o saldo estimado da origem.
 - Enviar, cancelar e confirmar a chegada pedem confirmação num pop-up.
@@ -58,7 +58,7 @@ Regras:
 - CMV alvo por casa, 30% quando o dono não definiu. Só o dono muda, com confirmação. A troca vale para todas as fichas da casa.
 - Prato acima do CMV alvo ganha aviso com o CMV, o alvo e o preço sugerido.
 - Busca por parte do nome, sem acento e sem diferença de maiúscula. Mostra no máximo dois pratos e diz quantos mais existem.
-- Dono e gerente criam ficha nova, com nome, preço, rendimento e pelo menos um insumo da casa, validada no Zod e com confirmação. Gerente só na casa dele. O financeiro só lê.
+- Dono e gerente criam ficha nova, com nome, preço, rendimento e pelo menos um insumo da casa, validada no Zod e com confirmação. O gerente, nas 3 casas. O financeiro só lê.
 - Na demo, a ficha nova não entra na conta da falta, porque ainda não tem venda.
 
 ## Vendas do PDV
@@ -108,7 +108,7 @@ Regras:
 ## Tarefas para delegar
 - Fica no menu **Equipe**, ao lado da Escala. Cada tarefa tem casa, o que fazer, quem faz, quem pediu e prazo.
 - Quem faz é o gerente da casa ou alguém da equipe da casa. Quem tem login com a permissão Ver a equipe vê e marca as tarefas da casa. Quem não tem login recebe a tarefa pelo gerente, que marca como feita.
-- O dono cria tarefa em qualquer casa. O gerente cria só na casa dele. O financeiro não vê tarefas, porque elas citam a equipe.
+- O dono cria tarefa em qualquer casa. O gerente cria nas 3, porque vê as 3 casas. Cargo sem Ver as 3 casas cria só na casa dele. O financeiro não vê tarefas, porque elas citam a equipe.
 - Prazo não pode ficar antes de hoje. O texto vai de 3 a 120 letras.
 - Feita pode ser desfeita, para corrigir um toque errado. Ninguém apaga tarefa de outra pessoa: o dono apaga qualquer uma, o gerente só as que ele criou.
 - Atrasada é a tarefa aberta com prazo antes de hoje. Na tela Hoje, o gerente vê as atrasadas e as que vencem hoje da casa dele, e o dono vê as atrasadas que ele pediu.
@@ -121,7 +121,7 @@ Regras:
 - **Conta fixa mensal** (aluguel, energia, internet): nome, casa, dia do vencimento e valor. Cada mês o sistema lança sozinho a conta daquele mês, uma vez só. Ao cadastrar, a primeira conta é a do próximo vencimento: deste mês se o dia ainda não passou, senão do mês seguinte. Dia 29, 30 ou 31 em mês mais curto vence no último dia do mês.
 - Apagar a conta fixa para os próximos meses. A conta do mês que já foi lançada continua na lista.
 - Conta em aberto pode ser editada (nome, vencimento e valor) ou apagada, com Desfazer logo depois. Conta paga não muda: primeiro desfaz o pagamento.
-- Quem lança conta também edita e apaga: dono e financeiro nas 3 casas, gerente só na casa dele.
+- Quem lança conta também edita e apaga: dono, financeiro e gerente nas 3 casas. Cargo sem Ver as 3 casas, só na casa dele.
 - Conta marcada como paga sai da lista a pagar e vai para **Contas pagas**, com a data do pagamento. A lista de pagas filtra por mês (começa no mês atual) ou por um período de/até, mostra o total pago no filtro e respeita a casa escolhida. Desfazer o pagamento devolve a conta para a lista a pagar.
 
 ## Equipe
@@ -150,12 +150,11 @@ Regras:
   - o financeiro não vê a equipe;
   - ação sem a tela dela não vale;
   - o painel compara as 3 casas, então só vale com **Ver as 3 casas**.
-- **Ver as 3 casas é só ver** (Matheus, 29/12/2026: "Gerente vê as 3"):
-  - quem tem casa definida, como o gerente, vê os dados das 3 casas, mas lança, edita, apaga, conta, tranca e transfere só na casa dele;
-  - na casa de outro, a tela mostra os dados e avisa "Você vê ... da Grammo Pizzaria. Lançar, só no Boteco 1538.";
-  - quem não tem casa definida (o financeiro, ou um gerente geral criado sem casa) muda nas 3, dentro das permissões do cargo;
-  - em Hoje, o gerente vê as pendências da casa dele;
-  - se o gerente também muda dados das outras casas ainda não foi definido; até lá, não muda.
+- **Ver as 3 casas** (Matheus, 29/12/2026: "Gerente vê as 3" e "Também altera"):
+  - quem tem a permissão vê e muda os dados das 3 casas, dentro das outras permissões do cargo;
+  - o gerente tem por padrão, então lança, conta, tranca, transfere e edita nas 3;
+  - sem ela, a pessoa vê e muda só a casa onde trabalha;
+  - quem tem casa definida começa na casa dele, e em Hoje vê as pendências dela.
 - Da equipe só entram nome, cargo, casa, turnos e o e-mail do login. CPF e salário continuam fora.
 
 ## Cadeado do estoque
@@ -172,7 +171,7 @@ Cada cargo tem uma lista de permissões, ligadas pelo dono em Configurações > 
 
 | Permissão | O que libera | Gerente | Financeiro | Caixa | Outros cargos da casa |
 |---|---|---|---|---|---|
-| Ver as 3 casas | Escolher a casa no topo e ver os dados das 3. Quem tem casa definida só muda a dele. Sem ela, só a casa onde trabalha | Sim | Sim | Não | Não |
+| Ver as 3 casas | Escolher a casa no topo, ver e mudar os dados das 3. Sem ela, só a casa onde trabalha | Sim | Sim | Não | Não |
 | Ver o painel | Falta em R$ e % da venda, comparação, detalhe do insumo | Não | Sim | Não | Não |
 | Pedir recontagem | Pedir ao gerente para contar de novo | Não | Não | Não | Não |
 | Ver fichas técnicas | Custo, CMV e preço sugerido | Sim | Sim | Não | Não |

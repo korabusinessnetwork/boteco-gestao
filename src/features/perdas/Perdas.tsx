@@ -1,7 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { custoBase, diaMes, faltaDaCasa, numero, reaisRedondos, unidadeDe } from '../../lib/calculos';
-import { soVerOutraCasa } from '../../lib/permissoes';
 import { daCasa, HOJE, insumo as acharInsumo, insumosDa, MOTIVOS, naCasa, PERIODO, PRODUTOS } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { lerPerda } from '../../lib/perdas';
@@ -117,7 +116,7 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
           {erro && <p id="erro-perda" className="erro" role="alert">{erro}</p>}
           <button className="botao">Lançar perda</button>
         </form>
-      ) : <p className="aviso">{soVerOutraCasa(estado.perfil, casa, 'as perdas', 'Lançar') ?? 'Você vê as perdas, mas só o dono e o gerente lançam.'}</p>}
+      ) : <p className="aviso">Você vê as perdas, mas só o dono e o gerente lançam.</p>}
       {aviso && (
         <p className="aviso com-acao" role="status">{aviso.texto}
           {aviso.desfazer && <button type="button" className="botao claro" onClick={aviso.desfazer}>Desfazer</button>}

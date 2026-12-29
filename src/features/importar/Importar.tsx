@@ -1,7 +1,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router';
 import { faltaDaCasa, numero, reais, reaisRedondos } from '../../lib/calculos';
-import { soVerOutraCasa } from '../../lib/permissoes';
 import { daCasa, naCasa, PERIODO, PRODUTOS } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { arquivoExemplo, lerArquivoVendas, TAMANHO_MAXIMO, type Leitura } from '../../lib/importar';
@@ -68,7 +67,7 @@ export function Importar({ podeImportar = true, verPainel = false }: { podeImpor
           </div>
         </>
       )}
-      {!podeImportar && <p className="aviso">{soVerOutraCasa(estado.perfil, casa, 'de onde vêm as vendas', 'Importar') ?? 'Você vê de onde vêm as vendas, mas só o dono e o gerente importam.'}</p>}
+      {!podeImportar && <p className="aviso">Você vê de onde vêm as vendas, mas só o dono e o gerente importam.</p>}
 
       {leitura && !leitura.ok && (
         <div className="aviso erro-lista" role="alert">

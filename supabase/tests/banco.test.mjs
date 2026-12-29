@@ -10,6 +10,7 @@ const [T1, T2, A, B, C, X] = [1, 2, 11, 12, 13, 21].map(id);
 const U = { dono: id(101), gerA: id(102), gerB: id(103), fin: id(104), dono2: id(105), inativo: id(106) };
 const [CHOPP, CARNE, COPO] = [201, 202, 301].map(id);
 const [C0, C1, TR, CR] = [401, 402, 501, 601].map(id);
+const GER1 = id(801);
 
 async function como(user, fn) {
   return db.transaction(async (tx) => {
@@ -65,6 +66,10 @@ before(async () => {
     insert into vendas_itens (tenant_id,casa_id,importacao_id,data,codigo_pdv,nome_pdv,quantidade,valor_total) values
       ('${T1}','${A}','${id(701)}','2026-12-05','10','CHOPP 300',130,1300),
       ('${T1}','${A}','${id(701)}','2026-12-05','99','PICANHA',5,400);`);
+  // Os testes de "fica na casa dele" usam um gerente de uma casa só: o Gerente padrão sem Ver as 3 casas.
+  await db.exec(`insert into cargos (id,tenant_id,nome,permissoes) select '${GER1}',tenant_id,'Gerente da casa',array_remove(permissoes,'todasAsCasas')
+      from cargos where tenant_id='${T1}' and nome='Gerente';
+    update membros set cargo_id='${GER1}' where id in ('${id(902)}','${id(903)}');`);
 });
 
 test('toda tabela tem RLS ativa, política e nada para anon', async () => {
@@ -77,19 +82,20 @@ test('dono de um grupo não vê nada do outro', async () => {
   for (const { t } of rows)
     assert.equal((await linhas(U.dono2, `select 1 from ${t} where tenant_id='${T1}'`)).length, 0, t);
 });
-test('gerente vê as 3 casas, mas só muda a dele; o financeiro, sem casa, muda nas 3', async () => {
+test('gerente padrão vê e muda as 3 casas; sem Ver as 3 casas, fica na dele', async () => {
   const n = async (u, t) => (await linhas(u, `select 1 from ${t}`)).length;
+  // Gerente de uma casa só.
+  assert.equal(await n(U.gerA, 'contas_pagar'), 1);
+  assert.equal(await afeta(U.gerA, `update contas_pagar set valor=101 where casa_id='${B}'`), 0);
+  // Gerente padrão: Ver as 3 casas ligado.
+  await db.exec(`update membros set cargo_id=(select id from cargos where tenant_id='${T1}' and nome='Gerente') where id in ('${id(902)}','${id(903)}')`);
   assert.equal(await n(U.gerA, 'contas_pagar'), 3);
   assert.equal(await n(U.gerA, 'funcionarios'), 3);
   assert.equal(await n(U.gerB, 'perdas'), 1);
-  assert.equal(await afeta(U.gerA, `update contas_pagar set valor=101 where casa_id='${B}'`), 0);
-  assert.equal(await afeta(U.gerA, `update funcionarios set nome='Outro' where casa_id='${B}'`), 0);
-  assert.equal(await afeta(U.gerA, `update contas_pagar set valor=101 where casa_id='${A}'`), 1);
+  assert.equal(await afeta(U.gerA, `update contas_pagar set valor=101 where casa_id in ('${A}','${B}')`), 2);
   assert.equal(await afeta(U.fin, `update contas_pagar set valor=100 where casa_id in ('${A}','${B}')`), 2);
-  // Gerente sem casa definida é gerente geral: muda nas 3.
-  await db.exec(`delete from membro_casas where membro_id='${id(903)}'`);
-  assert.equal(await afeta(U.gerB, `update contas_pagar set valor=100 where casa_id='${A}'`), 1);
-  await db.exec(`insert into membro_casas values ('${T1}','${id(903)}','${B}')`);
+  assert.equal(await afeta(U.gerA, `insert into perdas (tenant_id,casa_id,insumo_id,data,quantidade,motivo) values ('${T1}','${B}','${CHOPP}','2026-12-09',1,'outro')`), 1);
+  await db.exec(`delete from perdas where casa_id='${B}'; update membros set cargo_id='${GER1}' where id in ('${id(902)}','${id(903)}')`);
   assert.equal(await n(U.dono, 'contas_pagar'), 3);
   assert.equal(await n(U.fin, 'contas_pagar'), 3);
 });
@@ -99,7 +105,7 @@ test('financeiro não vê equipe e não mexe em estoque', async () => {
 });
 test('membro inativo perde o acesso', async () =>
   assert.equal((await linhas(U.inativo, 'select 1 from casas')).length, 0));
-test('gerente não escreve em outra casa nem se promove', async () => {
+test('gerente de uma casa não escreve em outra nem se promove', async () => {
   await bloqueia(U.gerA, `insert into perdas (tenant_id,casa_id,insumo_id,data,quantidade,motivo) values ('${T1}','${B}','${CHOPP}','2026-12-09',1,'outro')`);
   assert.equal(await afeta(U.gerA, `update membros set papel='dono'`), 0);
   await bloqueia(U.gerA, `insert into membro_casas values ('${T1}','${id(902)}','${B}')`);
@@ -120,13 +126,13 @@ test('rascunho de compra pode ser recebido pelo gerente', async () => {
 test('consumo real x teórico fecha com a conta feita à mão', async () => {
   // real: 20000 + 50000 - 10000 - 15000 = 45000; teórico: 130 x 300 = 39000
   // sem explicação: 45000 - 39000 - 1000 = 5000 ml; custo 600/50000 = 0,012; valor R$ 60
-  // O gerente B também vê: o gerente vê as 3 casas.
-  for (const u of [U.gerA, U.gerB, U.dono, U.fin]) {
+  for (const u of [U.gerA, U.dono, U.fin]) {
     const [r, ...resto] = await linhas(u, `select * from consumo_periodo('${C0}','${C1}')`);
     assert.equal(resto.length, 0);
     assert.deepEqual([r.consumo_real, r.consumo_teorico, r.perda_registrada, r.diferenca_sem_explicacao, r.valor_sem_explicacao].map(Number),
       [45000, 39000, 1000, 5000, 60]);
   }
+  await bloqueia(U.gerB, `select * from consumo_periodo('${C0}','${C1}')`, /CONTAGENS_INVALIDAS/);
 });
 test('venda sem ficha técnica aparece na lista de pendências', async () => {
   const r = await linhas(U.gerA, 'select nome_pdv from vw_vendas_sem_ficha');
@@ -157,7 +163,7 @@ test('tarefas: gerente só na casa dele, financeiro não vê, funcionário da me
   await assert.rejects(() => nova(U.dono, A, fb.id), /foreign key/);
   await assert.rejects(() => linhas(U.dono, `insert into tarefas (tenant_id,casa_id,titulo,prazo) values ('${T1}','${A}','Sem ninguém','2026-12-22')`), /check/);
   await assert.rejects(() => nova(U.dono, A, fa.id, 'ok'), /check/);
-  assert.equal((await linhas(U.gerA, 'select 1 from tarefas')).length, 2);
+  assert.equal((await linhas(U.gerA, 'select 1 from tarefas')).length, 1);
   assert.equal((await linhas(U.dono, 'select 1 from tarefas')).length, 2);
   assert.equal((await linhas(U.fin, 'select 1 from tarefas')).length, 0);
   assert.equal((await linhas(U.inativo, 'select 1 from tarefas')).length, 0);
@@ -300,10 +306,10 @@ test('login: quem cria só dá cargo que cabe nas permissões dele, e nunca a si
   await linhas(U.gerA, `select definir_cargo('${m}','${GARC}')`);
   assert.equal((await db.query(`select cargo_id from membros where id='${m}'`)).rows[0].cargo_id, GARC);
   // Sem a permissão, nada feito.
-  await db.exec(`update cargos set permissoes=array_remove(permissoes,'criarLogin') where nome='Gerente' and tenant_id='${T1}'`);
+  await db.exec(`update cargos set permissoes=array_remove(permissoes,'criarLogin') where nome='Gerente da casa' and tenant_id='${T1}'`);
   await assert.rejects(() => registrar(U.gerA, N.outro, equipe, A), /SEM_PERMISSAO/);
   assert.equal((await linhas(U.gerA, 'select 1 from membros')).length, 1);
-  await db.exec(`update cargos set permissoes=permissoes||'{criarLogin}' where nome='Gerente' and tenant_id='${T1}'`);
+  await db.exec(`update cargos set permissoes=permissoes||'{criarLogin}' where nome='Gerente da casa' and tenant_id='${T1}'`);
 });
 test('o grupo nunca fica sem dono ativo', async () => {
   await assert.rejects(() => linhas(U.dono, `update membros set ativo=false where id='${id(901)}'`), /ULTIMO_DONO/);
