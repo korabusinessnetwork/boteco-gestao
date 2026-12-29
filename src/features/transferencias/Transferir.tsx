@@ -5,6 +5,7 @@ import { avisoDeTrancado, estaTrancado, primeiroTrancado } from '../../lib/cadea
 import { casa as dadosCasa, daCasa, HOJE, insumo as acharInsumo, naCasa, type CasaId, type Transferencia } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { aCaminho, destinosDe, diferenca, emComum, lerChegada, lerEnvio, minuscula, quantidade, recebidas } from '../../lib/transferencias';
+import { mudaNa } from '../../lib/permissoes';
 import { useConfirmar } from '../../shared/Confirmar';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 import { temaDa } from '../../shared/tema';
@@ -28,6 +29,8 @@ export function Transferir() {
   const [erroChegada, setErroChegada] = useState('');
 
   const ts = estado.transferencias;
+  /** Gerente vê as transferências das 3 casas, mas só envia e confirma na dele. */
+  const soVer = !mudaNa(estado.perfil, casa);
   const chegando = aCaminho(ts).filter((t) => t.destino === casa);
   const enviadas = aCaminho(ts).filter((t) => t.origem === casa);
   const historico = recebidas(ts).filter((t) => t.origem === casa || t.destino === casa).reverse();
@@ -112,6 +115,7 @@ export function Transferir() {
       </header>
 
       {aviso && <p className="aviso" role="status">{aviso}</p>}
+      {soVer && <p className="aviso">Você vê as transferências {daCasa(casa)}. Enviar e confirmar chegada, só {naCasa(estado.perfil.casa!)}.</p>}
 
       {chegando.length > 0 && (
         <section>
@@ -138,7 +142,7 @@ export function Transferir() {
                 <li key={t.id}>
                   <div><strong>{i.nome}, {quantidade(i, t.qtd)}</strong>
                     <span>{daCasa(t.origem).replace(/^d/, 'D')}, enviado em {diaMes(t.enviadaEm)}</span></div>
-                  <button type="button" className="botao" onClick={() => { setRecebendo(t.id); setErroChegada(''); setAviso(''); }}>Confirmar chegada</button>
+                  {!soVer && <button type="button" className="botao" onClick={() => { setRecebendo(t.id); setErroChegada(''); setAviso(''); }}>Confirmar chegada</button>}
                 </li>
               );
             })}
@@ -146,7 +150,7 @@ export function Transferir() {
         </section>
       )}
 
-      <section>
+      {!soVer && <section>
         <h2>Enviar para outra casa</h2>
         {destinos.length === 0 ? (
           <p className="nota">Nenhum item {daCasa(casa)} é usado em outra casa, então não há o que transferir daqui.</p>
@@ -175,7 +179,7 @@ export function Transferir() {
             <button className="botao">Enviar</button>
           </form>
         )}
-      </section>
+      </section>}
 
       {enviadas.length > 0 && (
         <section>
@@ -185,7 +189,7 @@ export function Transferir() {
               <li key={t.id}>
                 <div><strong>{item(t).nome}, {quantidade(item(t), t.qtd)}</strong>
                   <span>{paraCasa(t.destino).replace(/^p/, 'P')}, enviado em {diaMes(t.enviadaEm)}. Esperando o gerente de lá confirmar.</span>
-                  <button type="button" className="link perigo" aria-label={`Cancelar envio: ${descrever(t)}`} onClick={() => cancelar(t)}>Cancelar envio</button></div>
+                  {!soVer && <button type="button" className="link perigo" aria-label={`Cancelar envio: ${descrever(t)}`} onClick={() => cancelar(t)}>Cancelar envio</button>}</div>
               </li>
             ))}
           </ul>

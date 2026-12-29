@@ -57,6 +57,7 @@ Até aqui o app tinha 3 papéis fixos (dono, gerente por casa, financeiro), com 
   - o gerente destranca o item;
   - o último dono não se desativa.
 - Avisos do Supabase: 6 funções `security definer` que o app chama (`confirmar_transferencia`, `marcar_tarefa`, `pode_criar_login`, `registrar_membro`, `definir_cargo`, `desativar_membro`). É de propósito: cada uma confere a permissão por dentro.
+- 29/12/2026: o Matheus definiu que o gerente vê as 3 casas. "Ver as 3 casas" virou só ver: quem tem casa definida muda dados só da casa dele, quem não tem (financeiro, gerente geral) muda nas 3. No banco, `app.pode_ver` cuida da leitura e `app.pode` da gravação (migration `20261229_gerente_ve_as_3.sql`). Se o gerente muda dados das outras casas ainda não foi definido.
 
 ## Primeiro acesso (projeto novo)
 1. Em Authentication > Users, o Matheus cria o usuário do dono. A senha fica só com ele, nunca no repositório nem em mensagem.

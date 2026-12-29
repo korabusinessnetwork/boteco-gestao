@@ -22,7 +22,7 @@ test('valida cargo, e-mail e senha provisória', () => {
   expect(lerPessoa(carla, { ...ok, usuario: 'sonia@boteco.demo' }, CARGOS, DONO, FUNCIONARIOS)).toBe('Esse e-mail já é login de outra pessoa.');
   expect(lerPessoa(carla, { ...ok, cargo: 'nao-existe' }, CARGOS, DONO, FUNCIONARIOS)).toBe('Escolha um cargo da lista.');
   expect(lerPessoa(carla, { cargo: 'garcom', login: 'nao' }, CARGOS, DONO, FUNCIONARIOS)).toMatchObject({ usuario: null });
-  expect(lerPessoa(achar('financeiro'), { ...ok, cargo: 'gerente' }, CARGOS, DONO, FUNCIONARIOS)).toMatch(/não é de uma casa só/);
+  expect(lerPessoa(achar('financeiro'), { ...ok, cargo: 'caixa' }, CARGOS, DONO, FUNCIONARIOS)).toMatch(/não é de uma casa só/);
   // Quem já tem login muda o cargo sem trocar a senha.
   expect(lerPessoa(achar('boteco-sonia'), { cargo: 'caixa', login: 'sim', usuario: 'sonia@boteco.demo', senha: '' }, CARGOS, DONO, FUNCIONARIOS)).toMatchObject({ cargo: 'caixa' });
 });

@@ -21,10 +21,10 @@ import { Painel } from './features/painel/Painel';
 import { Perdas } from './features/perdas/Perdas';
 import { Tarefas } from './features/tarefas/Tarefas';
 import { Transferir } from './features/transferencias/Transferir';
-import { ProvedorEstado, useEstado } from './lib/estado';
+import { ProvedorEstado, useCasa, useEstado } from './lib/estado';
 import { casa as dadosCasa, type CasaId } from './lib/dados';
 import { perfisDe } from './lib/configuracoes';
-import { casaFixa, pode as podeNo, rotuloDoPerfil, telasDo, type Acao, type Tela } from './lib/permissoes';
+import { casaFixa, podeNa, rotuloDoPerfil, telasDo, type Acao, type Tela } from './lib/permissoes';
 
 /** Ícones do menu: traço simples, no tamanho do texto. */
 const ICONE: Record<Tela, React.ReactNode> = {
@@ -52,7 +52,9 @@ function App() {
   const navegar = useNavigate();
   const [{ perfil, cargos, funcionarios }, setEstado] = useEstado();
   const perfis = perfisDe(funcionarios, cargos);
-  const pode = (a: Acao) => podeNo(perfil, a);
+  const [casaAtual] = useCasa();
+  /** Ação na casa que está na tela: quem vê as 3 casas mas tem casa definida só muda a dele. Criar login vale nas 3. */
+  const pode = (a: Acao) => podeNa(perfil, a, a === 'criarLogin' ? perfil.casa : casaAtual);
   /** Configurações: o dono vê tudo, quem cria login vê só Pessoas. */
   const verConfig = perfil.dono || pode('criarLogin');
   /** Gerente vê o app inteiro, menu incluído, na cor da casa dele. */
@@ -60,7 +62,7 @@ function App() {
   /** Tela de uma casa só (Estoque, Compras, Equipe, detalhe do insumo): o menu também fica na cor da casa. */
   const deUmaCasa = [...DO_ESTOQUE, ...DA_EQUIPE, '/compras'].includes(pathname);
   const doInsumo = pathname.match(/^\/insumo\/(\w+)\//)?.[1] as CasaId | undefined;
-  const daCasa = casaFixa(perfil) ?? doInsumo ?? (deUmaCasa ? casaEscolhida : null);
+  const daCasa = casaFixa(perfil) ?? doInsumo ?? (deUmaCasa ? casaEscolhida : perfil.casa);
   useEffect(() => {
     const b = document.body.style;
     if (daCasa) { b.setProperty('--cor-marca', dadosCasa(daCasa).cor); b.setProperty('--cor-marca-escura', dadosCasa(daCasa).corHover); }
@@ -81,7 +83,8 @@ function App() {
 
   function trocarPerfil(id: string) {
     const novo = perfis.find((p) => p.id === id)!;
-    setEstado((s) => ({ ...s, perfil: novo }));
+    // Quem tem casa começa na dele, mesmo vendo as 3.
+    setEstado((s) => ({ ...s, perfil: novo, casa: novo.casa ?? s.casa }));
     navegar(MENU.find((m) => telasDo(novo).includes(m.tela))!.to);
   }
   return (
@@ -120,7 +123,7 @@ function App() {
           <Route path="/transferir" element={so('contar', <Transferir />)} />
           <Route path="/importar" element={so('contar', <Importar podeImportar={pode('importarVendas')} verPainel={telas.includes('painel')} />)} />
           <Route path="/compras" element={so('compras', <Compras podeEditar={pode('lancarCompra')} />)} />
-          <Route path="/contas" element={so('contas', <Financeiro soCasa={casaFixa(perfil) ?? undefined} />)} />
+          <Route path="/contas" element={so('contas', <Financeiro soCasa={casaFixa(perfil) ?? undefined} mudaSo={perfil.dono ? undefined : perfil.casa ?? undefined} />)} />
           <Route path="/escalas" element={so('escalas', <Escalas podeEditar={pode('editarEscala')} />)} />
           <Route path="/tarefas" element={so('escalas', <Tarefas podeCriar={pode('criarTarefa')} />)} />
           <Route path="/config" element={verConfig ? <Pessoas /> : <Navigate to={inicio} replace />} />

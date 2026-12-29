@@ -150,6 +150,12 @@ Regras:
   - o financeiro não vê a equipe;
   - ação sem a tela dela não vale;
   - o painel compara as 3 casas, então só vale com **Ver as 3 casas**.
+- **Ver as 3 casas é só ver** (Matheus, 29/12/2026: "Gerente vê as 3"):
+  - quem tem casa definida, como o gerente, vê os dados das 3 casas, mas lança, edita, apaga, conta, tranca e transfere só na casa dele;
+  - na casa de outro, a tela mostra os dados e avisa "Você vê ... da Grammo Pizzaria. Lançar, só no Boteco 1538.";
+  - quem não tem casa definida (o financeiro, ou um gerente geral criado sem casa) muda nas 3, dentro das permissões do cargo;
+  - em Hoje, o gerente vê as pendências da casa dele;
+  - se o gerente também muda dados das outras casas ainda não foi definido; até lá, não muda.
 - Da equipe só entram nome, cargo, casa, turnos e o e-mail do login. CPF e salário continuam fora.
 
 ## Cadeado do estoque
@@ -166,7 +172,7 @@ Cada cargo tem uma lista de permissões, ligadas pelo dono em Configurações > 
 
 | Permissão | O que libera | Gerente | Financeiro | Caixa | Outros cargos da casa |
 |---|---|---|---|---|---|
-| Ver as 3 casas | Escolher a casa no topo. Sem ela, só a casa onde trabalha | Não | Sim | Não | Não |
+| Ver as 3 casas | Escolher a casa no topo e ver os dados das 3. Quem tem casa definida só muda a dele. Sem ela, só a casa onde trabalha | Sim | Sim | Não | Não |
 | Ver o painel | Falta em R$ e % da venda, comparação, detalhe do insumo | Não | Sim | Não | Não |
 | Pedir recontagem | Pedir ao gerente para contar de novo | Não | Não | Não | Não |
 | Ver fichas técnicas | Custo, CMV e preço sugerido | Sim | Sim | Não | Não |

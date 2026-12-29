@@ -11,7 +11,7 @@ const VER_EQUIPE: Permissao[] = ['escalas'];
 
 /** Cargos de partida: os da escala, mais gerente e financeiro. O dono muda tudo em Configurações. */
 export const CARGOS: Cargo[] = [
-  { id: 'gerente', nome: 'Gerente', permissoes: ['fichas', 'criarFicha', 'contar', 'lancarPerda', 'importarVendas', 'destrancarItem', 'compras', 'lancarCompra', 'contas', 'escalas', 'editarEscala', 'criarTarefa', 'criarLogin'] },
+  { id: 'gerente', nome: 'Gerente', permissoes: ['todasAsCasas', 'fichas', 'criarFicha', 'contar', 'lancarPerda', 'importarVendas', 'destrancarItem', 'compras', 'lancarCompra', 'contas', 'escalas', 'editarEscala', 'criarTarefa', 'criarLogin'] },
   /** Financeiro não vê dados da equipe: trava que a tela não muda (memory/restrictions.md). */
   { id: 'financeiro', nome: 'Financeiro', permissoes: ['todasAsCasas', 'painel', 'fichas', 'compras', 'contas'], nunca: ['escalas', 'editarEscala', 'criarTarefa'] },
   ...[...new Set(Object.values(ESCALAS).flat().map((p) => p.funcao))].sort((a, b) => a.localeCompare(b, 'pt-BR'))

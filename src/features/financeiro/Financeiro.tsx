@@ -17,7 +17,8 @@ function ler(form: HTMLFormElement): ContaLida | string {
   return r;
 }
 
-export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
+/** soCasa: vê só essa casa. mudaSo: vê as 3, mas lança e mexe só nessa (o gerente). */
+export function Financeiro({ soCasa, mudaSo }: { soCasa?: CasaId; mudaSo?: CasaId }) {
   const [{ contas, fixas }, setEstado] = useEstado();
   const [escolha, setFiltro] = useState<CasaId | 'todas'>('todas');
   const filtro = soCasa ?? escolha;
@@ -27,6 +28,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
   const [erroEdicao, setErroEdicao] = useState('');
   const [aviso, setAviso] = useState<Aviso>(null);
   const [confirmar, dialogo] = useConfirmar();
+  const mexe = (c: CasaId) => !mudaSo || c === mudaSo;
   /** Filtro das pagas: um mês ("2026-12") ou "periodo", com de e até. */
   const [mesPago, setMesPago] = useState(HOJE.slice(0, 7));
   const [de, setDe] = useState(`${HOJE.slice(0, 7)}-01`);
@@ -150,7 +152,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       {aberto && (
         <form className="formulario conta-form" onSubmit={lancar} noValidate>
           <label>Fornecedor ou conta<input name="nome" autoFocus maxLength={60} placeholder="Ex.: Gelo Polar" aria-describedby={erro ? 'erro-conta' : undefined} /></label>
-          {soCasa ? <input type="hidden" name="casa" value={soCasa} /> : (
+          {soCasa ?? mudaSo ? <input type="hidden" name="casa" value={soCasa ?? mudaSo} /> : (
             <label>Casa<select name="casa" defaultValue={filtro === 'todas' ? CASAS[0].id : filtro}>{CASAS.map((c) => <option key={c.id} value={c.id}>{c.curto}</option>)}</select></label>
           )}
           <label>Vencimento<input name="vencimento" type="date" defaultValue={HOJE} required aria-describedby={erro ? 'erro-conta' : undefined} /></label>
@@ -186,11 +188,11 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
               <div>
                 <strong>{c.nome}</strong>
                 <span>{[filtro === 'todas' && casa(c.casa).nome, c.fixa && 'Conta fixa'].filter(Boolean).join(', ')}</span>
-                {!c.paga && <button type="button" className="link" aria-label={`Editar ${c.nome}`} onClick={() => { setEditando(c.id); setErroEdicao(''); setAviso(null); }}>Editar</button>}
+                {!c.paga && mexe(c.casa) && <button type="button" className="link" aria-label={`Editar ${c.nome}`} onClick={() => { setEditando(c.id); setErroEdicao(''); setAviso(null); }}>Editar</button>}
               </div>
               <span className={!c.paga && c.vencimento <= HOJE ? 'urgente' : ''}>{quando}</span>
               <b>{reais(c.valor)}</b>
-              <button type="button" className="botao claro" aria-label={`${c.paga ? 'Desfazer pagamento' : 'Marcar paga'}: ${c.nome}`} onClick={() => alternarPaga(c)}>{c.paga ? 'Desfazer' : 'Marcar paga'}</button>
+              {mexe(c.casa) && <button type="button" className="botao claro" aria-label={`${c.paga ? 'Desfazer pagamento' : 'Marcar paga'}: ${c.nome}`} onClick={() => alternarPaga(c)}>{c.paga ? 'Desfazer' : 'Marcar paga'}</button>}
             </li>
           );
         })}
@@ -221,7 +223,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
                 <div><strong>{c.nome}</strong><span>{[filtro === 'todas' && casa(c.casa).nome, c.fixa && 'Conta fixa'].filter(Boolean).join(', ')}</span></div>
                 <span>Paga em {diaMes(c.pagaEm!)}</span>
                 <b>{reais(c.valor)}</b>
-                <button type="button" className="botao claro" aria-label={`Desfazer pagamento: ${c.nome}`} onClick={() => alternarPaga(c)}>Desfazer</button>
+                {mexe(c.casa) && <button type="button" className="botao claro" aria-label={`Desfazer pagamento: ${c.nome}`} onClick={() => alternarPaga(c)}>Desfazer</button>}
               </li>
             ))}
           </ul>
@@ -236,7 +238,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
               <li key={f.id} style={temaDa(f.casa)}>
                 <div><strong>{f.nome}</strong><span>{quandoVence(f.dia)}{ondeCasa(f.casa)}</span></div>
                 <b>{reais(f.valor)}</b>
-                <button type="button" className="link" aria-label={`Parar a conta fixa ${f.nome}`} onClick={() => pararFixa(f.id)}>Parar</button>
+                {mexe(f.casa) && <button type="button" className="link" aria-label={`Parar a conta fixa ${f.nome}`} onClick={() => pararFixa(f.id)}>Parar</button>}
               </li>
             ))}
           </ul>

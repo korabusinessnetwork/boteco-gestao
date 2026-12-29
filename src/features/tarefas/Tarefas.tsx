@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { diaMes } from '../../lib/calculos';
 import { somarDias } from '../../lib/compras';
-import { casa as dadosCasa, daCasa, HOJE } from '../../lib/dados';
+import { casa as dadosCasa, daCasa, HOJE, naCasa } from '../../lib/dados';
+import { mudaNa } from '../../lib/permissoes';
 import { useCasa, useEstado } from '../../lib/estado';
 import { atrasada, lerTarefa, pedidaPor, nomeDoResponsavel, ordenar, podeApagar, responsaveis, type Tarefa } from '../../lib/tarefas';
 import { useConfirmar } from '../../shared/Confirmar';
@@ -27,6 +28,8 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
   const atrasadas = abertas.filter((t) => atrasada(t, HOJE)).length;
   const deHoje = abertas.filter((t) => t.prazo === HOJE).length;
   const perfil = estado.perfil.id;
+  /** Gerente vê as tarefas das 3 casas, mas só marca e apaga na dele. */
+  const soVer = !mudaNa(estado.perfil, casa);
 
   const marcar = (id: string, feita: boolean) => setEstado((s) => ({ ...s, tarefas: s.tarefas.map((t) => (t.id === id ? { ...t, feita } : t)) }));
   function concluir(t: Tarefa) {
@@ -102,6 +105,7 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
           {aviso.desfazer && <button type="button" className="botao claro" onClick={() => { marcar(aviso.desfazer!, false); setAviso(null); }}>Desfazer</button>}
         </p>
       )}
+      {soVer && <p className="aviso">Você vê as tarefas {daCasa(casa)}. Criar, marcar e apagar, só {naCasa(estado.perfil.casa!)}.</p>}
       {abertas.length === 0 && !aberto && podeCriar && <p className="nota">Toque em Nova tarefa para pedir algo a alguém {daCasa(casa)}.</p>}
       {abertas.length > 0 && (
         <ul className="tarefas">
@@ -112,10 +116,10 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
                 <span>{nomeDoResponsavel(t, estado.escalas)}. Pedida {pedidaPor(t.pediu, estado.funcionarios)}.</span>
                 <span className={atrasada(t, HOJE) ? 'urgente' : t.prazo === HOJE ? 'hoje' : ''}>{quando(t)}</span>
               </div>
-              <div className="tarefa-acoes">
+              {!soVer && <div className="tarefa-acoes">
                 <button type="button" className="botao claro" aria-label={`Marcar como feita: ${t.titulo}`} onClick={() => concluir(t)}>Feita</button>
                 {podeApagar(t, perfil) && <button type="button" className="link" aria-label={`Apagar: ${t.titulo}`} onClick={() => apagar(t)}>Apagar</button>}
-              </div>
+              </div>}
             </li>
           ))}
         </ul>
@@ -127,7 +131,7 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
             {feitas.map((t) => (
               <li key={t.id}>
                 <div><strong>{t.titulo}</strong><span>{nomeDoResponsavel(t, estado.escalas)}. Prazo era {diaMes(t.prazo)}.</span></div>
-                <div className="tarefa-acoes"><button type="button" className="botao claro" aria-label={`Desfazer: ${t.titulo}`} onClick={() => marcar(t.id, false)}>Desfazer</button></div>
+                {!soVer && <div className="tarefa-acoes"><button type="button" className="botao claro" aria-label={`Desfazer: ${t.titulo}`} onClick={() => marcar(t.id, false)}>Desfazer</button></div>}
               </li>
             ))}
           </ul>

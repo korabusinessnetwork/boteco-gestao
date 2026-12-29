@@ -15,7 +15,7 @@ on conflict do nothing;
 -- Cargos de partida (docs/03, tabela de permissões).
 insert into public.cargos (id, tenant_id, nome, permissoes, nunca) values
   ('d0000000-0000-4000-8000-000000000021', 'd0000000-0000-4000-8000-000000000001', 'Gerente',
-   '{fichas,criarFicha,contar,lancarPerda,importarVendas,destrancarItem,compras,lancarCompra,contas,escalas,editarEscala,criarTarefa,criarLogin}', '{}'),
+   '{todasAsCasas,fichas,criarFicha,contar,lancarPerda,importarVendas,destrancarItem,compras,lancarCompra,contas,escalas,editarEscala,criarTarefa,criarLogin}', '{}'),
   ('d0000000-0000-4000-8000-000000000022', 'd0000000-0000-4000-8000-000000000001', 'Financeiro',
    '{todasAsCasas,painel,fichas,compras,contas}', '{escalas,editarEscala,criarTarefa,criarLogin}'),
   ('d0000000-0000-4000-8000-000000000023', 'd0000000-0000-4000-8000-000000000001', 'Caixa', '{escalas,contar}', '{}'),
@@ -49,6 +49,12 @@ insert into public.funcionarios (id, tenant_id, casa_id, nome, funcao) values
 on conflict do nothing;
 
 -- O chope do Boteco Demo começa trancado, como na demo. Sem login ainda, o "quem trancou" é o próprio grupo.
+-- Uma conta de luz fictícia por casa, para testar quem vê e quem muda contas.
+insert into public.contas_pagar (tenant_id, casa_id, descricao, categoria, valor, competencia, vencimento)
+select 'd0000000-0000-4000-8000-000000000001', id, 'Luz (fictícia)', 'energia_agua_gas', 100, '2026-12-01', '2026-12-10' from public.casas
+ where tenant_id = 'd0000000-0000-4000-8000-000000000001'
+   and not exists (select 1 from public.contas_pagar c where c.casa_id = casas.id and c.descricao = 'Luz (fictícia)');
+
 insert into public.itens_trancados (tenant_id, casa_id, insumo_id, trancado_por) values
   ('d0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000012', 'd0000000-0000-4000-8000-000000000101',
    'd0000000-0000-4000-8000-000000000001')

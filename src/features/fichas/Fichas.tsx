@@ -3,7 +3,7 @@ import { reais } from '../../lib/calculos';
 import { casa as dadosCasa, daCasa, naCasa, type CasaId } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
 import { buscarFichas, CMV_ALVO_PADRAO, custear, FICHAS, lerAlvo, porcento, type Ficha } from '../../lib/fichas';
-import { casaFixa, pode } from '../../lib/permissoes';
+import { casaFixa, mudaNa, pode, podeNa } from '../../lib/permissoes';
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { temaDa } from '../../shared/tema';
@@ -36,7 +36,9 @@ export function Fichas() {
   }
 
   if (criando) {
-    return <NovaFicha casaInicial={soCasa ?? ficha?.casa ?? estado.casa} soCasa={soCasa} existentes={todas} alvoDa={alvoDa}
+    // Quem vê as 3 mas tem casa definida cria ficha só na casa dele.
+    const criaSo = soCasa ?? (mudaNa(perfil, null) ? null : perfil.casa);
+    return <NovaFicha casaInicial={criaSo ?? ficha?.casa ?? estado.casa} soCasa={criaSo} existentes={todas} alvoDa={alvoDa}
       entradas={entradas} aoCriar={criada} aoCancelar={() => { setCriando(false); focarTitulo(); }} />;
   }
 
@@ -76,7 +78,7 @@ export function Fichas() {
         {pode(perfil, 'criarFicha') && <button type="button" className="botao claro criar" onClick={() => setCriando(true)}>+ Criar ficha nova</button>}
       </section>
       {aviso && <p className="aviso" role="status">{aviso}</p>}
-      {ficha && <Detalhe key={chave(ficha)} ficha={ficha} alvo={alvoDa(ficha.casa)} podeMudarAlvo={pode(perfil, 'mudarCmvAlvo')}
+      {ficha && <Detalhe key={chave(ficha)} ficha={ficha} alvo={alvoDa(ficha.casa)} podeMudarAlvo={podeNa(perfil, 'mudarCmvAlvo', ficha.casa)}
         mudarAlvo={(v) => setEstado((s) => ({ ...s, cmvAlvo: { ...s.cmvAlvo, [ficha.casa]: v } }))} entradas={entradas} todas={todas} />}
     </div>
   );

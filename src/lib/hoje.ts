@@ -2,7 +2,7 @@ import { lerNumero, numero, percentualDaVenda, reais, type Semana } from './calc
 import { abaixoDoMinimo } from './compras';
 import { CASAS, casa as dadosCasa, daCasa, insumo as acharInsumo, insumosDa, META_FALTA, naCasa, PERIODO, type CasaId } from './dados';
 import type { Estado } from './estado';
-import { casaFixa, pode, tem, type Permissao } from './permissoes';
+import { pode, tem, type Permissao } from './permissoes';
 import { atrasada, nomeDoResponsavel, type Tarefa } from './tarefas';
 import { aCaminho, quantidade } from './transferencias';
 
@@ -102,7 +102,8 @@ function doDono(e: Estado, s: Semana, hoje: string): Pendencia[] {
 
 /** O que cada perfil precisa resolver hoje, na ordem em que aparece na tela. */
 export function pendencias(e: Estado, s: Semana, hoje: string): Pendencia[] {
-  const c = casaFixa(e.perfil);
+  /** A casa da pessoa, mesmo vendo as 3: o Hoje mostra o que ela resolve, e ela só muda a casa dela. */
+  const c = e.perfil.dono ? null : e.perfil.casa;
   const todas = e.perfil.dono ? doDono(e, s, hoje)
     : c ? (pode(e.perfil, 'criarTarefa') ? [...daCasaDoGerente(e, c, hoje), ...contas(e, hoje, c)] : [...daPessoa(e, c, hoje), ...contas(e, hoje, c)])
     : contas(e, hoje);
@@ -126,4 +127,4 @@ function daPessoa(e: Estado, c: CasaId, hoje: string): Pendencia[] {
 }
 
 /** Nome curto da casa do gerente, para o título da tela. */
-export const casaDoPerfil = (e: Estado) => { const c = casaFixa(e.perfil); return c ? dadosCasa(c).nome : null; };
+export const casaDoPerfil = (e: Estado) => { const c = e.perfil.dono ? null : e.perfil.casa; return c ? dadosCasa(c).nome : null; };

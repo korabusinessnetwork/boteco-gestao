@@ -11,10 +11,14 @@ import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 import { temaDa } from '../../shared/tema';
 import { AbasEstoque } from '../estoque/AbasEstoque';
+import { mudaNa } from '../../lib/permissoes';
 
-export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?: boolean; podeTrancar?: boolean }) {
+export function Contagem({ verPainel = true, podeTrancar: podeTrancarAqui = false }: { verPainel?: boolean; podeTrancar?: boolean }) {
   const [casa] = useCasa();
   const [estado, setEstado] = useEstado();
+  /** Gerente vê o estoque das 3 casas, mas só conta e tranca na dele. */
+  const soVer = !mudaNa(estado.perfil, casa);
+  const podeTrancar = podeTrancarAqui && !soVer;
   const [confirmar, dialogo] = useConfirmar();
   const semana = useSemana();
   const q = estado.contagem[casa] ?? {};
@@ -69,7 +73,7 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
           <p>{falta ? `Agora faltam ${reaisRedondos(falta)} em estoque ${naCasa(casa)}.` : `Nada faltando ${naCasa(casa)}.`}</p>
         </header>
         {verPainel && <Link className="botao como-link" to="/painel">Ver no painel</Link>}
-        <button type="button" className="botao claro" onClick={recomecar}>Fazer outra contagem</button>
+        {!soVer && <button type="button" className="botao claro" onClick={recomecar}>Fazer outra contagem</button>}
       </div>
     );
   }
@@ -81,10 +85,11 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
         <h1>{recontagem ? 'Recontar estoque' : 'Contar estoque'}</h1>
         <p>{dadosCasa(casa).nome}, fim do dia {DATA_FINAL}</p>
       </header>
-      {recontagem && <p className="aviso"><strong>O dono pediu recontagem.</strong> Conte de novo só {pedidos.length === 1 ? 'este item' : 'estes itens'}.</p>}
+      {soVer && <p className="aviso">Você vê o estoque {daCasa(casa)}. Contar e trancar, só {naCasa(estado.perfil.casa!)}.</p>}
+      {recontagem && !soVer && <p className="aviso"><strong>O dono pediu recontagem.</strong> Conte de novo só {pedidos.length === 1 ? 'este item' : 'estes itens'}.</p>}
       {aviso && <p className="aviso" role="status">{aviso}</p>}
-      {itens.length === 0 && <p className="aviso">Todos os itens para contar estão trancados. Destranque um para contar.</p>}
-      <ul className="itens">
+      {itens.length === 0 && !soVer && <p className="aviso">Todos os itens para contar estão trancados. Destranque um para contar.</p>}
+      {!soVer && <ul className="itens">
         {itens.map((i) => {
           const texto = q[i.id] ?? '';
           const n = lerNumero(texto);
@@ -104,7 +109,7 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
             </li>
           );
         })}
-      </ul>
+      </ul>}
       <section className="cadeado" aria-labelledby="titulo-cadeado">
         <h2 id="titulo-cadeado"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Trancados</h2>
         {trancados.length === 0 && <p>Nenhum item trancado {naCasa(casa)}.</p>}
@@ -130,16 +135,16 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
             <button type="button" className="botao claro" disabled={!paraTrancar} onClick={() => trava(itens.find((i) => i.id === paraTrancar)!)}>Trancar</button>
           </div>
         )}
-        {!podeTrancar && trancados.length > 0 && <p>Só quem tem a permissão Trancar e destrancar item muda.</p>}
+        {!podeTrancar && !soVer && trancados.length > 0 && <p>Só quem tem a permissão Trancar e destrancar item muda.</p>}
       </section>
-      <div className={itens.length > 4 ? "rodape fixo" : "rodape"}>
+      {!soVer && <div className={itens.length > 4 ? "rodape fixo" : "rodape"}>
         <p role="status">{faltam ? `${faltam === 1 ? 'Falta 1 item' : `Faltam ${faltam} itens`}. Se acabou, digite 0.` : 'Tudo contado. Depois de fechar, não dá para mudar.'}</p>
         <button type="button" className="botao" disabled={faltam > 0 || itens.length === 0} onClick={() => confirmar({
           titulo: `Fechar a contagem ${daCasa(casa)}?`,
           texto: `${itens.length === 1 ? '1 item contado' : `${itens.length} itens contados`}. Depois de fechar, não dá para mudar.`,
           acao: 'Fechar contagem', aoConfirmar: fechar,
         })}>Fechar contagem</button>
-      </div>
+      </div>}
       {dialogo}
     </div>
   );
