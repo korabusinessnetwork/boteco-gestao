@@ -127,6 +127,8 @@ Regras:
 ## Equipe
 - Turno de até 16 horas, podendo virar a madrugada.
 - O sistema mostra horas previstas por pessoa. Não é controle de ponto.
+- Com login, a escala é a da próxima semana, de segunda a domingo, e cada toque no turno grava na hora (ADR-008). Turno sem marca fica "a definir".
+- Tarefa para o gerente vai para quem for gerente da casa, sem apontar um login.
 
 ## Configurações (ADR-006)
 - Entra pela engrenagem do topo. Tem duas abas: **Pessoas** e **Cargos e permissões**.

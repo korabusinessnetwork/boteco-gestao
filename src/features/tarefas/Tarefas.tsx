@@ -4,6 +4,7 @@ import { somarDias } from '../../lib/compras';
 import { casa as dadosCasa, daCasa, HOJE } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { atrasada, lerTarefa, pedidaPor, nomeDoResponsavel, ordenar, podeApagar, responsaveis, type Tarefa } from '../../lib/tarefas';
+import { apagarTarefaNoBanco, criarTarefaNoBanco, marcarTarefaNoBanco } from '../../lib/banco/equipe';
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
@@ -26,15 +27,29 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
   const feitas = lista.filter((t) => t.feita);
   const atrasadas = abertas.filter((t) => atrasada(t, HOJE)).length;
   const deHoje = abertas.filter((t) => t.prazo === HOJE).length;
-  const perfil = estado.perfil.id;
+  // Com login, o dono tem o id do banco: aqui ele continua sendo "dono", que apaga qualquer tarefa.
+  const perfil = estado.banco && estado.perfil.dono ? 'dono' : estado.perfil.id;
+  const b = estado.banco;
+  const [falha, setFalha] = useState('');
+  /** Com login, grava antes; se o banco recusar, nada muda e o erro aparece. */
+  async function noBanco(f: () => Promise<string | null>): Promise<boolean> {
+    setFalha('');
+    if (!b) return true;
+    const e = await f(); if (e) { setFalha(e); setAviso(null); return false; }
+    return true;
+  }
 
-  const marcar = (id: string, feita: boolean) => setEstado((s) => ({ ...s, tarefas: s.tarefas.map((t) => (t.id === id ? { ...t, feita } : t)) }));
+  async function marcar(id: string, feita: boolean) {
+    if (!await noBanco(() => marcarTarefaNoBanco(id, feita))) return false;
+    setEstado((s) => ({ ...s, tarefas: s.tarefas.map((t) => (t.id === id ? { ...t, feita } : t)) }));
+    return true;
+  }
   function concluir(t: Tarefa) {
     confirmar({
       titulo: 'Marcar a tarefa como feita?',
       texto: `${t.titulo}, de ${nomeDoResponsavel(t, estado.escalas)}, prazo ${diaMes(t.prazo)}.`,
       acao: 'Marcar feita',
-      aoConfirmar: () => { marcar(t.id, true); setAviso({ texto: `Feita: ${t.titulo}.`, desfazer: t.id }); focarTitulo(); },
+      aoConfirmar: async () => { if (await marcar(t.id, true)) { setAviso({ texto: `Feita: ${t.titulo}.`, desfazer: t.id }); focarTitulo(); } },
     });
   }
   function apagar(t: Tarefa) {
@@ -42,7 +57,8 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
       titulo: 'Apagar a tarefa?',
       texto: `${t.titulo}, de ${nomeDoResponsavel(t, estado.escalas)}, prazo ${diaMes(t.prazo)}. Não dá para recuperar.`,
       acao: 'Apagar tarefa',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        if (!await noBanco(() => apagarTarefaNoBanco(t.id))) return;
         setEstado((s) => ({ ...s, tarefas: s.tarefas.filter((x) => x.id !== t.id) }));
         setAviso({ texto: `Tarefa apagada: ${t.titulo}.` }); focarTitulo();
       },
@@ -51,7 +67,7 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
   function criar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const r = lerTarefa(casa, f, perfil, HOJE, () => crypto.randomUUID());
+    const r = lerTarefa(casa, f, perfil, HOJE, () => crypto.randomUUID(), estado.escalas);
     if (typeof r === 'string') {
       const campo = r.startsWith('Escolha quem') ? 'responsavel' : r.includes('prazo') ? 'prazo' : 'titulo';
       (e.currentTarget.elements.namedItem(campo) as HTMLElement).focus();
@@ -62,7 +78,8 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
       titulo: `Criar tarefa para ${nomeDoResponsavel(r, estado.escalas)}?`,
       texto: `${r.titulo}, até ${diaMes(r.prazo)}.`,
       acao: 'Criar tarefa',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        if (!await noBanco(() => criarTarefaNoBanco(b!, r, estado.escalas[casa]))) return;
         setEstado((s) => ({ ...s, tarefas: [...s.tarefas, r] }));
         setAberto(false);
         setAviso({ texto: `Tarefa criada para ${nomeDoResponsavel(r, estado.escalas)}, até ${diaMes(r.prazo)}.` });
@@ -97,6 +114,7 @@ export function Tarefas({ podeCriar = true }: { podeCriar?: boolean }) {
           <button className="botao">Salvar tarefa</button>
         </form>
       )}
+      {falha && <p className="erro" role="alert">{falha}</p>}
       {aviso && (
         <p className="aviso com-acao" role="status">{aviso.texto}
           {aviso.desfazer && <button type="button" className="botao claro" onClick={() => { marcar(aviso.desfazer!, false); setAviso(null); }}>Desfazer</button>}

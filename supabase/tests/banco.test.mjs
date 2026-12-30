@@ -375,3 +375,26 @@ test('pedido feito: quem lança compra marca e tira, na casa que pode', async ()
   assert.equal(await afeta(U.gerB, 'delete from pedidos'), 0);
   assert.equal(await afeta(U.gerA, 'delete from pedidos'), 1);
 });
+test('escala: quem edita a escala muda só a da casa que pode; financeiro não vê', async () => {
+  const fa = (await db.query(`select id from funcionarios where casa_id='${A}'`)).rows[0].id;
+  const fb = (await db.query(`select id from funcionarios where casa_id='${B}'`)).rows[0].id;
+  await linhas(U.gerA, `insert into escala (tenant_id,casa_id,funcionario_id,dia,turno) values ('${T1}','${A}','${fa}','2027-01-04','noite')`);
+  await bloqueia(U.gerA, `insert into escala (tenant_id,casa_id,funcionario_id,dia,turno) values ('${T1}','${B}','${fb}','2027-01-04','dia')`);
+  await assert.rejects(() => linhas(U.gerA, `insert into escala (tenant_id,casa_id,funcionario_id,dia,turno) values ('${T1}','${A}','${fa}','2027-01-05','madrugada')`), /check/);
+  // Funcionário de outra casa não entra na escala desta.
+  await assert.rejects(() => db.exec(`insert into escala (tenant_id,casa_id,funcionario_id,dia,turno) values ('${T1}','${A}','${fb}','2027-01-05','dia')`), /foreign key/);
+  assert.equal(await afeta(U.gerA, `update escala set turno='folga' where funcionario_id='${fa}'`), 1);
+  assert.equal((await linhas(U.fin, 'select 1 from escala')).length, 0);
+  assert.equal((await linhas(U.gerB, 'select 1 from escala')).length, 0);
+  assert.equal((await linhas(U.dono2, 'select 1 from escala')).length, 0);
+  await db.exec('delete from escala');
+});
+test('tarefa para o gerente da casa: um responsável só', async () => {
+  const fa = (await db.query(`select id from funcionarios where casa_id='${A}'`)).rows[0].id;
+  const [t] = await linhas(U.gerA, `insert into tarefas (tenant_id,casa_id,titulo,prazo,responsavel_gerente) values ('${T1}','${A}','Limpar a chopeira','2027-01-10',true) returning id`);
+  await assert.rejects(() => linhas(U.gerA, `insert into tarefas (tenant_id,casa_id,titulo,prazo,responsavel_gerente,responsavel_funcionario_id) values ('${T1}','${A}','Duas pessoas','2027-01-10',true,'${fa}')`), /tarefas_um_responsavel/);
+  await assert.rejects(() => linhas(U.gerA, `insert into tarefas (tenant_id,casa_id,titulo,prazo) values ('${T1}','${A}','Ninguém','2027-01-10')`), /tarefas_um_responsavel/);
+  await linhas(U.gerA, `select marcar_tarefa('${t.id}', true)`);
+  assert.ok((await db.query(`select concluida_em from tarefas where id='${t.id}'`)).rows[0].concluida_em);
+  await db.exec(`delete from tarefas where id='${t.id}'`);
+});

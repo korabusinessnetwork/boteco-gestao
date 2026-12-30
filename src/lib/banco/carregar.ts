@@ -6,6 +6,9 @@ import { lerCargos } from './cargos';
 import { lerContas } from './contas';
 import { lerEstoque } from './estoque';
 import { lerMovimentos } from './movimentos';
+import { lerEquipe } from './equipe';
+import type { Perfil } from '../permissoes';
+import { definirSemanaDaEscala, HOJE } from '../dados';
 import type { Conta } from '../dados';
 
 /** Estoque: catálogo, contagens, cadeado, recontagem e perdas. Relido depois de fechar uma contagem. */
@@ -20,13 +23,15 @@ export async function carregarEstoque(banco: Banco, contas: Conta[]): Promise<Pa
   return { contados: e.contados, trancados: e.trancados, recontagens: e.recontagens, perdas: e.perdas, fechadas: e.fechadas, contagem: {}, vendas: {}, ...m };
 }
 
-export async function carregarDoBanco(tenant: string): Promise<Partial<Estado> | string> {
+export async function carregarDoBanco(tenant: string, perfil: Perfil): Promise<Partial<Estado> | string> {
   const banco = await lerCasas(tenant);
   if (typeof banco === 'string') return banco;
   const [contas, cargos] = await Promise.all([lerContas(banco), lerCargos(banco)]);
   if (typeof contas === 'string') return contas;
   if (typeof cargos === 'string') return cargos;
-  const estoque = await carregarEstoque(banco, contas.contas);
+  definirSemanaDaEscala(HOJE);
+  const [estoque, equipe] = await Promise.all([carregarEstoque(banco, contas.contas), lerEquipe(banco, perfil)]);
+  if (typeof equipe === 'string') return equipe;
   if (typeof estoque === 'string') return estoque;
-  return { banco, contas: contas.contas, fixas: contas.fixas, cargos, ...estoque };
+  return { banco, contas: contas.contas, fixas: contas.fixas, cargos, ...estoque, ...equipe };
 }

@@ -41,7 +41,7 @@ export function Portao({ children }: { children: ReactNode }) {
       const perfil = r.acesso && perfilDoAcesso(r.acesso);
       if (!r.acesso || !perfil || semCasa(perfil)) { setEtapa('sem-acesso'); return; }
       definirHoje();
-      const dados = await carregarDoBanco(r.acesso.tenant_id);
+      const dados = await carregarDoBanco(r.acesso.tenant_id, perfil);
       if (!vivo) return;
       if (typeof dados === 'string') { setErro(dados); setEtapa('erro'); return; }
       setEstado((s) => ({ ...s, ...dados, perfil, casa: perfil.casa ?? s.casa }));

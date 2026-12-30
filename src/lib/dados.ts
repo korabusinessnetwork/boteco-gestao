@@ -210,8 +210,24 @@ export const CONTAS: Conta[] = [
 export interface ContaFixa { id: string; casa: CasaId; nome: string; valor: number; dia: number; lancadaAte: string }
 export const FIXAS: ContaFixa[] = [{ id: 'f1', casa: 'pizzaria', nome: 'Aluguel', valor: 6500, dia: 22, lancadaAte: '2026-12-01' }];
 
-export interface Pessoa { nome: string; funcao: string; turnos: Turno[] }
-export const DIAS = ['Seg 21', 'Ter 22', 'Qua 23', 'Qui 24', 'Sex 25', 'Sáb 26', 'Dom 27'];
+/** Com login, `id` é o funcionário no banco. */
+export interface Pessoa { id?: string; nome: string; funcao: string; turnos: Turno[] }
+export let DIAS = ['Seg 21', 'Ter 22', 'Qua 23', 'Qui 24', 'Sex 25', 'Sáb 26', 'Dom 27'];
+/** Semana da escala, por extenso, e as datas de cada dia (só com login). */
+export let SEMANA_ESCALA = '21 a 27 de dezembro';
+export let DATAS_ESCALA: string[] = [];
+/** Com login: a escala é a da próxima semana, de segunda a domingo. */
+export function definirSemanaDaEscala(hoje: string) {
+  const d = new Date(`${hoje}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + (((8 - d.getUTCDay()) % 7) || 7));
+  const nomes = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  DATAS_ESCALA = nomes.map((_, i) => { const x = new Date(d); x.setUTCDate(d.getUTCDate() + i); return x.toISOString().slice(0, 10); });
+  DIAS = DATAS_ESCALA.map((x, i) => `${nomes[i]} ${Number(x.slice(8, 10))}`);
+  const mes = (x: string) => MES[Number(x.slice(5, 7)) - 1];
+  const [a, z] = [DATAS_ESCALA[0], DATAS_ESCALA[6]];
+  SEMANA_ESCALA = mes(a) === mes(z) ? `${Number(a.slice(8, 10))} a ${Number(z.slice(8, 10))} de ${mes(z)}`
+    : `${Number(a.slice(8, 10))} de ${mes(a)} a ${Number(z.slice(8, 10))} de ${mes(z)}`;
+}
 const T: Record<string, Turno> = { d: 'dia', n: 'noite', f: 'folga', x: 'fechado', '?': 'definir' };
 const pessoa = (nome: string, funcao: string, s: string): Pessoa => ({ nome, funcao, turnos: [...s].map((c) => T[c]) });
 export const ESCALAS: Record<CasaId, Pessoa[]> = {

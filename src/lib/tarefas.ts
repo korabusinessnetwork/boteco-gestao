@@ -31,8 +31,8 @@ export const ordenar = (lista: Tarefa[]) =>
  * Valida o que foi preenchido e devolve a tarefa nova, ou a mensagem de erro em texto.
  * Prevenir o erro: prazo antes de hoje não entra, e só aceita quem é da casa.
  */
-export function lerTarefa(casa: CasaId, dados: Record<string, string>, pediu: string, hoje: string, novoId: () => string): Tarefa | string {
-  const validos = responsaveis(casa).map((r) => r.valor);
+export function lerTarefa(casa: CasaId, dados: Record<string, string>, pediu: string, hoje: string, novoId: () => string, escalas: Record<CasaId, Pessoa[]> = ESCALAS): Tarefa | string {
+  const validos = responsaveis(casa, escalas).map((r) => r.valor);
   const Formulario = z.object({
     titulo: z.string().trim().min(3, 'Escreva o que precisa ser feito, como "Limpar a chopeira".').max(120, 'O texto passa de 120 caracteres. Resuma.'),
     responsavel: z.string().refine((v) => validos.includes(v), 'Escolha quem faz.'),
