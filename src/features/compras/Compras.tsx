@@ -4,6 +4,7 @@ import { abaixoDoMinimo, contaDaEntrada, lerEntrada, novaEntrada, somarDias, sug
 import { avisoDeTrancado, estaTrancado } from '../../lib/cadeado';
 import { casa as dadosCasa, HOJE, insumo as acharInsumo, naCasa, type Insumo } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
+import { pedirNoBanco, receberNoBanco } from '../../lib/banco/movimentos';
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
 import { SeletorCasa } from '../../shared/SeletorCasa';
@@ -23,7 +24,13 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
   /** "6 × barril de 30 L" ou, quando a embalagem é a própria unidade, "12 kg". */
   const emEmbalagens = (i: Insumo, n: number) => (i.compra.fator === 1 ? `${numero(n)} ${unidadeDe(i, n)}` : `${numero(n)} × ${minuscula(i.compra.embalagem)}`);
 
-  const marcarComprado = (i: Insumo) => setEstado((s) => ({ ...s, comprados: [...s.comprados, chave(i)] }));
+  const [falha, setFalha] = useState('');
+  const b = estado.banco;
+  async function marcarComprado(i: Insumo) {
+    setFalha('');
+    if (b) { const e = await pedirNoBanco(b, i.casa, i.id); if (e) return setFalha(e); }
+    setEstado((s) => ({ ...s, comprados: [...s.comprados, chave(i)] }));
+  }
   function lancar(e: FormEvent<HTMLFormElement>, i: Insumo) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -42,12 +49,21 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
       aoConfirmar: () => receber(i, entrada),
     });
   }
-  function receber(i: Insumo, entrada: ReturnType<typeof novaEntrada>) {
+  async function receber(i: Insumo, entrada: ReturnType<typeof novaEntrada>) {
+    const conta = entrada.comConta ? contaDaEntrada(entrada, HOJE, crypto.randomUUID()) : null;
+    setFalha('');
+    if (b) {
+      const e = await receberNoBanco(b, entrada, conta);
+      // Sem a conta, a compra já entrou: segue e avisa.
+      if (e && !e.startsWith('A compra entrou')) return setErro(e);
+      if (e) { setFalha(e); entrada = { ...entrada, comConta: false }; }
+    }
+    const criada = entrada.comConta ? conta : null;
     setEstado((s) => ({
       ...s,
       entradas: [...s.entradas, entrada],
       comprados: s.comprados.filter((k) => k !== chave(i)),
-      contas: entrada.comConta ? [...s.contas, contaDaEntrada(entrada, HOJE, crypto.randomUUID())] : s.contas,
+      contas: criada ? [...s.contas, criada] : s.contas,
     }));
     setAberto(null); setErro(''); focarTitulo();
   }
@@ -59,6 +75,7 @@ export function Compras({ podeEditar = true }: { podeEditar?: boolean }) {
         <h1>{lista.length ? `${lista.length} ${lista.length === 1 ? 'item abaixo' : 'itens abaixo'} do mínimo` : 'Nada abaixo do mínimo'}</h1>
         <p>{dadosCasa(casa).nome}. Saldo pela última contagem mais o que já chegou.</p>
       </header>
+      {falha && <p className="erro" role="alert">{falha}</p>}
       {lista.length > 0 && (
         <ul className="compras">
           {lista.map(({ insumo: i, saldo }) => {

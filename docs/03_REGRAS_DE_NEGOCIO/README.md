@@ -174,6 +174,8 @@ Regras:
 - Uma contagem por casa por dia. Fechada, não reabre.
 - Recontagem: o dono pede por item. O gerente conta de novo só esses itens, e a correção vale na última contagem fechada.
 - A semana do painel vai da penúltima à última contagem fechada da casa.
+- Pedido feito ao fornecedor fica gravado até a mercadoria chegar. A chegada grava a compra e, se marcada, a conta a pagar em 7 dias, na categoria insumos.
+- A transferência é confirmada pelo banco, que grava o dia da chegada.
 
 ## Cadeado do estoque
 - Item trancado não muda de quantidade até alguém destrancar (pedido do Matheus, 27/12/2026).

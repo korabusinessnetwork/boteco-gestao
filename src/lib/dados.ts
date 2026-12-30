@@ -183,7 +183,7 @@ export const HISTORICO: Record<CasaId, number[]> = {
 };
 
 /** `fixa` liga a conta à conta fixa que a lançou. `pagaEm` é o dia do pagamento. */
-export interface Conta { id: string; nome: string; casa: CasaId; vencimento: string; valor: number; paga: boolean; pagaEm?: string; fixa?: string }
+export interface Conta { id: string; nome: string; casa: CasaId; vencimento: string; valor: number; paga: boolean; pagaEm?: string; fixa?: string; /** Com login: a compra que gerou a conta. */ compra?: string }
 const conta = (id: string, casaId: CasaId, nome: string, vencimento: string, valor: number): Conta =>
   ({ id, casa: casaId, nome, vencimento, valor, paga: false });
 export const CONTAS: Conta[] = [

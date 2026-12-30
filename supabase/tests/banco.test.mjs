@@ -365,3 +365,13 @@ test('recontagem: o dono pede, o gerente conta de novo só o pedido, na última 
   assert.equal(await afeta(U.gerA, `update contagem_itens set quantidade=1 where contagem_id='${ULT}'`), 0);
   await db.exec(`delete from contagem_itens where contagem_id in ('${ANT}','${ULT}'); delete from contagens where id in ('${ANT}','${ULT}')`);
 });
+test('pedido feito: quem lança compra marca e tira, na casa que pode', async () => {
+  await linhas(U.gerA, `insert into pedidos (tenant_id,casa_id,insumo_id) values ('${T1}','${A}','${CARNE}')`);
+  await bloqueia(U.gerA, `insert into pedidos (tenant_id,casa_id,insumo_id) values ('${T1}','${B}','${CARNE}')`);
+  await bloqueia(U.fin, `insert into pedidos (tenant_id,casa_id,insumo_id) values ('${T1}','${A}','${CHOPP}')`);
+  assert.equal((await linhas(U.fin, 'select 1 from pedidos')).length, 1);
+  assert.equal((await linhas(U.gerB, 'select 1 from pedidos')).length, 0);
+  assert.equal((await linhas(U.dono2, 'select 1 from pedidos')).length, 0);
+  assert.equal(await afeta(U.gerB, 'delete from pedidos'), 0);
+  assert.equal(await afeta(U.gerA, 'delete from pedidos'), 1);
+});

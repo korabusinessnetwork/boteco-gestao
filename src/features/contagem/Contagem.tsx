@@ -65,7 +65,7 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
       ? await banco.recontarNoBanco(b, casa, Object.fromEntries(itens.map((i) => [i.id, novos[i.id]])))
       : await banco.fecharContagemNoBanco(b, casa, novos);
     if (erro) { setSalvando(false); return setFalha(erro); }
-    const e = await carregarEstoque(b);
+    const e = await carregarEstoque(b, estado.contas);
     setSalvando(false);
     if (typeof e === 'string') return setFalha(`A contagem foi salva, mas não deu para atualizar a tela. ${e}`);
     setEstado((s) => ({ ...s, ...e, fechadas: [...new Set([...(e.fechadas ?? []), casa])], atualizadas: s.atualizadas.includes(casa) ? s.atualizadas : [...s.atualizadas, casa] }));

@@ -5,6 +5,7 @@ import { avisoDeTrancado, estaTrancado, primeiroTrancado } from '../../lib/cadea
 import { casa as dadosCasa, daCasa, HOJE, insumo as acharInsumo, naCasa, type CasaId, type Transferencia } from '../../lib/dados';
 import { useCasa, useEstado } from '../../lib/estado';
 import { aCaminho, destinosDe, diferenca, emComum, lerChegada, lerEnvio, minuscula, quantidade, recebidas } from '../../lib/transferencias';
+import { cancelarNoBanco, enviarNoBanco, receberTransferenciaNoBanco } from '../../lib/banco/movimentos';
 import { useConfirmar } from '../../shared/Confirmar';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 import { temaDa } from '../../shared/tema';
@@ -57,7 +58,8 @@ export function Transferir() {
       titulo: `Enviar ${descrever(r)} ${paraCasa(r.destino)}?`,
       texto: `Sai do saldo ${daCasa(casa)} agora, de ${quantidade(i, antes)} para ${quantidade(i, depois)}. Entra ${naCasa(r.destino)} quando o gerente de lá confirmar a chegada.`,
       acao: 'Enviar',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        if (estado.banco) { const e2 = await enviarNoBanco(estado.banco, r); if (e2) { setAviso(''); return setErro(e2); } }
         setEstado((s) => ({ ...s, transferencias: [...s.transferencias, r] }));
         setAviso(`Enviado: ${descrever(r)} ${paraCasa(r.destino)}. O saldo ${daCasa(casa)} agora é ${quantidade(i, depois)}.`);
         form.current?.reset(); setDestino(''); setInsumoId('');
@@ -73,7 +75,8 @@ export function Transferir() {
       texto: `Ia ${paraCasa(t.destino)}. Volta para o saldo ${daCasa(casa)}: de ${quantidade(i, saldoDe(t.insumo, casa))} para ${quantidade(i, saldoDe(t.insumo, casa, sem))}.`,
       acao: 'Cancelar envio',
       voltar: 'Manter envio',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        if (estado.banco) { const e2 = await cancelarNoBanco(t.id); if (e2) { setAviso(''); return setErro(e2); } }
         setEstado((s) => ({ ...s, transferencias: s.transferencias.filter((x) => x.id !== t.id) }));
         setAviso(`Envio cancelado. ${descrever(t).replace(/^./, (l) => l.toUpperCase())} voltou para o saldo ${daCasa(casa)}.`);
       },
@@ -94,7 +97,8 @@ export function Transferir() {
       titulo: `Confirmar a chegada de ${descrever(t, r)}?`,
       texto: `Saíram ${quantidade(i, t.qtd)} ${daCasa(t.origem)}. ${d === 0 ? 'Chegou tudo.' : d < 0 ? `Chegaram ${quantidade(i, -d)} a menos, e a diferença fica registrada para o dono.` : `Confira o número: chegaram ${quantidade(i, d)} a mais do que foi enviado.`} Depois de confirmar, não dá para mudar.`,
       acao: 'Confirmar chegada',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        if (estado.banco) { const e2 = await receberTransferenciaNoBanco(estado.banco, t, r); if (e2) return setErroChegada(e2); }
         setEstado((s) => ({ ...s, transferencias: s.transferencias.map((x) => (x.id === t.id ? feito : x)) }));
         setRecebendo(null);
         setAviso(`Chegada confirmada. O saldo de ${minuscula(i.nome)} ${daCasa(casa)} agora é ${quantidade(i, saldoDe(t.insumo, casa, ts.map((x) => (x.id === t.id ? feito : x))))}.`);

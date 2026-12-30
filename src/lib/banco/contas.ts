@@ -8,7 +8,7 @@ const competencia = (vencimento: string) => `${vencimento.slice(0, 7)}-01`;
 
 export async function lerContas(b: Banco): Promise<{ contas: Conta[]; fixas: ContaFixa[] } | string> {
   const [c, f] = await Promise.all([
-    db().from('contas_pagar').select('id, casa_id, descricao, valor, vencimento, pago_em, conta_fixa_id').eq('tenant_id', b.tenant),
+    db().from('contas_pagar').select('id, casa_id, descricao, valor, vencimento, pago_em, conta_fixa_id, compra_id').eq('tenant_id', b.tenant),
     db().from('contas_fixas').select('id, casa_id, descricao, valor, dia_vencimento, lancada_ate').eq('tenant_id', b.tenant),
   ]);
   if (c.error) return fraseDoBanco(c.error);
@@ -17,7 +17,7 @@ export async function lerContas(b: Banco): Promise<{ contas: Conta[]; fixas: Con
   return {
     contas: (c.data ?? []).filter((x) => casa(x.casa_id)).map((x) => ({
       id: x.id, nome: x.descricao, casa: casa(x.casa_id)!, valor: Number(x.valor), vencimento: x.vencimento,
-      paga: x.pago_em !== null, ...(x.pago_em ? { pagaEm: x.pago_em } : {}), ...(x.conta_fixa_id ? { fixa: x.conta_fixa_id } : {}),
+      paga: x.pago_em !== null, ...(x.pago_em ? { pagaEm: x.pago_em } : {}), ...(x.conta_fixa_id ? { fixa: x.conta_fixa_id } : {}), ...(x.compra_id ? { compra: x.compra_id } : {}),
     })),
     fixas: (f.data ?? []).filter((x) => casa(x.casa_id)).map((x) => ({
       id: x.id, nome: x.descricao, casa: casa(x.casa_id)!, valor: Number(x.valor), dia: x.dia_vencimento, lancadaAte: x.lancada_ate ?? '',
@@ -27,7 +27,7 @@ export async function lerContas(b: Banco): Promise<{ contas: Conta[]; fixas: Con
 
 const linha = (b: Banco, c: Conta) => ({
   id: c.id, tenant_id: b.tenant, casa_id: idDaCasa(b, c.casa), descricao: c.nome, categoria: CATEGORIA, valor: c.valor,
-  competencia: competencia(c.vencimento), vencimento: c.vencimento, pago_em: c.pagaEm ?? null, conta_fixa_id: c.fixa ?? null,
+  competencia: competencia(c.vencimento), vencimento: c.vencimento, pago_em: c.pagaEm ?? null, conta_fixa_id: c.fixa ?? null, compra_id: c.compra ?? null,
 });
 
 export const inserirConta = (b: Banco, c: Conta) => gravar(() => db().from('contas_pagar').insert(linha(b, c)));
