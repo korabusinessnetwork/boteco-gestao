@@ -35,8 +35,14 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
 - [x] **Cadeado do estoque**: item trancado não muda de quantidade. Feito na demo e no banco
 - [x] Banco: `cargos`, `itens_trancados`, políticas por permissão, trigger de dono ativo e função `criar-login` no servidor (`supabase/migrations/20261227_cargos_permissoes.sql`)
 - [x] Login real: entrar, criar a senha no primeiro acesso, menu e ações pelo cargo no banco. Na branch `claude/busy-edison-einj0z`
-- [ ] Ligar as telas ao banco: estoque, compras, contas, equipe, Configurações e cadeado lendo e gravando no Supabase
-- [ ] Criar login pelo app (Pessoas chamando a função `criar-login`) e redefinir senha esquecida
+- [x] Ligar as telas ao banco: estoque, compras, transferências, contas, escala, tarefas, Configurações e cadeado lendo e gravando no Supabase (ADR-007 e ADR-008). Na branch
+- [ ] Ligar ao banco o que ficou de fora: ficha técnica, importar vendas e o histórico de vendas do painel. Com login, o catálogo de pratos e as vendas vêm vazios
+- [ ] Segredo `APP_ORIGIN` da função `criar-login` no painel do Supabase, com o endereço do app com banco. Sem ele, o navegador recusa a chamada
+- [ ] Cadastro de pessoa nova na escala pela tela (hoje entra só pelo banco)
+- [ ] Transferência entre casas com fator de unidade diferente para o mesmo insumo: a diferença enviada menos recebida mistura as unidades
+- [ ] Tarefa no banco: mostrar quem pediu pelo nome (hoje toda tarefa de outra pessoa aparece como "pelo gerente") e achar o responsável pelo id, não pelo nome
+- [x] Criar login pelo app (Pessoas chamando a função `criar-login`). Na branch
+- [ ] Redefinir senha esquecida e trocar o e-mail de um login
 - [ ] Troca obrigatória da senha provisória no primeiro acesso
 
 ## Antes de entrar dado real

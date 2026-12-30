@@ -12,6 +12,8 @@ export interface Banco {
   ultima: Partial<Record<CasaId, { id: string; data: string }>>;
   /** Login de quem entrou, para saber quais tarefas ele criou. */
   usuario: string;
+  /** "casa/insumo" com linha na última contagem fechada. */
+  naUltima: Set<string>;
 }
 
 export const db = () => supabase!;
@@ -19,6 +21,7 @@ export const db = () => supabase!;
 /** Erro do banco em frase para o gerente. Os códigos vêm das funções e travas do banco (supabase/migrations). */
 export function fraseDoBanco(e: Pick<PostgrestError, 'code' | 'message'>): string {
   const m = e.message ?? '';
+  if (e.code === 'NADA_APAGADO') return m;
   if (m.startsWith('CONTA_PAGA')) return 'Essa conta já foi paga. Desfaça o pagamento antes de mudar.';
   if (m.startsWith('ITEM_TRANCADO')) return 'Esse item está trancado. Peça a quem pode destrancar antes de mudar a quantidade.';
   if (m.startsWith('ULTIMO_DONO')) return 'O grupo precisa de pelo menos um dono ativo.';
@@ -32,6 +35,18 @@ export function fraseDoBanco(e: Pick<PostgrestError, 'code' | 'message'>): strin
   if (e.code === '23505') return 'Isso já existe. Confira a lista.';
   if (m.toLowerCase().includes('fetch')) return 'Sem conexão com o servidor. Confira a internet e tente de novo.';
   return 'Não deu para salvar. Tente de novo.';
+}
+
+/**
+ * Apaga e confere que apagou. O banco não dá erro quando a política esconde a linha
+ * (já recebida em outro aparelho, já apagada): sem linha apagada, a tela não muda.
+ */
+export function apagarUm(f: () => PromiseLike<{ error: PostgrestError | null; data: unknown[] | null }>, frase: string): Promise<string | null> {
+  return gravar(async () => {
+    const r = await f();
+    if (r.error) return r;
+    return { error: r.data?.length ? null : ({ code: 'NADA_APAGADO', message: frase, details: '', hint: '', name: 'PostgrestError' } as PostgrestError) };
+  });
 }
 
 /** Roda a gravação e devolve a frase de erro, ou null se deu certo. */
@@ -49,7 +64,7 @@ export async function lerCasas(tenant: string): Promise<Banco | string> {
   const { data, error } = await db().from('casas').select('id, codigo').eq('tenant_id', tenant).eq('ativa', true);
   if (error) return fraseDoBanco(error);
   const s = await db().auth.getSession();
-  const b: Banco = { tenant, casaId: {}, casaDe: {}, insumoId: {}, fator: {}, ultima: {}, usuario: s.data.session?.user.id ?? '' };
+  const b: Banco = { tenant, casaId: {}, casaDe: {}, insumoId: {}, fator: {}, ultima: {}, naUltima: new Set(), usuario: s.data.session?.user.id ?? '' };
   for (const c of data ?? []) {
     const id = CASAS.find((x) => x.id === c.codigo)?.id;
     if (id) { b.casaId[id] = c.id; b.casaDe[c.id] = id; }

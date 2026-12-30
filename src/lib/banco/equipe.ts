@@ -2,7 +2,7 @@
 import { CASAS, DATAS_ESCALA, type CasaId, type Pessoa, type Turno } from '../dados';
 import type { Perfil } from '../permissoes';
 import type { Tarefa } from '../tarefas';
-import { db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
+import { apagarUm, db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
 
 export interface Equipe { escalas: Record<CasaId, Pessoa[]>; tarefas: Tarefa[] }
 
@@ -47,4 +47,4 @@ export function criarTarefaNoBanco(b: Banco, t: Tarefa, equipe: Pessoa[]) {
   }));
 }
 export const marcarTarefaNoBanco = (id: string, feita: boolean) => gravar(() => db().rpc('marcar_tarefa', { p_id: id, p_feita: feita }));
-export const apagarTarefaNoBanco = (id: string) => gravar(() => db().from('tarefas').delete().eq('id', id));
+export const apagarTarefaNoBanco = (id: string) => apagarUm(() => db().from('tarefas').delete().eq('id', id).select('id'), 'Essa tarefa não está mais na lista. Recarregue a página.');

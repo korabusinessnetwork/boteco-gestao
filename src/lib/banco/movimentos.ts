@@ -2,7 +2,7 @@
 import type { Entrada } from '../compras';
 import { HOJE, type CasaId, type Conta, type Insumo, type Transferencia } from '../dados';
 import { chaveDoItem } from '../cadeado';
-import { db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
+import { apagarUm, db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
 import { fatorDe, idDoInsumo } from './estoque';
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
@@ -87,7 +87,7 @@ export async function enviarNoBanco(b: Banco, t: Transferencia): Promise<string 
   if (e2) await db().from('transferencias').delete().eq('id', t.id);
   return e2;
 }
-export const cancelarNoBanco = (id: string) => gravar(() => db().from('transferencias').delete().eq('id', id));
+export const cancelarNoBanco = (id: string) => apagarUm(() => db().from('transferencias').delete().eq('id', id).select('id'), 'Esse envio já foi recebido na outra casa e não dá mais para cancelar. Recarregue a página.');
 /** Confirma a chegada pelo banco, que grava o dia e confere a permissão do destino. */
 export const receberTransferenciaNoBanco = (b: Banco, t: Transferencia, recebida: number) =>
   gravar(() => db().rpc('confirmar_transferencia', { p_id: t.id, p_itens: { [idDoInsumo(b, t.insumo)]: paraBase(b, t.destino, t.insumo, recebida) } }));

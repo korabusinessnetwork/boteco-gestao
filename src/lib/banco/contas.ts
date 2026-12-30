@@ -1,6 +1,6 @@
 // Contas a pagar e contas fixas no banco (docs/03, Financeiro). A tela segue usando Conta e ContaFixa.
 import type { CasaId, Conta, ContaFixa } from '../dados';
-import { db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
+import { apagarUm, db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
 
 /** O app ainda não pede categoria: no banco a conta entra como "outros". */
 const CATEGORIA = 'outros';
@@ -33,7 +33,7 @@ const linha = (b: Banco, c: Conta) => ({
 export const inserirConta = (b: Banco, c: Conta) => gravar(() => db().from('contas_pagar').insert(linha(b, c)));
 export const editarConta = (c: Pick<Conta, 'id' | 'nome' | 'valor' | 'vencimento'>) =>
   gravar(() => db().from('contas_pagar').update({ descricao: c.nome, valor: c.valor, vencimento: c.vencimento, competencia: competencia(c.vencimento) }).eq('id', c.id));
-export const apagarConta = (id: string) => gravar(() => db().from('contas_pagar').delete().eq('id', id));
+export const apagarConta = (id: string) => apagarUm(() => db().from('contas_pagar').delete().eq('id', id).select('id'), 'Essa conta não está mais na lista. Recarregue a página.');
 export const marcarPaga = (id: string, pagaEm: string | null) => gravar(() => db().from('contas_pagar').update({ pago_em: pagaEm }).eq('id', id));
 
 /** Cadastra a fixa e a primeira conta dela. */
@@ -42,7 +42,11 @@ export async function inserirFixa(b: Banco, f: ContaFixa, primeira: Conta) {
     id: f.id, tenant_id: b.tenant, casa_id: idDaCasa(b, f.casa), descricao: f.nome, categoria: CATEGORIA, valor: f.valor,
     dia_vencimento: f.dia, lancada_ate: f.lancadaAte,
   }));
-  return erro ?? inserirConta(b, primeira);
+  if (erro) return erro;
+  // Sem a primeira conta, a fixa sai: senão o mês ficaria marcado como lançado e a conta nunca viria.
+  const erro2 = await inserirConta(b, primeira);
+  if (erro2) await db().from('contas_fixas').delete().eq('id', f.id);
+  return erro2;
 }
 /** Parar a fixa: os próximos meses não entram. A conta já lançada fica e perde o vínculo (on delete set null). */
 export const pararFixa = (id: string) => gravar(() => db().from('contas_fixas').delete().eq('id', id));

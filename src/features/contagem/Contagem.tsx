@@ -4,7 +4,7 @@ import { minuscula } from '../../lib/transferencias';
 import { fecharContagem, itensParaContar } from '../../lib/contagem';
 import { useState } from 'react';
 import { alternarTrava, estaTrancado } from '../../lib/cadeado';
-import { DATA_FINAL, casa as dadosCasa, daCasa, insumosDa, naCasa, type Insumo } from '../../lib/dados';
+import { DATA_FINAL, definirHoje, casa as dadosCasa, daCasa, insumosDa, naCasa, type Insumo } from '../../lib/dados';
 import { useConfirmar } from '../../shared/Confirmar';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
@@ -60,7 +60,11 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
     if (!b) return fecharNaMemoria();
     setFalha(''); setSalvando(true);
     const digitado = Object.fromEntries(itens.map((i) => [i.id, q[i.id] ?? '']));
-    const novos = fecharContagem(estado.contados, casa, digitado, estado.trancados)[casa];
+    const fechados = fecharContagem(estado.contados, casa, digitado, estado.trancados)[casa];
+    // Item trancado sem contagem anterior não vai: o banco recusaria o 0, e trancado não muda.
+    const novos = Object.fromEntries(Object.entries(fechados).filter(([k]) => !estaTrancado(estado.trancados, casa, k) || b.naUltima.has(`${casa}/${k}`)));
+    // Com o app aberto desde ontem, a data é a de agora.
+    if (!recontagem) definirHoje();
     const erro = recontagem
       ? await banco.recontarNoBanco(b, casa, Object.fromEntries(itens.map((i) => [i.id, novos[i.id]])))
       : await banco.fecharContagemNoBanco(b, casa, novos);
@@ -68,7 +72,7 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
     const e = await carregarEstoque(b, estado.contas);
     setSalvando(false);
     if (typeof e === 'string') return setFalha(`A contagem foi salva, mas não deu para atualizar a tela. ${e}`);
-    setEstado((s) => ({ ...s, ...e, fechadas: [...new Set([...(e.fechadas ?? []), casa])], atualizadas: s.atualizadas.includes(casa) ? s.atualizadas : [...s.atualizadas, casa] }));
+    setEstado((s) => ({ ...s, ...e, atualizadas: s.atualizadas.includes(casa) ? s.atualizadas : [...s.atualizadas, casa] }));
     focarTitulo();
   }
   const fecharNaMemoria = () => (setEstado((s) => {

@@ -4,7 +4,7 @@ import type { Contados } from '../calculos';
 import { CASAS, HOJE, type CasaId, type Insumo, type Motivo, type Perda } from '../dados';
 import { chaveDoItem } from '../cadeado';
 import type { Recontagem } from '../contagem';
-import { db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
+import { apagarUm, db, fraseDoBanco, gravar, idDaCasa, type Banco } from './base';
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 /** Fator da unidade da tela para a unidade base, por "casa/insumo". */
@@ -89,6 +89,8 @@ export async function lerEstoque(b: Banco): Promise<Estoque | string> {
     });
   }
   insumos.sort((a, b2) => a.nome.localeCompare(b2.nome, 'pt-BR'));
+  // Quais itens têm linha na última contagem: item trancado sem linha não pode ir com 0.
+  b.naUltima = new Set(insumos.filter((i) => itens.data!.some((x) => x.contagem_id === porCasa[i.casa]?.[0]?.id && x.insumo_id === b.insumoId[i.id])).map((i) => `${i.casa}/${i.id}`));
 
   const contados = { pizzaria: {}, boteco: {}, cafe: {} } as Contados;
   for (const i of insumos) contados[i.casa][i.id] = i.contado;
@@ -96,21 +98,23 @@ export async function lerEstoque(b: Banco): Promise<Estoque | string> {
   const trancados = (tr.data ?? []).map(par).filter((p) => p.casa && p.insumo).map((p) => chaveDoItem(p.casa!, p.insumo));
   const recontagens = (rc.data ?? []).map(par).filter((p) => p.casa && p.insumo) as Recontagem[];
 
-  // Perdas lançadas depois da contagem inicial de cada casa.
-  const perdasLidas = desde
-    ? await db().from('perdas').select('id, lancamento, casa_id, insumo_id, data, quantidade, motivo, observacao').eq('tenant_id', b.tenant).gt('data', desde)
-    : { data: [], error: null };
+  // Perdas lançadas depois da contagem inicial de cada casa. Casa com uma contagem só: depois dela. Sem contagem: todas.
+  const inicioDe = (k: CasaId) => porCasa[k]?.[1]?.data ?? porCasa[k]?.[0]?.data ?? '';
+  const menorInicio = CASAS.map((c) => inicioDe(c.id)).sort()[0];
+  const consultaPerdas = db().from('perdas').select('id, lancamento, casa_id, insumo_id, data, quantidade, motivo, observacao').eq('tenant_id', b.tenant);
+  const perdasLidas = await (menorInicio ? consultaPerdas.gt('data', menorInicio) : consultaPerdas);
   if (perdasLidas.error) return fraseDoBanco(perdasLidas.error);
   const perdas: Perda[] = (perdasLidas.data ?? []).flatMap((p) => {
-    const casa = casaDe(p.casa_id); const insumo = codigoDe[p.insumo_id]; const l = casa && porCasa[casa];
-    if (!casa || !insumo || !l || l.length < 2 || p.data <= l[1].data) return [];
+    const casa = casaDe(p.casa_id); const insumo = codigoDe[p.insumo_id];
+    if (!casa || !insumo || p.data <= inicioDe(casa)) return [];
     return [{ id: p.id, lote: p.lancamento, casa, insumo, qtd: r3(Number(p.quantidade) / fatorDe(b, casa, insumo)), motivo: p.motivo as Motivo, observacao: p.observacao ?? '', dia: p.data }];
   }).sort((a, b2) => a.dia.localeCompare(b2.dia));
 
   const finais = Object.values(porCasa).map((l) => l![0].data).sort();
   const final = finais.at(-1);
   const inicial = final ? Object.values(porCasa).find((l) => l![0].data === final)?.[1]?.data ?? final : undefined;
-  const fechadas = CASAS.map((c) => c.id).filter((k) => b.ultima[k]?.data === HOJE);
+  // Com recontagem pedida, a casa volta para a tela de contagem, mesmo tendo fechado hoje.
+  const fechadas = CASAS.map((c) => c.id).filter((k) => b.ultima[k]?.data === HOJE && !recontagens.some((r) => r.casa === k));
   return { insumos, contados, trancados, recontagens, perdas, fechadas, semana: final && inicial ? { inicial, final } : null };
 }
 
@@ -118,6 +122,9 @@ export async function lerEstoque(b: Banco): Promise<Estoque | string> {
 export async function fecharContagemNoBanco(b: Banco, casa: CasaId, contados: Record<string, number>): Promise<string | null> {
   const casaId = idDaCasa(b, casa);
   const id = crypto.randomUUID();
+  // Rascunho que sobrou de uma tentativa que caiu no meio (sem internet) ocupa o dia: sai antes.
+  const erro0 = await gravar(() => db().from('contagens').delete().eq('casa_id', casaId).eq('data', HOJE).eq('status', 'rascunho'));
+  if (erro0) return erro0;
   const erro1 = await gravar(() => db().from('contagens').insert({ id, tenant_id: b.tenant, casa_id: casaId, data: HOJE, status: 'rascunho' }));
   if (erro1) return erro1.startsWith('Isso já existe') ? 'A contagem de hoje dessa casa já foi fechada.' : erro1;
   const linhas = Object.entries(contados).map(([insumo, qtd]) => ({
@@ -155,4 +162,4 @@ export const lancarPerdasNoBanco = (b: Banco, linhas: Perda[]) =>
     id: p.id, tenant_id: b.tenant, casa_id: idDaCasa(b, p.casa), insumo_id: idDoInsumo(b, p.insumo), data: p.dia,
     quantidade: paraBase(b, p.casa, p.insumo, p.qtd), motivo: p.motivo, observacao: p.observacao || null, lancamento: p.lote,
   }))));
-export const apagarLoteNoBanco = (lote: string) => gravar(() => db().from('perdas').delete().eq('lancamento', lote));
+export const apagarLoteNoBanco = (lote: string) => apagarUm(() => db().from('perdas').delete().eq('lancamento', lote).select('id'), 'Essa perda não está mais na lista. Recarregue a página.');

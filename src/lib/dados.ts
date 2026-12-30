@@ -22,10 +22,14 @@ export const naCasa = (id: CasaId) => `n${casa(id).artigo} ${casa(id).nome}`;
 /** "da Grammo Pizzaria", "do Boteco 1538" */
 export const daCasa = (id: CasaId) => `d${casa(id).artigo} ${casa(id).nome}`;
 
-/** Dia de hoje. Na demonstração, fixo em 19/12; com login, o dia de verdade em Brasília (definirHoje). */
+/**
+ * Dia de hoje. Na demonstração, fixo em 19/12; com login, o dia do expediente em Brasília (definirHoje).
+ * O expediente vira às 6h: a contagem feita à 1h da manhã é do dia anterior (docs/03, Equipe).
+ */
 export let HOJE = '2026-12-19';
+export const VIRADA_DO_DIA_HORAS = 6;
 export function definirHoje(d = new Date()) {
-  HOJE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d);
+  HOJE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(d.getTime() - VIRADA_DO_DIA_HORAS * 3600_000));
 }
 /** Semana do painel. Na demonstração, fixa; com login, entre as duas últimas contagens fechadas (definirSemana). */
 export let PERIODO = '13 a 19 de dezembro';
