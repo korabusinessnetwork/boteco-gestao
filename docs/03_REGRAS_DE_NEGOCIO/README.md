@@ -157,6 +157,17 @@ Regras:
   - quem tem casa definida começa na casa dele, e em Hoje vê as pendências dela.
 - Da equipe só entram nome, cargo, casa, turnos e o e-mail do login. CPF e salário continuam fora.
 
+## Login (pedido do Matheus, 30/12/2026)
+- Com o banco configurado (`VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`), o app pede login antes de qualquer tela. Sem as duas, roda como demonstração, com "Ver como".
+- Entrar: e-mail e senha. Erro em frase curta, sem dizer se o e-mail existe: "E-mail ou senha não conferem."
+- Primeiro acesso: quem entra com a senha provisória cria a senha dele antes de ver o app (8 caracteres ou mais, até 72 bytes, digitada duas vezes).
+- O que a pessoa vê vem do cargo dela no banco (`meu_acesso`): menu, ações e casa. Quem tem casa começa nela.
+- Login desativado, ou sem grupo, ou sem casa e sem Ver as 3 casas: tela "Seu login ainda não tem acesso", com Sair.
+- Sair desconecta só este aparelho e limpa da memória o que a pessoa viu. Não pede confirmação, porque não apaga nada.
+- A marca "trocar a senha" fica nos dados do próprio login: serve de lembrete e nunca decide acesso no banco.
+- Esqueceu a senha: fala com o dono. Ainda não há redefinição pelo app.
+- Por enquanto as telas mostram dados fictícios mesmo com login: ler e gravar os dados do banco é a próxima etapa.
+
 ## Cadeado do estoque
 - Item trancado não muda de quantidade até alguém destrancar (pedido do Matheus, 27/12/2026).
 - Quem tranca e destranca: dono e quem tem a permissão **Trancar e destrancar item** (o gerente, por padrão).

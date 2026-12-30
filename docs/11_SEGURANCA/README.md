@@ -23,7 +23,7 @@ Dados pessoais: nome e contato da equipe, nome e e-mail de usuários. Prever exp
 - [ ] `.env` fora do Git, varredura de segredos ativa
 - [ ] Cadastro público desativado no Supabase Auth, entrada só por convite
 - [ ] Segundo fator para dono e financeiro
-- [ ] Rotas verificam login antes de renderizar
+- [x] Rotas verificam login antes de renderizar (com banco configurado, o portão pede login antes de qualquer tela)
 - [ ] `npm audit` sem falha crítica
 - [ ] Nenhum log com dado pessoal ou financeiro
 

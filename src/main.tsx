@@ -22,6 +22,8 @@ import { Perdas } from './features/perdas/Perdas';
 import { Tarefas } from './features/tarefas/Tarefas';
 import { Transferir } from './features/transferencias/Transferir';
 import { ProvedorEstado, useEstado } from './lib/estado';
+import { comBanco } from './lib/supabase';
+import { Portao, Sair } from './features/login/Portao';
 import { casa as dadosCasa, type CasaId } from './lib/dados';
 import { perfisDe } from './lib/configuracoes';
 import { casaFixa, pode as podeNo, rotuloDoPerfil, telasDo, type Acao, type Tela } from './lib/permissoes';
@@ -89,11 +91,11 @@ function App() {
     <>
       <header className="topo"><div>
         <Link to={inicio} className="marca">Boteco Gestão</Link>
-        <label className="ver-como">Ver como
+        {comBanco ? <span className="ver-como">{rotuloDoPerfil(perfil)}<Sair className="link" /></span> : <label className="ver-como">Ver como
           <select value={perfil.id} onChange={(e) => trocarPerfil(e.target.value)}>
             {perfis.map((p) => <option key={p.id} value={p.id}>{rotuloDoPerfil(p)}</option>)}
           </select>
-        </label>
+        </label>}
         {verConfig && (
           <Link to="/config" title="Configurações" className={`config${pathname.startsWith('/config') ? ' ativo' : ''}`} aria-current={pathname.startsWith('/config') ? 'page' : undefined}>
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
@@ -106,7 +108,7 @@ function App() {
         })}</nav>
       </div></header>
       <main>
-        {!perfil.dono && (
+        {!comBanco && !perfil.dono && (
           <p className="aviso faixa">Vendo como <strong>{rotuloDoPerfil(perfil)}</strong>. Na versão real, cada pessoa entra com o próprio login e vê só isto.</p>
         )}
         <Routes>
@@ -129,10 +131,10 @@ function App() {
           <Route path="*" element={<header className="titulo"><h1>Página não encontrada</h1><p><Link to={inicio}>Voltar ao início</Link></p></header>} />
         </Routes>
       </main>
-      <footer>Demonstração com dados fictícios. Nada fica salvo. Ao recarregar a página, tudo volta ao início.</footer>
+      <footer>{comBanco ? 'Seu acesso vem do login. As telas ainda mostram dados fictícios: nada do que você muda é salvo no banco.' : 'Demonstração com dados fictícios. Nada fica salvo. Ao recarregar a página, tudo volta ao início.'}</footer>
     </>
   );
 }
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><ProvedorEstado><BrowserRouter><App /></BrowserRouter></ProvedorEstado></StrictMode>,
+  <StrictMode><ProvedorEstado><BrowserRouter>{comBanco ? <Portao><App /></Portao> : <App />}</BrowserRouter></ProvedorEstado></StrictMode>,
 );

@@ -34,7 +34,9 @@ A primeira versão tem os 4 módulos, entregues nesta ordem.
 - [x] **Configurações**: cargo e login de cada pessoa, e as permissões de cada cargo, ligadas pelo dono num botão, com a frase do que cada uma faz. Feito na demo (ADR-006)
 - [x] **Cadeado do estoque**: item trancado não muda de quantidade. Feito na demo e no banco
 - [x] Banco: `cargos`, `itens_trancados`, políticas por permissão, trigger de dono ativo e função `criar-login` no servidor (`supabase/migrations/20261227_cargos_permissoes.sql`)
-- [ ] Ligar o app ao banco: login real, Configurações e cadeado gravando no Supabase
+- [x] Login real: entrar, criar a senha no primeiro acesso, menu e ações pelo cargo no banco. Na branch `claude/busy-edison-einj0z`
+- [ ] Ligar as telas ao banco: estoque, compras, contas, equipe, Configurações e cadeado lendo e gravando no Supabase
+- [ ] Criar login pelo app (Pessoas chamando a função `criar-login`) e redefinir senha esquecida
 - [ ] Troca obrigatória da senha provisória no primeiro acesso
 
 ## Antes de entrar dado real

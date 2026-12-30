@@ -317,3 +317,17 @@ test('o grupo nunca fica sem dono ativo', async () => {
   await assert.rejects(() => linhas(U.dono, `update membros set papel='gerente' where id='${id(901)}'`), /ULTIMO_DONO/);
   await assert.rejects(() => linhas(U.dono, `insert into cargos (tenant_id,nome,permissoes) values ('${T1}','Sem nome','{voar}')`), /check/);
 });
+test('meu acesso: quem entrou vê o próprio cargo, permissões e casas, e mais nada', async () => {
+  await db.exec(`update casas set codigo='casa-a' where id='${A}'`);
+  const [g] = await linhas(U.gerA, 'select nome, dono, cargo, permissoes, casas from meu_acesso()');
+  assert.equal(g.dono, false);
+  assert.equal(g.cargo, 'Gerente da casa');
+  assert.ok(g.permissoes.includes('contar') && !g.permissoes.includes('todasAsCasas'));
+  assert.deepEqual(g.casas, ['casa-a']);
+  const [d] = await linhas(U.dono, 'select dono, cargo, permissoes from meu_acesso()');
+  assert.equal(d.dono, true);
+  assert.ok(d.permissoes.includes('criarLogin'));
+  assert.equal((await linhas(U.inativo, 'select 1 from meu_acesso()')).length, 0);
+  await assert.rejects(() => db.transaction(async (tx) => { await tx.exec('set local role anon'); await tx.query('select * from meu_acesso()'); }), /permission denied/);
+  await assert.rejects(() => db.exec(`update casas set codigo='Casa A' where id='${B}'`), /check/);
+});

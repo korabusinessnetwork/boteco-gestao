@@ -6,10 +6,10 @@ insert into public.tenants (id, nome, slug) values
   ('d0000000-0000-4000-8000-000000000001', 'Grupo Demonstração', 'grupo-demo')
 on conflict do nothing;
 
-insert into public.casas (id, tenant_id, nome, cor) values
-  ('d0000000-0000-4000-8000-000000000011', 'd0000000-0000-4000-8000-000000000001', 'Pizzaria Demo', '#5e3a22'),
-  ('d0000000-0000-4000-8000-000000000012', 'd0000000-0000-4000-8000-000000000001', 'Boteco Demo', '#1c1c1c'),
-  ('d0000000-0000-4000-8000-000000000013', 'd0000000-0000-4000-8000-000000000001', 'Café Demo', '#1f5c40')
+insert into public.casas (id, tenant_id, nome, cor, codigo) values
+  ('d0000000-0000-4000-8000-000000000011', 'd0000000-0000-4000-8000-000000000001', 'Pizzaria Demo', '#5e3a22', 'pizzaria'),
+  ('d0000000-0000-4000-8000-000000000012', 'd0000000-0000-4000-8000-000000000001', 'Boteco Demo', '#1c1c1c', 'boteco'),
+  ('d0000000-0000-4000-8000-000000000013', 'd0000000-0000-4000-8000-000000000001', 'Café Demo', '#1f5c40', 'cafe')
 on conflict do nothing;
 
 -- Cargos de partida (docs/03, tabela de permissões).

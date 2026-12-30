@@ -1,0 +1,8 @@
+/* Tela de entrar e de criar senha: uma coluna, centralizada, com os tokens do tema. */
+.portao { min-height: 100vh; display: flex; justify-content: center; padding: 48px 20px; }
+.portao .marca { font-family: var(--fonte-titulo, inherit); font-size: 22px; font-weight: 700; }
+.login { display: flex; flex-direction: column; gap: 16px; }
+.login label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.login .botao { width: 100%; min-height: 54px; font-size: 18px; }
+.login input { height: 48px; padding: 0 12px; border: 1.5px solid var(--cor-campo); border-radius: 6px; background: var(--cor-fundo); font-size: 18px; }
+.ver-como .link { margin-left: 8px; }

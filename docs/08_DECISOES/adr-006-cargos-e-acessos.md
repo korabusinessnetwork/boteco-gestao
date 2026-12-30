@@ -59,8 +59,12 @@ Até aqui o app tinha 3 papéis fixos (dono, gerente por casa, financeiro), com 
 - Avisos do Supabase: 6 funções `security definer` que o app chama (`confirmar_transferencia`, `marcar_tarefa`, `pode_criar_login`, `registrar_membro`, `definir_cargo`, `desativar_membro`). É de propósito: cada uma confere a permissão por dentro.
 - 29/12/2026: o Matheus definiu que o gerente vê as 3 casas. "Ver as 3 casas" virou só ver: quem tem casa definida muda dados só da casa dele, quem não tem (financeiro, gerente geral) muda nas 3. No banco, `app.pode_ver` cuida da leitura e `app.pode` da gravação (migration `20261229_gerente_ve_as_3.sql`). Se o gerente muda dados das outras casas ainda não foi definido.
 - 29/12/2026: o Matheus completou: o gerente também altera as 3 casas. "Ver as 3 casas" voltou a valer para ver e mudar (migration `20261229_gerente_ve_as_3_e_muda.sql`), e a tela deixou de esconder os botões nas outras casas.
+- 30/12/2026: login real na branch, a pedido do Matheus ("Manda fazer o login"): tela de entrar, troca da senha provisória e menu e ações vindos do cargo no banco (função `meu_acesso`, migration `20261230_meu_acesso.sql`, que também cria `casas.codigo`). As telas ainda usam os dados fictícios. A marca `trocar_senha` fica em `user_metadata`, que a própria pessoa pode mudar: é só lembrete, nunca entra em RLS.
 
 ## Primeiro acesso (projeto novo)
 1. Em Authentication > Users, o Matheus cria o usuário do dono. A senha fica só com ele, nunca no repositório nem em mensagem.
 2. No SQL Editor: `select app.primeiro_dono('<id do grupo>', '<e-mail do dono>', '<nome>');`. Só funciona enquanto o grupo não tem dono.
 3. Em Edge Functions > Secrets, cria `APP_ORIGIN` com o endereço do app. Sem ele, o navegador não chama `criar-login`.
+4. Em Authentication > Sign In / Providers, desliga "Allow new users to sign up". Entrada só por convite: login novo nasce pelo dono ou pelo gerente.
+5. Para testar o login no próprio computador, cria um arquivo `.env` (fica fora do Git) com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` do projeto (Project Settings > API, a chave publishable) e roda `npm run dev`. O site no endereço do dono não tem essas variáveis e segue como demonstração.
+6. No primeiro acesso, o dono entra com a senha que criou no passo 1. Como ela não é provisória, o app não pede troca.
