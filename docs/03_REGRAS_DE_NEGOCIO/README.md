@@ -168,6 +168,13 @@ Regras:
 - Esqueceu a senha: fala com o dono. Ainda não há redefinição pelo app.
 - Por enquanto as telas mostram dados fictícios mesmo com login: ler e gravar os dados do banco é a próxima etapa.
 
+## Estoque no banco (ADR-007)
+- Cada casa diz como usa o insumo: unidade da tela, embalagem de compra e de contagem, preço de referência e fornecedor. O banco guarda em g, ml ou un.
+- Fechar a contagem grava todos os insumos da casa: o que foi digitado e, para o resto e para o item trancado, a quantidade da última contagem.
+- Uma contagem por casa por dia. Fechada, não reabre.
+- Recontagem: o dono pede por item. O gerente conta de novo só esses itens, e a correção vale na última contagem fechada.
+- A semana do painel vai da penúltima à última contagem fechada da casa.
+
 ## Cadeado do estoque
 - Item trancado não muda de quantidade até alguém destrancar (pedido do Matheus, 27/12/2026).
 - Quem tranca e destranca: dono e quem tem a permissão **Trancar e destrancar item** (o gerente, por padrão).

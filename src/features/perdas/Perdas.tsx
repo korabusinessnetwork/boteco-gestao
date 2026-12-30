@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { custoBase, diaMes, faltaDaCasa, numero, reaisRedondos, unidadeDe } from '../../lib/calculos';
+import { lancarPerdasNoBanco, apagarLoteNoBanco } from '../../lib/banco/estoque';
 import { daCasa, HOJE, insumo as acharInsumo, insumosDa, MOTIVOS, naCasa, PERIODO, PRODUTOS } from '../../lib/dados';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { lerPerda } from '../../lib/perdas';
@@ -60,7 +61,8 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
       titulo: `Lançar perda de ${reaisRedondos(v)} ${naCasa(casa)}?`,
       texto: `${descrever(r)}, ${MOTIVOS[r[0].motivo].toLowerCase()}. A falta sem explicação vai de ${reaisRedondos(antes)} para ${reaisRedondos(depois)}.`,
       acao: 'Lançar perda',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        if (estado.banco) { const e2 = await lancarPerdasNoBanco(estado.banco, r); if (e2) { setAviso(null); return setErro(e2); } }
         setEstado((s) => ({ ...s, perdas: [...s.perdas, ...r] }));
         setAviso({ texto: `Perda de ${reaisRedondos(v)} lançada. A falta sem explicação ${daCasa(casa)} agora é ${reaisRedondos(depois)}.`, desfazer: () => tirar(r[0].lote) });
         form.current?.reset(); setItem('');
@@ -69,7 +71,8 @@ export function Perdas({ podeLancar = true }: { podeLancar?: boolean }) {
   }
 
   /** Tira o lançamento inteiro e mostra a falta nova. */
-  function tirar(lote: string) {
+  async function tirar(lote: string) {
+    if (estado.banco) { const e = await apagarLoteNoBanco(lote); if (e) { setAviso(null); return setErro(e); } }
     setEstado((s) => {
       const perdas = s.perdas.filter((p) => p.lote !== lote);
       setAviso({ texto: `Perda apagada. A falta sem explicação ${daCasa(casa)} voltou para ${reaisRedondos(faltaDaCasa(casa, { ...semana, perdas }))}.` });

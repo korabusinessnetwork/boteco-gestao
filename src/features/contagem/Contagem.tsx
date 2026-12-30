@@ -8,6 +8,8 @@ import { DATA_FINAL, casa as dadosCasa, daCasa, insumosDa, naCasa, type Insumo }
 import { useConfirmar } from '../../shared/Confirmar';
 import { useCasa, useEstado, useSemana } from '../../lib/estado';
 import { focarTitulo } from '../../shared/foco';
+import * as banco from '../../lib/banco/estoque';
+import { carregarEstoque } from '../../lib/banco/carregar';
 import { SeletorCasa } from '../../shared/SeletorCasa';
 import { temaDa } from '../../shared/tema';
 import { AbasEstoque } from '../estoque/AbasEstoque';
@@ -25,6 +27,9 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
   const trancados = insumosDa(casa).filter((i) => estaTrancado(estado.trancados, casa, i.id));
   const [paraTrancar, setParaTrancar] = useState('');
   const [aviso, setAviso] = useState('');
+  const [falha, setFalha] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const b = estado.banco;
   function trava(i: Insumo) {
     const trancar = !estaTrancado(estado.trancados, casa, i.id);
     const tem = estado.contados[casa]?.[i.id] ?? 0;
@@ -34,7 +39,12 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
         ? `Fica com ${numero(tem)} ${unidadeDe(i, tem)}. Ninguém muda a quantidade, nem na contagem, perda, compra ou transferência, até destrancar.`
         : 'A quantidade volta a mudar na contagem, perda, compra e transferência.',
       acao: trancar ? 'Trancar' : 'Destrancar',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        setFalha('');
+        if (b) {
+          const e = await (trancar ? banco.trancarNoBanco(b, casa, i.id) : banco.destrancarNoBanco(b, casa, i.id));
+          if (e) return setFalha(e);
+        }
         setEstado((s) => ({ ...s, trancados: alternarTrava(s.trancados, casa, i.id), contagem: { ...s.contagem, [casa]: { ...s.contagem[casa], [i.id]: '' } } }));
         setParaTrancar('');
         setAviso(`${i.nome} ${trancar ? 'trancado' : 'destrancado'}.`);
@@ -45,7 +55,23 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
     setEstado((s) => ({ ...s, contagem: { ...s.contagem, [casa]: { ...s.contagem[casa], [id]: v } } }));
   const faltam = itens.filter((i) => lerNumero(q[i.id] ?? '') === null).length;
 
-  const fechar = () => (setEstado((s) => {
+  /** Com login: grava no banco e relê o estoque. Sem login: só na memória. */
+  async function fechar() {
+    if (!b) return fecharNaMemoria();
+    setFalha(''); setSalvando(true);
+    const digitado = Object.fromEntries(itens.map((i) => [i.id, q[i.id] ?? '']));
+    const novos = fecharContagem(estado.contados, casa, digitado, estado.trancados)[casa];
+    const erro = recontagem
+      ? await banco.recontarNoBanco(b, casa, Object.fromEntries(itens.map((i) => [i.id, novos[i.id]])))
+      : await banco.fecharContagemNoBanco(b, casa, novos);
+    if (erro) { setSalvando(false); return setFalha(erro); }
+    const e = await carregarEstoque(b);
+    setSalvando(false);
+    if (typeof e === 'string') return setFalha(`A contagem foi salva, mas não deu para atualizar a tela. ${e}`);
+    setEstado((s) => ({ ...s, ...e, fechadas: [...new Set([...(e.fechadas ?? []), casa])], atualizadas: s.atualizadas.includes(casa) ? s.atualizadas : [...s.atualizadas, casa] }));
+    focarTitulo();
+  }
+  const fecharNaMemoria = () => (setEstado((s) => {
     const digitado = Object.fromEntries(itens.map((i) => [i.id, q[i.id] ?? '']));
     return {
       ...s,
@@ -69,7 +95,8 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
           <p>{falta ? `Agora faltam ${reaisRedondos(falta)} em estoque ${naCasa(casa)}.` : `Nada faltando ${naCasa(casa)}.`}</p>
         </header>
         {verPainel && <Link className="botao como-link" to="/painel">Ver no painel</Link>}
-        <button type="button" className="botao claro" onClick={recomecar}>Fazer outra contagem</button>
+        {/* Com login, a contagem fechada não reabre: amanhã é outra contagem, e a correção vem por recontagem. */}
+        {!b && <button type="button" className="botao claro" onClick={recomecar}>Fazer outra contagem</button>}
       </div>
     );
   }
@@ -79,10 +106,11 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
       <SeletorCasa />
       <header className="titulo">
         <h1>{recontagem ? 'Recontar estoque' : 'Contar estoque'}</h1>
-        <p>{dadosCasa(casa).nome}, fim do dia {DATA_FINAL}</p>
+        <p>{dadosCasa(casa).nome}, {b ? 'hoje' : `fim do dia ${DATA_FINAL}`}</p>
       </header>
       {recontagem && <p className="aviso"><strong>O dono pediu recontagem.</strong> Conte de novo só {pedidos.length === 1 ? 'este item' : 'estes itens'}.</p>}
       {aviso && <p className="aviso" role="status">{aviso}</p>}
+      {falha && <p className="erro" role="alert">{falha}</p>}
       {itens.length === 0 && <p className="aviso">Todos os itens para contar estão trancados. Destranque um para contar.</p>}
       <ul className="itens">
         {itens.map((i) => {
@@ -134,11 +162,11 @@ export function Contagem({ verPainel = true, podeTrancar = false }: { verPainel?
       </section>
       <div className={itens.length > 4 ? "rodape fixo" : "rodape"}>
         <p role="status">{faltam ? `${faltam === 1 ? 'Falta 1 item' : `Faltam ${faltam} itens`}. Se acabou, digite 0.` : 'Tudo contado. Depois de fechar, não dá para mudar.'}</p>
-        <button type="button" className="botao" disabled={faltam > 0 || itens.length === 0} onClick={() => confirmar({
+        <button type="button" className="botao" disabled={faltam > 0 || itens.length === 0 || salvando} onClick={() => confirmar({
           titulo: `Fechar a contagem ${daCasa(casa)}?`,
           texto: `${itens.length === 1 ? '1 item contado' : `${itens.length} itens contados`}. Depois de fechar, não dá para mudar.`,
           acao: 'Fechar contagem', aoConfirmar: fechar,
-        })}>Fechar contagem</button>
+        })}>{salvando ? 'Salvando...' : 'Fechar contagem'}</button>
       </div>
       {dialogo}
     </div>

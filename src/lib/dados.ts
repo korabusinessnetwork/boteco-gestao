@@ -27,9 +27,23 @@ export let HOJE = '2026-12-19';
 export function definirHoje(d = new Date()) {
   HOJE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d);
 }
-export const PERIODO = '13 a 19 de dezembro';
-export const DATA_INICIAL = '12/12';
-export const DATA_FINAL = '19/12';
+/** Semana do painel. Na demonstração, fixa; com login, entre as duas últimas contagens fechadas (definirSemana). */
+export let PERIODO = '13 a 19 de dezembro';
+export let DATA_INICIAL = '12/12';
+export let DATA_FINAL = '19/12';
+const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const ddmm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+/** Datas no formato 2026-12-12. Sem contagem anterior, a semana começa e termina no mesmo dia. */
+export function definirSemana(inicial: string, final: string) {
+  DATA_INICIAL = ddmm(inicial); DATA_FINAL = ddmm(final);
+  const dia = (d: string) => Number(d.slice(8, 10));
+  const mes = (d: string) => MES[Number(d.slice(5, 7)) - 1];
+  // A semana começa no dia seguinte à contagem inicial.
+  const ini = new Date(`${inicial}T12:00:00Z`); ini.setUTCDate(ini.getUTCDate() + 1);
+  const i2 = ini.toISOString().slice(0, 10);
+  PERIODO = i2 > final ? `${dia(final)} de ${mes(final)}`
+    : mes(i2) === mes(final) ? `${dia(i2)} a ${dia(final)} de ${mes(final)}` : `${dia(i2)} de ${mes(i2)} a ${dia(final)} de ${mes(final)}`;
+}
 
 export interface Insumo {
   casa: CasaId; id: string; nome: string;
@@ -45,6 +59,7 @@ type Base = Omit<Insumo, 'casa'>;
 const de = (casaId: CasaId, lista: Base[]): Insumo[] => lista.map((i) => ({ ...i, casa: casaId }));
 const quilo = { nome: 'Quilo', fator: 1, passo: 0.5 };
 
+/** Catálogo. Com login, o conteúdo é trocado pelo do banco (substituirCatalogo). */
 export const INSUMOS: Insumo[] = [
   ...de('pizzaria', [
     { id: 'mussarela', nome: 'Muçarela', unidade: 'kg', compra: { embalagem: 'Quilo', fator: 1, preco: 38 }, contagem: quilo,
@@ -208,3 +223,9 @@ export const ESCALAS: Record<CasaId, Pessoa[]> = {
   cafe: [pessoa('Lia', 'Barista', 'dddfxdd'), pessoa('Otávio', 'Barista', 'nnfnxnn'), pessoa('Bia', 'Atendente', 'fdddxdd'),
     pessoa('Nina', 'Confeitaria', 'ddfdxdf')],
 };
+
+/** Com login: troca o catálogo da demonstração pelo do banco, sem trocar a referência que as telas usam. */
+export function substituirCatalogo(insumos: Insumo[], produtos: Produto[]) {
+  INSUMOS.splice(0, INSUMOS.length, ...insumos);
+  PRODUTOS.splice(0, PRODUTOS.length, ...produtos);
+}

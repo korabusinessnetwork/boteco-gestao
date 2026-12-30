@@ -4,7 +4,13 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { CASAS, type CasaId } from '../dados';
 import { supabase } from '../supabase';
 
-export interface Banco { tenant: string; casaId: Partial<Record<CasaId, string>>; casaDe: Record<string, CasaId> }
+export interface Banco {
+  tenant: string; casaId: Partial<Record<CasaId, string>>; casaDe: Record<string, CasaId>;
+  /** Insumo pelo código do app, e o fator da unidade da tela para a base, por "casa/insumo". */
+  insumoId: Record<string, string>; fator: Record<string, number>;
+  /** Última contagem fechada de cada casa, para a recontagem. */
+  ultima: Partial<Record<CasaId, { id: string; data: string }>>;
+}
 
 export const db = () => supabase!;
 
@@ -40,7 +46,7 @@ export async function gravar(f: () => PromiseLike<{ error: PostgrestError | null
 export async function lerCasas(tenant: string): Promise<Banco | string> {
   const { data, error } = await db().from('casas').select('id, codigo').eq('tenant_id', tenant).eq('ativa', true);
   if (error) return fraseDoBanco(error);
-  const b: Banco = { tenant, casaId: {}, casaDe: {} };
+  const b: Banco = { tenant, casaId: {}, casaDe: {}, insumoId: {}, fator: {}, ultima: {} };
   for (const c of data ?? []) {
     const id = CASAS.find((x) => x.id === c.codigo)?.id;
     if (id) { b.casaId[id] = c.id; b.casaDe[c.id] = id; }

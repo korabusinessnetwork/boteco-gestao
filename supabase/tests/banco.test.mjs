@@ -331,3 +331,37 @@ test('meu acesso: quem entrou vê o próprio cargo, permissões e casas, e mais 
   await assert.rejects(() => db.transaction(async (tx) => { await tx.exec('set local role anon'); await tx.query('select * from meu_acesso()'); }), /permission denied/);
   await assert.rejects(() => db.exec(`update casas set codigo='Casa A' where id='${B}'`), /check/);
 });
+test('insumo na casa: todo membro lê, só o dono muda', async () => {
+  await db.exec(`update insumos set codigo='carne' where id='${CARNE}'`);
+  const linha = `('${T1}','${A}','${CARNE}','kg',1000,'Quilo',1000,40,'Quilo',1000,0.5,'Açougue')`;
+  const cols = 'tenant_id,casa_id,insumo_id,unidade,fator_unidade,compra_embalagem,compra_fator,compra_preco,contagem_embalagem,contagem_fator,contagem_passo,fornecedor';
+  await bloqueia(U.gerA, `insert into insumo_casas (${cols}) values ${linha}`);
+  await linhas(U.dono, `insert into insumo_casas (${cols}) values ${linha}`);
+  assert.equal((await linhas(U.gerA, 'select unidade from insumo_casas')).length, 1);
+  assert.equal((await linhas(U.dono2, 'select 1 from insumo_casas')).length, 0);
+  assert.equal(await afeta(U.gerA, `update insumo_casas set compra_preco=1`), 0);
+  await assert.rejects(() => db.exec(`update insumos set codigo='Carne!' where id='${CARNE}'`), /check/);
+  await assert.rejects(() => db.exec(`update insumo_casas set fator_unidade=0`), /check/);
+});
+test('recontagem: o dono pede, o gerente conta de novo só o pedido, na última contagem fechada', async () => {
+  const [ANT, ULT] = [id(701), id(702)];
+  await db.exec(`delete from itens_trancados where casa_id='${A}';
+    insert into contagens (id,tenant_id,casa_id,data,status) values ('${ANT}','${T1}','${A}','2027-01-04','fechada'),('${ULT}','${T1}','${A}','2027-01-05','fechada');
+    insert into contagem_itens values ('${T1}','${A}','${ULT}','${CHOPP}',9000),('${T1}','${A}','${ULT}','${CARNE}',4000);`);
+  // Só quem pode pedir recontagem pede.
+  await bloqueia(U.gerA, `insert into recontagens (tenant_id,casa_id,insumo_id) values ('${T1}','${A}','${CARNE}')`);
+  await linhas(U.dono, `insert into recontagens (tenant_id,casa_id,insumo_id) values ('${T1}','${A}','${CARNE}')`);
+  assert.equal((await linhas(U.gerA, 'select 1 from recontagens')).length, 1);
+  // Gerente de outra casa não reconta; item sem pedido e contagem antiga ficam de fora.
+  await assert.rejects(() => linhas(U.gerB, `select recontar('${ULT}','{"${CARNE}":3500}')`), /SEM_PERMISSAO/);
+  await assert.rejects(() => linhas(U.gerA, `select recontar('${ULT}','{"${CHOPP}":1}')`), /SEM_RECONTAGEM/);
+  await assert.rejects(() => linhas(U.gerA, `select recontar('${ANT}','{"${CARNE}":3500}')`), /CONTAGEM_ANTIGA/);
+  await assert.rejects(() => linhas(U.gerA, `select recontar('${ULT}','{"${CARNE}":-1}')`), /QUANTIDADE_INVALIDA/);
+  const [{ recontar }] = await linhas(U.gerA, `select recontar('${ULT}','{"${CARNE}":3500}')`);
+  assert.equal(recontar, 1);
+  assert.equal(Number((await db.query(`select quantidade from contagem_itens where contagem_id='${ULT}' and insumo_id='${CARNE}'`)).rows[0].quantidade), 3500);
+  assert.equal((await db.query(`select 1 from recontagens`)).rows.length, 0);
+  // A contagem fechada continua sem aceitar mudança direta.
+  assert.equal(await afeta(U.gerA, `update contagem_itens set quantidade=1 where contagem_id='${ULT}'`), 0);
+  await db.exec(`delete from contagem_itens where contagem_id in ('${ANT}','${ULT}'); delete from contagens where id in ('${ANT}','${ULT}')`);
+});
