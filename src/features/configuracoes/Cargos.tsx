@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useEstado } from '../../lib/estado';
+import * as banco from '../../lib/banco/cargos';
 import { cargoDe, lerNomeDoCargo, novoIdDeCargo, perfilAtual, resumoDoCargo } from '../../lib/configuracoes';
 import { AREAS, ajustar, dependeDe, mudancas, PERMISSOES, type Cargo, type Permissao } from '../../lib/permissoes';
 import { useConfirmar } from '../../shared/Confirmar';
@@ -20,6 +21,14 @@ export function Cargos() {
   const [criando, setCriando] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
+  const [falha, setFalha] = useState('');
+  const b = estado.banco;
+  /** Com login, grava no banco antes; se o banco recusar, nada muda na tela e o erro aparece. */
+  async function noBanco(f: () => Promise<string | null>, depois: () => void) {
+    setFalha('');
+    if (b) { const e = await f(); if (e) { setFalha(e); return; } }
+    depois();
+  }
   const salvo = ajustar(cargo.permissoes, cargo.nunca);
   const lista = mudancas(salvo, rascunho);
   const pessoas = funcionarios.filter((f) => f.cargo === cargo.id);
@@ -40,13 +49,14 @@ export function Cargos() {
       titulo: `Salvar as permissões de ${cargo.nome}?`,
       texto: `${lista.join(' ')} ${pessoas.length ? `Vale na hora para ${juntar(pessoas.map((p) => p.nome))}.` : 'Ninguém tem esse cargo agora.'}`,
       acao: 'Salvar permissões',
-      aoConfirmar: () => {
+      aoConfirmar: () => noBanco(() => banco.salvarPermissoes(cargo.id, rascunho), () => {
         setEstado((s) => {
           const novos = s.cargos.map((c) => (c.id === cargo.id ? { ...c, permissoes: rascunho } : c));
-          return { ...s, cargos: novos, perfil: perfilAtual(s.perfil, s.funcionarios, novos) };
+          // Com login, o perfil vem do banco e não do "Ver como".
+          return { ...s, cargos: novos, perfil: s.banco ? s.perfil : perfilAtual(s.perfil, s.funcionarios, novos) };
         });
         setAviso(`Permissões de ${cargo.nome} salvas.`);
-      },
+      }),
     });
   }
   function criar(e: FormEvent<HTMLFormElement>) {
@@ -56,21 +66,23 @@ export function Cargos() {
     confirmar({
       titulo: `Criar o cargo ${r.nome}?`, texto: 'Começa só com a tela Hoje. Depois você liga as permissões.', acao: 'Criar cargo',
       aoConfirmar: () => {
-        const novo: Cargo = { id: novoIdDeCargo(r.nome, cargos), nome: r.nome, permissoes: [] };
+        const novo: Cargo = { id: b ? crypto.randomUUID() : novoIdDeCargo(r.nome, cargos), nome: r.nome, permissoes: [] };
         const todos = [...cargos, novo];
-        setEstado((s) => ({ ...s, cargos: [...s.cargos, novo] }));
-        setCriando(false); abrirCargo(novo.id, todos); setAviso(`Cargo ${r.nome} criado. Ligue as permissões dele.`);
+        return noBanco(() => banco.inserirCargo(b!, novo), () => {
+          setEstado((s) => ({ ...s, cargos: [...s.cargos, novo] }));
+          setCriando(false); abrirCargo(novo.id, todos); setAviso(`Cargo ${r.nome} criado. Ligue as permissões dele.`);
+        });
       },
     });
   }
   function apagar() {
     confirmar({
       titulo: `Apagar o cargo ${cargo.nome}?`, texto: 'Ninguém tem esse cargo. Não dá para recuperar.', acao: 'Apagar cargo',
-      aoConfirmar: () => {
+      aoConfirmar: () => noBanco(() => banco.apagarCargo(cargo.id), () => {
         const resto = cargos.filter((c) => c.id !== cargo.id);
         setEstado((s) => ({ ...s, cargos: s.cargos.filter((c) => c.id !== cargo.id) }));
         abrirCargo(resto[0].id, resto); setAviso(`Cargo ${cargo.nome} apagado.`);
-      },
+      }),
     });
   }
 
@@ -100,6 +112,7 @@ export function Cargos() {
         {pessoas.length ? `${juntar(pessoas.map((p) => p.nome))} ${pessoas.length === 1 ? 'tem' : 'têm'} esse cargo.` : 'Ninguém tem esse cargo agora.'}
         {!pessoas.length && <button type="button" className="link" onClick={apagar}>Apagar cargo</button>}
       </p>
+      {falha && <p className="erro" role="alert">{falha}</p>}
       {aviso && <p className="aviso" role="status">{aviso}</p>}
       <div className="areas">
         {AREAS.map((a) => {

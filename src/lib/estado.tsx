@@ -4,6 +4,7 @@ import type { Entrada } from './compras';
 import { CARGOS, FUNCIONARIOS, type Funcionario } from './configuracoes';
 import { casaFixa, DONO, type Cargo, type Perfil } from './permissoes';
 import { TAREFAS, type Tarefa } from './tarefas';
+import type { Banco } from './banco/base';
 import type { Ficha } from './fichas';
 import { CONTAS, ESCALAS, FIXAS, PERDAS, TRANSFERENCIAS, type CasaId, type Conta, type ContaFixa, type Perda, type Transferencia } from './dados';
 
@@ -11,6 +12,8 @@ type Quantidades = Record<string, string>;
 export const estadoInicial = () => ({
   /** Quem está usando, só para a demo. */
   perfil: DONO as Perfil,
+  /** Com login: o grupo e as casas no banco. Na demonstração, null e nada é gravado. */
+  banco: null as Banco | null,
   /** Pessoas das 3 casas, com cargo e login, editadas em Configurações. */
   funcionarios: FUNCIONARIOS as Funcionario[],
   /** Cargos e as permissões de cada um. O dono liga e desliga em Configurações. */

@@ -3,6 +3,7 @@ import { contasDa, diaMes, reais, resumoContas } from '../../lib/calculos';
 import { lancarFixas, lerConta, limitesDoMes, mesesPagos, nomeDoMes, novaFixa, pagasDa, pagasEntre, quandoVence, type ContaLida } from '../../lib/contas';
 import { CASAS, HOJE, casa, type CasaId, type Conta } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
+import * as banco from '../../lib/banco/contas';
 import { focarTitulo } from '../../shared/foco';
 import { useConfirmar } from '../../shared/Confirmar';
 import { temaDa } from '../../shared/tema';
@@ -18,7 +19,15 @@ function ler(form: HTMLFormElement): ContaLida | string {
 }
 
 export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
-  const [{ contas, fixas }, setEstado] = useEstado();
+  const [{ contas, fixas, banco: b }, setEstado] = useEstado();
+  /** Erro do banco: nada muda na tela. */
+  const [falha, setFalha] = useState('');
+  /** Com login, grava no banco antes; se o banco recusar, a tela não muda e diz por quê. */
+  async function noBanco(f: () => Promise<string | null>, depois: () => void) {
+    setFalha('');
+    if (b) { const erro = await f(); if (erro) { setFalha(erro); return; } }
+    depois();
+  }
   const [escolha, setFiltro] = useState<CasaId | 'todas'>('todas');
   const filtro = soCasa ?? escolha;
   const [aberto, setAberto] = useState(false);
@@ -44,11 +53,21 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
 
   // Cada mês, a conta das fixas é lançada uma vez só.
   useEffect(() => {
+    if (b) {
+      // Com login, o banco lança e a tela relê. Erro aqui não impede de ver as contas.
+      let vivo = true;
+      banco.lancarFixasDoMes(HOJE).then(async (erro) => {
+        if (erro || !vivo) return;
+        const r = await banco.lerContas(b);
+        if (vivo && typeof r !== 'string') setEstado((s) => ({ ...s, contas: r.contas, fixas: r.fixas }));
+      });
+      return () => { vivo = false; };
+    }
     setEstado((s) => {
       const r = lancarFixas(s.fixas, HOJE, novoId);
       return r.novas.length ? { ...s, fixas: r.fixas, contas: [...s.contas, ...r.novas] } : s;
     });
-  }, [setEstado]);
+  }, [setEstado, b]);
 
   const mudarContas = (f: (c: Conta[]) => Conta[]) => setEstado((s) => ({ ...s, contas: f(s.contas) }));
 
@@ -63,10 +82,10 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
         titulo: `Cadastrar ${c.nome} como conta fixa?`,
         texto: `${reais(c.valor)}${ondeCasa(c.casa)}. ${quandoVence(fixa.dia)}. A primeira vence em ${diaMes(conta.vencimento)}.`,
         acao: 'Cadastrar conta fixa',
-        aoConfirmar: () => {
+        aoConfirmar: () => noBanco(() => banco.inserirFixa(b!, fixa, conta), () => {
           setEstado((s) => ({ ...s, fixas: [...s.fixas, fixa], contas: [...s.contas, conta] }));
           setAberto(false); setAviso({ texto: `${c.nome} cadastrada. Todo mês a conta entra sozinha.` }); focarTitulo();
-        },
+        }),
       });
     }
     const conta: Conta = { id: novoId(), nome: c.nome, valor: c.valor, casa: c.casa, vencimento: c.vencimento, paga: false };
@@ -74,7 +93,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       titulo: `Salvar conta de ${reais(c.valor)}?`,
       texto: `${c.nome}${ondeCasa(c.casa)}, vence em ${diaMes(c.vencimento)}.`,
       acao: 'Salvar conta',
-      aoConfirmar: () => { mudarContas((l) => [...l, conta]); setAberto(false); setAviso(null); focarTitulo(); },
+      aoConfirmar: () => noBanco(() => banco.inserirConta(b!, conta), () => { mudarContas((l) => [...l, conta]); setAberto(false); setAviso(null); focarTitulo(); }),
     });
   }
 
@@ -87,10 +106,10 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       titulo: `Salvar as mudanças em ${antes.nome}?`,
       texto: `Fica ${c.nome}, ${reais(c.valor)}, vence em ${diaMes(c.vencimento)}.`,
       acao: 'Salvar mudanças',
-      aoConfirmar: () => {
+      aoConfirmar: () => noBanco(() => banco.editarConta({ id: antes.id, nome: c.nome, valor: c.valor, vencimento: c.vencimento }), () => {
         mudarContas((l) => l.map((x) => (x.id === antes.id ? { ...x, nome: c.nome, valor: c.valor, vencimento: c.vencimento } : x)));
         setEditando(null); setAviso({ texto: `${c.nome} atualizada.` });
-      },
+      }),
     });
   }
 
@@ -99,16 +118,17 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       titulo: `Apagar a conta de ${reais(c.valor)}?`,
       texto: `${c.nome}${ondeCasa(c.casa)}, vence em ${diaMes(c.vencimento)}.${c.fixa ? ' A conta fixa continua lançando os próximos meses.' : ''}`,
       acao: 'Apagar conta',
-      aoConfirmar: () => {
+      aoConfirmar: () => noBanco(() => banco.apagarConta(c.id), () => {
         mudarContas((l) => l.filter((x) => x.id !== c.id));
         setEditando(null); focarTitulo();
-        setAviso({ texto: `Conta apagada: ${c.nome}, ${reais(c.valor)}.`, desfazer: () => mudarContas((l) => [...l, c]) });
-      },
+        setAviso({ texto: `Conta apagada: ${c.nome}, ${reais(c.valor)}.`, desfazer: () => noBanco(() => banco.inserirConta(b!, c), () => mudarContas((l) => [...l, c])) });
+      }),
     });
   }
 
   function alternarPaga(c: Conta) {
-    const virar = () => mudarContas((l) => l.map((x) => (x.id === c.id ? { ...x, paga: !x.paga, pagaEm: x.paga ? undefined : HOJE } : x)));
+    const virar = () => noBanco(() => banco.marcarPaga(c.id, c.paga ? null : HOJE),
+      () => mudarContas((l) => l.map((x) => (x.id === c.id ? { ...x, paga: !x.paga, pagaEm: x.paga ? undefined : HOJE } : x))));
     if (c.paga) return confirmar({ titulo: 'Desfazer o pagamento?', texto: `${c.nome}, ${reais(c.valor)} volta para a lista de contas a pagar.`, acao: 'Desfazer pagamento', aoConfirmar: virar });
     confirmar({ titulo: `Marcar como paga a conta de ${reais(c.valor)}?`, texto: `${c.nome}${ondeCasa(c.casa)}, vence em ${diaMes(c.vencimento)}.`, acao: 'Marcar paga', aoConfirmar: virar });
   }
@@ -119,10 +139,10 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
       titulo: `Parar a conta fixa ${f.nome}?`,
       texto: `${reais(f.valor)}${ondeCasa(f.casa)}, ${quandoVence(f.dia).toLowerCase()}. As próximas não entram mais. A conta já lançada continua na lista.`,
       acao: 'Parar conta fixa',
-      aoConfirmar: () => {
+      aoConfirmar: () => noBanco(() => banco.pararFixa(id), () => {
         setEstado((s) => ({ ...s, fixas: s.fixas.filter((x) => x.id !== id), contas: s.contas.map((c) => (c.fixa === id ? { ...c, fixa: undefined } : c)) }));
         setAviso({ texto: `${f.nome} não é mais conta fixa.` });
-      },
+      }),
     });
   }
 
@@ -142,6 +162,7 @@ export function Financeiro({ soCasa }: { soCasa?: CasaId }) {
         </header>
         <button type="button" className={aberto ? 'botao claro' : 'botao'} aria-expanded={aberto} onClick={() => { setAberto(!aberto); setErro(''); }}>{aberto ? 'Cancelar' : 'Lançar conta'}</button>
       </div>
+      {falha && <p className="erro" role="alert">{falha}</p>}
       {aviso && (
         <p className="aviso com-acao" role="status">{aviso.texto}
           {aviso.desfazer && <button type="button" className="botao claro" onClick={() => { aviso.desfazer!(); setAviso(null); }}>Desfazer</button>}

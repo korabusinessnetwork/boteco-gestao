@@ -22,7 +22,11 @@ export const naCasa = (id: CasaId) => `n${casa(id).artigo} ${casa(id).nome}`;
 /** "da Grammo Pizzaria", "do Boteco 1538" */
 export const daCasa = (id: CasaId) => `d${casa(id).artigo} ${casa(id).nome}`;
 
-export const HOJE = '2026-12-19';
+/** Dia de hoje. Na demonstração, fixo em 19/12; com login, o dia de verdade em Brasília (definirHoje). */
+export let HOJE = '2026-12-19';
+export function definirHoje(d = new Date()) {
+  HOJE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d);
+}
 export const PERIODO = '13 a 19 de dezembro';
 export const DATA_INICIAL = '12/12';
 export const DATA_FINAL = '19/12';

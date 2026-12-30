@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { lerAcesso, perfilDoAcesso, precisaTrocarSenha, entrar, sair, semCasa, trocarSenha } from '../../lib/sessao';
 import { supabase } from '../../lib/supabase';
 import { estadoInicial, useEstado } from '../../lib/estado';
+import { carregarDoBanco } from '../../lib/banco/carregar';
+import { definirHoje } from '../../lib/dados';
 import type { Session } from '@supabase/supabase-js';
 import './login.css';
 
@@ -32,14 +34,19 @@ export function Portao({ children }: { children: ReactNode }) {
     if (trocar) { setEtapa('trocar'); return; }
     let vivo = true;
     setEtapa('carregando');
-    lerAcesso().then((r) => {
+    (async () => {
+      const r = await lerAcesso();
       if (!vivo) return;
       if (!r.ok) { setErro(r.erro); setEtapa('erro'); return; }
       const perfil = r.acesso && perfilDoAcesso(r.acesso);
-      if (!perfil || semCasa(perfil)) { setEtapa('sem-acesso'); return; }
-      setEstado((s) => ({ ...s, perfil, casa: perfil.casa ?? s.casa }));
+      if (!r.acesso || !perfil || semCasa(perfil)) { setEtapa('sem-acesso'); return; }
+      definirHoje();
+      const dados = await carregarDoBanco(r.acesso.tenant_id);
+      if (!vivo) return;
+      if (typeof dados === 'string') { setErro(dados); setEtapa('erro'); return; }
+      setEstado((s) => ({ ...s, ...dados, perfil, casa: perfil.casa ?? s.casa }));
       setEtapa('pronto');
-    });
+    })();
     return () => { vivo = false; };
   }, [usuario, trocar, tentativa, setEstado]);
 
