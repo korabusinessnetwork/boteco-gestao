@@ -138,6 +138,8 @@ Regras:
   - Login é e-mail e senha provisória de 8 a 72 caracteres. A pessoa troca a senha no primeiro acesso. O e-mail não repete entre pessoas.
   - A senha nunca fica em tabela do app: vai direto para o login (Supabase Auth), por uma função no servidor.
   - Sem login, a pessoa não entra no app e recebe escala e tarefas pelo gerente.
+  - Com o banco, o e-mail de um login já criado não aparece nem muda na tela, porque fica só no Supabase Auth. Para trocar o e-mail ou a senha esquecida: tirar o login e criar de novo. Tirar o login desativa a pessoa e a solta da escala, para ela poder ganhar outro login com outro e-mail.
+  - Mudar o cargo também muda a função da pessoa na escala.
   - Salvar pede confirmação e diz o que muda.
 - **Cargos e permissões**: só o dono.
   - Ele escolhe um cargo e liga ou desliga cada permissão num botão. Cada permissão tem uma frase que diz exatamente o que libera.

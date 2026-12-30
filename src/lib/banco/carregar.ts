@@ -7,6 +7,7 @@ import { lerContas } from './contas';
 import { lerEstoque } from './estoque';
 import { lerMovimentos } from './movimentos';
 import { lerEquipe } from './equipe';
+import { lerPessoas } from './pessoas';
 import type { Perfil } from '../permissoes';
 import { definirSemanaDaEscala, HOJE } from '../dados';
 import type { Conta } from '../dados';
@@ -30,8 +31,9 @@ export async function carregarDoBanco(tenant: string, perfil: Perfil): Promise<P
   if (typeof contas === 'string') return contas;
   if (typeof cargos === 'string') return cargos;
   definirSemanaDaEscala(HOJE);
-  const [estoque, equipe] = await Promise.all([carregarEstoque(banco, contas.contas), lerEquipe(banco, perfil)]);
+  const [estoque, equipe, funcionarios] = await Promise.all([carregarEstoque(banco, contas.contas), lerEquipe(banco, perfil), lerPessoas(banco, cargos)]);
   if (typeof equipe === 'string') return equipe;
+  if (typeof funcionarios === 'string') return funcionarios;
   if (typeof estoque === 'string') return estoque;
-  return { banco, contas: contas.contas, fixas: contas.fixas, cargos, ...estoque, ...equipe };
+  return { banco, contas: contas.contas, fixas: contas.fixas, cargos, funcionarios, ...estoque, ...equipe };
 }

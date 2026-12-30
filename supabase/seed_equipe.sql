@@ -2,6 +2,16 @@
 -- Gerado a partir de src/lib/dados.ts. Roda depois de seed_demo.sql. Pode rodar de novo sem duplicar.
 -- Só nome, casa e função: CPF e salário não entram.
 
+-- Cargos da escala que faltavam no seed_demo.sql, iguais aos da demonstração. Só veem a equipe.
+insert into public.cargos (id, tenant_id, nome, permissoes, nunca) values
+  ('d0000000-0000-4000-8000-000000000028', 'd0000000-0000-4000-8000-000000000001', 'Atendente', '{escalas}', '{}'),
+  ('d0000000-0000-4000-8000-000000000029', 'd0000000-0000-4000-8000-000000000001', 'Auxiliar de forno', '{escalas}', '{}'),
+  ('d0000000-0000-4000-8000-000000000030', 'd0000000-0000-4000-8000-000000000001', 'Barista', '{escalas}', '{}'),
+  ('d0000000-0000-4000-8000-000000000031', 'd0000000-0000-4000-8000-000000000001', 'Confeitaria', '{escalas}', '{}'),
+  ('d0000000-0000-4000-8000-000000000032', 'd0000000-0000-4000-8000-000000000001', 'Motoboy', '{escalas}', '{}'),
+  ('d0000000-0000-4000-8000-000000000033', 'd0000000-0000-4000-8000-000000000001', 'Pizzaiolo', '{escalas}', '{}')
+on conflict do nothing;
+
 -- Bruno é da cozinha do Boteco, como na demonstração.
 delete from public.escala where funcionario_id = 'd0000000-0000-4000-8000-000000000204';
 insert into public.funcionarios (id, tenant_id, casa_id, nome, funcao) values

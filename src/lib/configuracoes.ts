@@ -4,7 +4,8 @@ import { CASAS, ESCALAS, type CasaId } from './dados';
 import { ajustar, DONO, PERMISSOES, type Cargo, type Perfil, type Permissao } from './permissoes';
 
 /** Da equipe só entram nome, casa, cargo e o usuário do login. CPF e salário ficam fora (memory/restrictions.md). Senha nunca fica aqui. */
-export interface Funcionario { id: string; nome: string; casa: CasaId | null; cargo: string; usuario: string | null }
+/** Com login no banco, `membro` e `funcionario` são os ids de lá; `usuario` vira só a marca de que tem login. */
+export interface Funcionario { id: string; nome: string; casa: CasaId | null; cargo: string; usuario: string | null; membro?: string; funcionario?: string }
 
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const VER_EQUIPE: Permissao[] = ['escalas'];

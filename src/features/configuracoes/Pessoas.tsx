@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { CASAS, casa as dadosCasa, naCasa, type CasaId } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
 import { cargoDe, cargosQuePodeDar, confirmacaoDaPessoa, lerPessoa, perfilAtual, type Funcionario } from '../../lib/configuracoes';
+import { COM_LOGIN, salvarPessoaNoBanco } from '../../lib/banco/pessoas';
 import { useConfirmar } from '../../shared/Confirmar';
 import { AbasConfig } from './AbasConfig';
 import './configuracoes.css';
@@ -16,11 +17,13 @@ export function Pessoas() {
   const [comLogin, setComLogin] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const b = estado.banco;
   const lista = funcionarios.filter((f) => filtro === 'todas' || f.casa === filtro);
   const logins = lista.filter((f) => f.usuario).length;
   const podeDar = cargosQuePodeDar(perfil, cargos);
-  /** Pessoa com cargo acima de quem edita fica só para o dono. Ninguém muda o próprio cargo. */
-  const podeEditar = (f: Funcionario) => perfil.dono || (f.id !== perfil.id && podeDar.some((c) => c.id === f.cargo));
+  /** Pessoa com cargo acima de quem edita fica só para o dono. Ninguém muda o próprio cargo. Sem cargo, quem cria login dá um. */
+  const podeEditar = (f: Funcionario) => perfil.dono || (f.id !== perfil.id && (!f.cargo || podeDar.some((c) => c.id === f.cargo)));
   const nomeCargo = (id: string) => cargoDe(cargos, id)?.nome ?? 'Sem cargo';
 
   function abrir(f: Funcionario | null) { setEditando(f?.id ?? null); setComLogin(Boolean(f?.usuario)); setErro(''); setAviso(''); }
@@ -29,7 +32,10 @@ export function Pessoas() {
     e.preventDefault();
     const form = e.currentTarget;
     const dados = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const r = lerPessoa(antes, dados, cargos, perfil, funcionarios);
+    // Com login no banco, o e-mail de quem já entra não muda por aqui: só cargo, ou tirar o login.
+    const mantem = Boolean(b && antes.usuario && dados.login === 'sim');
+    const lido = lerPessoa(antes, mantem ? { ...dados, login: 'nao' } : dados, cargos, perfil, funcionarios);
+    const r = typeof lido === 'string' || !mantem ? lido : { ...lido, usuario: COM_LOGIN };
     if (typeof r === 'string') {
       const campo = /senha/i.test(r) ? 'senha' : /e-mail/i.test(r) ? 'usuario' : 'cargo';
       form.querySelector<HTMLElement>(`[name=${campo}]`)?.focus();
@@ -39,18 +45,26 @@ export function Pessoas() {
     if (!pedido) { abrir(null); focarLinha(antes.id); return setAviso(`Nada mudou em ${antes.nome}.`); }
     confirmar({
       ...pedido, acao: 'Salvar',
-      aoConfirmar: () => {
+      aoConfirmar: async () => {
+        let novo: Funcionario = r;
+        if (b) {
+          setSalvando(true);
+          const g = await salvarPessoaNoBanco(b, antes, r, r.usuario ?? '', dados.senha ?? '', cargos);
+          setSalvando(false);
+          if (typeof g === 'string') return setErro(g);
+          novo = g;
+        }
         setEstado((s) => {
-          const nova = s.funcionarios.map((f) => (f.id === r.id ? r : f));
+          const nova = s.funcionarios.map((f) => (f.id === antes.id ? novo : f));
           return {
-            ...s, funcionarios: nova, perfil: perfilAtual(s.perfil, nova, s.cargos),
+            ...s, funcionarios: nova, perfil: s.banco ? s.perfil : perfilAtual(s.perfil, nova, s.cargos),
             /** O cargo é a função que aparece na escala. */
             escalas: r.casa ? { ...s.escalas, [r.casa]: s.escalas[r.casa].map((p) => (p.nome === r.nome ? { ...p, funcao: nomeCargo(r.cargo) } : p)) } : s.escalas,
           };
         });
         abrir(null);
-        setAviso(`${r.nome}: ${nomeCargo(r.cargo)}, ${r.usuario ? `entra com ${r.usuario}` : 'sem login'}.`);
-        focarLinha(r.id);
+        setAviso(`${r.nome}: ${nomeCargo(r.cargo)}, ${!r.usuario ? 'sem login' : b ? (antes.usuario ? 'com login' : `entra com ${r.usuario} e troca a senha no primeiro acesso`) : `entra com ${r.usuario}`}.`);
+        focarLinha(novo.id);
       },
     });
   }
@@ -97,7 +111,8 @@ export function Pessoas() {
                     </label>
                   ))}
                 </fieldset>
-                {comLogin && (
+                {comLogin && b && f.usuario && <p className="ajuda">O e-mail e a senha deste login não mudam por aqui. Se a pessoa esqueceu a senha, tire o login e crie de novo com outro e-mail.</p>}
+                {comLogin && !(b && f.usuario) && (
                   <>
                     <label>E-mail do login<input name="usuario" type="email" inputMode="email" defaultValue={f.usuario ?? ''} autoComplete="off" aria-describedby={erro ? 'erro-pessoa' : undefined} /></label>
                     <label>{f.usuario ? 'Nova senha provisória, ou deixe vazio para manter' : 'Senha provisória'}
@@ -109,7 +124,7 @@ export function Pessoas() {
                 {erro && <p id="erro-pessoa" className="erro" role="alert">{erro}</p>}
                 <div className="acoes duas">
                   <button type="button" className="botao claro" onClick={() => { abrir(null); focarLinha(f.id); }}>Cancelar</button>
-                  <button className="botao">Salvar</button>
+                  <button className="botao" disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</button>
                 </div>
               </form>
             )}
