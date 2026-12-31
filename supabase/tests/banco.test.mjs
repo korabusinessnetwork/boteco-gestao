@@ -398,3 +398,40 @@ test('tarefa para o gerente da casa: um responsável só', async () => {
   assert.ok((await db.query(`select concluida_em from tarefas where id='${t.id}'`)).rows[0].concluida_em);
   await db.exec(`delete from tarefas where id='${t.id}'`);
 });
+test('ficha técnica: só pela função, na casa que pode, com insumo da casa', async () => {
+  // CARNE é usada na casa A (teste "insumo na casa"); na casa B, não.
+  const ficha = (casa, nome, itens, preco = 39.9, porcoes = 1) =>
+    `select criar_ficha('${casa}', '${nome}', ${preco}, ${porcoes}, '${JSON.stringify(itens)}'::jsonb) as id`;
+  const [f] = await linhas(U.gerA, ficha(A, 'Picanha na chapa', { [CARNE]: 400 }));
+  assert.ok(f.id);
+  assert.equal((await linhas(U.fin, `select casa_id, preco, porcoes from produtos where id='${f.id}'`))[0].porcoes, 1);
+  await bloqueia(U.gerA, ficha(B, 'Outra casa', { [CARNE]: 1 }));
+  await bloqueia(U.fin, ficha(A, 'Financeiro não cria', { [CARNE]: 1 }));
+  await assert.rejects(() => linhas(U.dono, ficha(B, 'Sem carne aqui', { [CARNE]: 1 })), /INSUMO_FORA_DA_CASA/);
+  await assert.rejects(() => linhas(U.gerA, ficha(A, 'picanha na chapa', { [CARNE]: 1 })), /FICHA_REPETIDA/);
+  await assert.rejects(() => linhas(U.gerA, ficha(A, 'Vazia', {})), /FICHA_SEM_INSUMO/);
+  await assert.rejects(() => linhas(U.gerA, ficha(A, 'Cara demais', { [CARNE]: 1 }, 9000)), /PRECO_INVALIDO/);
+  // O mesmo nome em outra casa pode.
+  await db.exec(`insert into insumo_casas (tenant_id,casa_id,insumo_id,unidade,fator_unidade,compra_embalagem,compra_fator,compra_preco,contagem_embalagem,contagem_fator,contagem_passo)
+    values ('${T1}','${B}','${CARNE}','kg',1000,'Quilo',1000,40,'Quilo',1000,0.5)`);
+  await linhas(U.gerB, ficha(B, 'Picanha na chapa', { [CARNE]: 300 }));
+  // Ninguém acrescenta insumo na ficha de um prato existente, nem apaga sem ser dono.
+  await bloqueia(U.gerA, `insert into ficha_itens values ('${T1}','${COPO}','${CARNE}',10)`);
+  assert.equal(await afeta(U.gerA, `delete from produtos where id='${f.id}'`), 0);
+  await db.exec(`delete from produtos where nome='Picanha na chapa'; delete from insumo_casas where casa_id='${B}'`);
+});
+test('CMV alvo: quem tem a permissão muda, entre 5% e 80%', async () => {
+  await bloqueia(U.gerA, `select definir_cmv_alvo('${A}', 0.32)`);
+  await assert.rejects(() => linhas(U.dono, `select definir_cmv_alvo('${A}', 0.9)`), /ALVO_INVALIDO/);
+  await bloqueia(U.dono2, `select definir_cmv_alvo('${A}', 0.32)`);
+  await linhas(U.dono, `select definir_cmv_alvo('${A}', 0.32)`);
+  assert.equal(Number((await linhas(U.gerA, `select cmv_alvo from casas where id='${A}'`))[0].cmv_alvo), 0.32);
+  await db.exec(`update casas set cmv_alvo=null`);
+});
+test('consumo teórico divide a ficha pelo rendimento', async () => {
+  const teo = async () => Number((await db.query(`select consumo_teorico from consumo_periodo('${C0}','${C1}')`)).rows[0].consumo_teorico);
+  const um = await teo();
+  await db.exec(`update produtos set porcoes=2 where id='${COPO}'`);
+  assert.equal(await teo(), um / 2);
+  await db.exec(`update produtos set porcoes=1 where id='${COPO}'`);
+});

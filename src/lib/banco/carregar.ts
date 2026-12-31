@@ -8,6 +8,7 @@ import { lerEstoque } from './estoque';
 import { lerMovimentos } from './movimentos';
 import { lerEquipe } from './equipe';
 import { lerPessoas } from './pessoas';
+import { lerFichas } from './fichas';
 import type { Perfil } from '../permissoes';
 import { definirSemanaDaEscala, HOJE } from '../dados';
 import type { Conta } from '../dados';
@@ -35,5 +36,8 @@ export async function carregarDoBanco(tenant: string, perfil: Perfil): Promise<P
   if (typeof equipe === 'string') return equipe;
   if (typeof funcionarios === 'string') return funcionarios;
   if (typeof estoque === 'string') return estoque;
-  return { banco, contas: contas.contas, fixas: contas.fixas, cargos, funcionarios, ...estoque, ...equipe };
+  // A ficha usa os códigos e fatores dos insumos que o estoque acabou de ler.
+  const fichas = await lerFichas(banco);
+  if (typeof fichas === 'string') return fichas;
+  return { banco, contas: contas.contas, fixas: contas.fixas, cargos, funcionarios, ...estoque, ...equipe, fichas: fichas.fichas, cmvAlvo: fichas.cmvAlvo, fichasNovas: [] };
 }

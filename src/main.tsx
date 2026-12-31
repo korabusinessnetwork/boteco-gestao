@@ -131,7 +131,7 @@ function App() {
           <Route path="*" element={<header className="titulo"><h1>Página não encontrada</h1><p><Link to={inicio}>Voltar ao início</Link></p></header>} />
         </Routes>
       </main>
-      <footer>{comBanco ? 'Contagem, cadeado, perdas, transferências, compras, escala, tarefas, contas, cargos e pessoas leem e gravam no banco. Ficha técnica, importar vendas e o histórico de vendas do painel ainda não.' : 'Demonstração com dados fictícios. Nada fica salvo. Ao recarregar a página, tudo volta ao início.'}</footer>
+      <footer>{comBanco ? 'Contagem, cadeado, perdas, transferências, compras, escala, tarefas, contas, cargos, pessoas e ficha técnica leem e gravam no banco. Importar vendas e o histórico de vendas do painel ainda não.' : 'Demonstração com dados fictícios. Nada fica salvo. Ao recarregar a página, tudo volta ao início.'}</footer>
     </>
   );
 }

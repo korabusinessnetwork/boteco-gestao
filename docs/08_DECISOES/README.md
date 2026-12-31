@@ -12,3 +12,4 @@
 Novo ADR: copiar `adr-000-template.md` e usar o próximo número.
 | [007](adr-007-insumo-na-casa.md) | Insumo na casa e recontagem no banco | Proposto |
 | [008](adr-008-escala-no-banco.md) | Escala da semana e tarefa para o gerente | Proposto |
+| [009](adr-009-ficha-no-banco.md) | Ficha técnica no banco: prato da casa, rendimento e CMV alvo | Proposto |

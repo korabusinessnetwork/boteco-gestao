@@ -30,6 +30,10 @@ export function fraseDoBanco(e: Pick<PostgrestError, 'code' | 'message'>): strin
   if (m.startsWith('JA_RECEBIDA')) return 'Essa transferência já foi recebida.';
   if (m.startsWith('CARGO_INVALIDO')) return 'Esse cargo não pode ser dado por você.';
   if (m.startsWith('NOME_INVALIDO')) return 'Confira o nome da pessoa.';
+  if (m.startsWith('FICHA_REPETIDA')) return 'Já existe uma ficha com esse nome nesta casa.';
+  if (m.startsWith('INSUMO_FORA_DA_CASA')) return 'Um dos insumos não é usado nesta casa. Confira a lista.';
+  if (m.startsWith('FICHA_SEM_INSUMO')) return 'Escolha pelo menos um insumo com a quantidade.';
+  if (m.startsWith('ALVO_INVALIDO')) return 'Digite o CMV alvo em %, entre 5 e 80, como 30.';
   if (m.startsWith('SEM_CASA')) return 'Escolha um cargo que vê as 3 casas, porque essa pessoa não é de uma casa só.';
   if (e.code === '42501' || m.startsWith('SEM_PERMISSAO') || m.includes('row-level security')) return 'Você não tem permissão para isso. Peça ao dono.';
   if (e.code === '23505') return 'Isso já existe. Confira a lista.';

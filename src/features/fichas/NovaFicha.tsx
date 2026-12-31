@@ -12,7 +12,7 @@ const centavos = (v: number) => 'R$\u00a0' + v.toLocaleString('pt-BR', { minimum
 /** Criar ficha nova: nome, preço, rendimento e os insumos da casa, com a prévia do custo e do CMV. */
 export function NovaFicha({ casaInicial, soCasa, existentes, alvoDa, entradas, aoCriar, aoCancelar }: {
   casaInicial: CasaId; soCasa: CasaId | null; existentes: Ficha[]; alvoDa: (c: CasaId) => number;
-  entradas: Entrada[]; aoCriar: (f: Ficha) => void; aoCancelar: () => void;
+  entradas: Entrada[]; aoCriar: (f: Ficha) => Promise<string | null>; aoCancelar: () => void;
 }) {
   const [casa, setCasa] = useState<CasaId>(casaInicial);
   const [nome, setNome] = useState('');
@@ -72,7 +72,7 @@ export function NovaFicha({ casaInicial, soCasa, existentes, alvoDa, entradas, a
       titulo: `Criar a ficha de ${r.nome} ${naCasa(casa)}?`,
       texto: `${Object.keys(r.ficha).length} insumos, custo de ${centavos(c.porPorcao)} por porção e CMV de ${porcento(c.cmv)} (alvo ${porcento(alvo)}).`,
       acao: 'Criar ficha',
-      aoConfirmar: () => aoCriar(r),
+      aoConfirmar: async () => { const e = await aoCriar(r); if (e) setErro(e); },
     });
   }
 

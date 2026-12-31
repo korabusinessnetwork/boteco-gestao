@@ -60,6 +60,8 @@ Regras:
 - Busca por parte do nome, sem acento e sem diferença de maiúscula. Mostra no máximo dois pratos e diz quantos mais existem.
 - Dono e gerente criam ficha nova, com nome, preço, rendimento e pelo menos um insumo da casa, validada no Zod e com confirmação. O gerente, nas 3 casas. O financeiro só lê.
 - Na demo, a ficha nova não entra na conta da falta, porque ainda não tem venda.
+- Com login, a ficha fica no banco (ADR-009): o prato é de uma casa, e o nome não repete na mesma casa. O banco só aceita insumo que a casa usa. O CMV alvo fica na casa, e muda quem tem Mudar o CMV alvo.
+- A ficha é da receita inteira. No consumo teórico, cada venda gasta uma porção: a ficha dividida pelo rendimento.
 
 ## Vendas do PDV
 - O mesmo arquivo não entra duas vezes. O mesmo item no mesmo dia também não.

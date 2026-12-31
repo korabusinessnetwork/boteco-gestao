@@ -2,7 +2,8 @@ import { useId, useRef, useState } from 'react';
 import { reais } from '../../lib/calculos';
 import { casa as dadosCasa, daCasa, naCasa, type CasaId } from '../../lib/dados';
 import { useEstado } from '../../lib/estado';
-import { buscarFichas, CMV_ALVO_PADRAO, custear, FICHAS, lerAlvo, porcento, type Ficha } from '../../lib/fichas';
+import { buscarFichas, CMV_ALVO_PADRAO, custear, lerAlvo, porcento, type Ficha } from '../../lib/fichas';
+import { criarFichaNoBanco, definirCmvAlvoNoBanco, lerFichas } from '../../lib/banco/fichas';
 import { casaFixa, pode } from '../../lib/permissoes';
 import { useConfirmar } from '../../shared/Confirmar';
 import { focarTitulo } from '../../shared/foco';
@@ -18,7 +19,7 @@ export function Fichas() {
   const [estado, setEstado] = useEstado();
   const { perfil, entradas, fichasNovas, cmvAlvo } = estado;
   const soCasa = casaFixa(perfil);
-  const todas = [...FICHAS, ...fichasNovas].filter((f) => !soCasa || f.casa === soCasa);
+  const todas = [...estado.fichas, ...fichasNovas].filter((f) => !soCasa || f.casa === soCasa);
   const alvoDa = (c: CasaId) => cmvAlvo[c] ?? CMV_ALVO_PADRAO;
 
   const [termo, setTermo] = useState('');
@@ -28,11 +29,28 @@ export function Fichas() {
   const { mostrar, mais } = buscarFichas(todas, termo);
   const ficha = todas.find((f) => chave(f) === escolhida);
 
-  function criada(f: Ficha) {
-    setEstado((s) => ({ ...s, fichasNovas: [...s.fichasNovas, f] }));
-    setCriando(false); setTermo(f.nome); setEscolhida(chave(f));
+  /** Com login, grava pela função do banco e relê as fichas. Volta a frase do erro, ou null. */
+  async function criada(f: Ficha): Promise<string | null> {
+    const b = estado.banco;
+    let nova = f;
+    if (b) {
+      const id = await criarFichaNoBanco(b, f);
+      if (!id.ok) return id.erro;
+      const lidas = await lerFichas(b);
+      nova = { ...f, codigo: id.id, nova: true };
+      if (typeof lidas === 'string') setEstado((s) => ({ ...s, fichas: [...s.fichas, nova] }));
+      else setEstado((s) => ({ ...s, fichas: lidas.fichas, cmvAlvo: lidas.cmvAlvo }));
+    } else setEstado((s) => ({ ...s, fichasNovas: [...s.fichasNovas, f] }));
+    setCriando(false); setTermo(nova.nome); setEscolhida(chave(nova));
     setAviso(`Ficha de ${f.nome} criada ${naCasa(f.casa)}.`);
     focarTitulo();
+    return null;
+  }
+  /** Com login, o alvo vai para o banco antes de mudar na tela. */
+  async function mudarAlvo(casa: CasaId, v: number): Promise<string | null> {
+    if (estado.banco) { const e = await definirCmvAlvoNoBanco(estado.banco, casa, v); if (e) return e; }
+    setEstado((s) => ({ ...s, cmvAlvo: { ...s.cmvAlvo, [casa]: v } }));
+    return null;
   }
 
   if (criando) {
@@ -77,13 +95,13 @@ export function Fichas() {
       </section>
       {aviso && <p className="aviso" role="status">{aviso}</p>}
       {ficha && <Detalhe key={chave(ficha)} ficha={ficha} alvo={alvoDa(ficha.casa)} podeMudarAlvo={pode(perfil, 'mudarCmvAlvo')}
-        mudarAlvo={(v) => setEstado((s) => ({ ...s, cmvAlvo: { ...s.cmvAlvo, [ficha.casa]: v } }))} entradas={entradas} todas={todas} />}
+        mudarAlvo={(v) => mudarAlvo(ficha.casa, v)} entradas={entradas} todas={todas} />}
     </div>
   );
 }
 
 function Detalhe({ ficha, alvo, podeMudarAlvo, mudarAlvo, entradas, todas }: {
-  ficha: Ficha; alvo: number; podeMudarAlvo: boolean; mudarAlvo: (v: number) => void;
+  ficha: Ficha; alvo: number; podeMudarAlvo: boolean; mudarAlvo: (v: number) => Promise<string | null>;
   entradas: Parameters<typeof custear>[2]; todas: Ficha[];
 }) {
   const c = custear(ficha, alvo, entradas);
@@ -107,7 +125,7 @@ function Detalhe({ ficha, alvo, podeMudarAlvo, mudarAlvo, entradas, todas }: {
       titulo: `Mudar o CMV alvo ${daCasa(ficha.casa)} para ${porcento(v)}?`,
       texto: `Hoje é ${porcento(alvo)}. Vale para as ${daCasaToda.length} fichas da casa, e ${acimaDepois === 0 ? 'nenhuma fica' : acimaDepois === 1 ? '1 fica' : `${acimaDepois} ficam`} acima do alvo novo.`,
       acao: 'Mudar alvo',
-      aoConfirmar: () => { mudarAlvo(v); fecharAlvo(); },
+      aoConfirmar: async () => { const e = await mudarAlvo(v); if (e) setErroAlvo(e); else fecharAlvo(); },
     });
   }
 
